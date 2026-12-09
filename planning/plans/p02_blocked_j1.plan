@@ -1,0 +1,13 @@
+;; Hallway junction J1 blocked (S04): planner must re-route through the kitchen
+;; status: rerouted  default route passes blocked zone(s) J1
+(move dsr1 dock hall_w b28 b27)
+(move dsr1 hall_w kitchen b27 b26)
+(move dsr1 kitchen living b26 b25)
+(move dsr1 living hall_e b25 b24)
+(move dsr1 hall_e d_bath b24 b23)
+(move dsr1 d_bath bath b23 b22)
+(pick dsr1 medicine_box bath)
+(move dsr1 bath d_bath b22 b21)
+(move dsr1 d_bath hall_e b21 b20)
+(move dsr1 hall_e living b20 b19)
+(hand-over dsr1 medicine_box living res_alice)

@@ -1,0 +1,14 @@
+;; S05 with the MDP's charge-first advice: charge to full at the dock, then fetch
+;; status: charge_first  risk-aware MDP advice: recharge before starting the mission
+(move dsr1 hall_w dock b7 b6)
+(charge dsr1 dock b6 b30)
+(move dsr1 dock hall_w b30 b29)
+(move dsr1 hall_w j1 b29 b28)
+(move dsr1 j1 hall_e b28 b27)
+(move dsr1 hall_e d_bath b27 b26)
+(move dsr1 d_bath bath b26 b25)
+(pick dsr1 medicine_box bath)
+(move dsr1 bath d_bath b25 b24)
+(move dsr1 d_bath hall_e b24 b23)
+(move dsr1 hall_e living b23 b22)
+(hand-over dsr1 medicine_box living res_alice)

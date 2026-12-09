@@ -1,13 +1,14 @@
-;; Battery 19 % (S05): charging inserted
-;; status: needs_charge  battery level b1 cannot cover the route without charging
-(move amr1 c_main dock b1 b0)
-(charge amr1 dock b0 b18)
-(move amr1 dock c_main b18 b17)
-(move amr1 c_main x1 b17 b16)
-(move amr1 x1 a3 b16 b15)
-(pick amr1 tote_a3 a3)
-(move amr1 a3 x1 b15 b14)
-(move amr1 x1 c_east b14 b13)
-(move amr1 c_east walk b13 b12)
-(move amr1 walk pack b12 b11)
-(hand-over amr1 tote_a3 pack w_pack)
+;; Battery 19 % in the west hallway: charging inserted
+;; status: needs_charge  battery level b3 cannot cover the route without charging
+(move dsr1 hall_w dock b3 b2)
+(charge dsr1 dock b2 b30)
+(move dsr1 dock hall_w b30 b29)
+(move dsr1 hall_w j1 b29 b28)
+(move dsr1 j1 hall_e b28 b27)
+(move dsr1 hall_e d_bath b27 b26)
+(move dsr1 d_bath bath b26 b25)
+(pick dsr1 medicine_box bath)
+(move dsr1 bath d_bath b25 b24)
+(move dsr1 d_bath hall_e b24 b23)
+(move dsr1 hall_e living b23 b22)
+(hand-over dsr1 medicine_box living res_alice)

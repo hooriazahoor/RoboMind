@@ -4,81 +4,80 @@ Planner: pyperplan A* with the LM-cut heuristic (optimal plan length). Domain: `
 
 | case | situation | battery level | status | plan length | time (s) | validation |
 |---|---|---|---|---|---|---|
-| p01_nominal | Nominal delivery from the main corridor (S01) | b16 (90 %) | **ok** | 8 | 0.329 | valid: 8 actions, all preconditions satisfied, goal reached |
-| p02_blocked_x1 | Intersection X1 blocked (S04): planner must re-route | b17 (95 %) | **rerouted** | 11 | 0.573 | valid: 11 actions, all preconditions satisfied, goal reached |
-| p03_low_battery | Battery 19 % (S05): charging inserted | b1 (19 %) | **needs_charge** | 11 | 0.459 | valid: 11 actions, all preconditions satisfied, goal reached |
-| p04_charger_removed | RESOURCE REMOVED: same as p03 but the only charger is out of service | b1 (19 %) | **impossible** | 0 | 0.175 | no plan exists |
-| p05_s09_impossible | S09: 12 % battery in the east corridor, charger out of service | b0 (12 %) | **impossible** | 0 | 0.161 | no plan exists |
-| p06_forklift_wait | Forklift has right-of-way at X1 (S07): wait inserted | b14 (80 %) | **ok** | 9 | 0.615 | valid: 9 actions, all preconditions satisfied, goal reached |
-| p07_two_items_one_gripper | Two deliveries with ONE cargo slot: items must be carried one at a time | b17 (95 %) | **ok** | 19 | 91.704 | valid: 19 actions, all preconditions satisfied, goal reached |
-| p08_two_items_tight_battery | Two deliveries, battery 55 %: the single-gripper constraint forces a mid-mission charge | b9 (55 %) | **needs_charge** | 20 | 132.378 | valid: 20 actions, all preconditions satisfied, goal reached |
+| p01_nominal | Nominal tea delivery from the east hallway (S01) | b25 (85 %) | **ok** | 5 | 0.47 | valid: 5 actions, all preconditions satisfied, goal reached |
+| p02_blocked_j1 | Hallway junction J1 blocked (S04): planner must re-route through the kitchen | b28 (95 %) | **rerouted** | 11 | 1.041 | valid: 11 actions, all preconditions satisfied, goal reached |
+| p03_low_battery | Battery 19 % in the west hallway: charging inserted | b3 (19 %) | **needs_charge** | 12 | 3.419 | valid: 12 actions, all preconditions satisfied, goal reached |
+| p04_charger_removed | RESOURCE REMOVED: same as p03 but the only charging dock is out of service | b3 (19 %) | **impossible** | 0 | 1.075 | no plan exists |
+| p05_s09_impossible | S09: 12 % battery in the east hallway, charging dock out of service | b0 (12 %) | **impossible** | 0 | 0.922 | no plan exists |
+| p06_pet_wait | Pet has right-of-way at J1 (S07) and 32 % battery leaves no budget for the kitchen detour: wait inserted | b7 (32 %) | **ok** | 10 | 4.984 | valid: 10 actions, all preconditions satisfied, goal reached |
+| p07_two_items_one_gripper | Two deliveries with ONE manipulator slot: items must be carried one at a time | b28 (95 %) | **ok** | 13 | 6.801 | valid: 13 actions, all preconditions satisfied, goal reached |
+| p08_two_items_tight_battery | Two deliveries from the east hallway with 30 % battery: a charging stop is needed | b6 (30 %) | **needs_charge** | 17 | 16.098 | valid: 17 actions, all preconditions satisfied, goal reached |
+| p09_charge_first | S05 with the MDP's charge-first advice: charge to full at the dock, then fetch | b7 (32 %) | **charge_first** | 12 | 3.417 | valid: 2 actions, all preconditions satisfied, goal reached; valid: 10 actions, all preconditions satisfied, goal reached |
 
 ## Effect of removing a resource
 
-p03 and p04 differ only in the charging station: with it, the planner inserts `charge` and finishes the delivery; without it, no sequence of actions reaches the goal and the planner proves the problem unsolvable. RoboMind then sets `plan_status(impossible)`, rule r40 recommends **abandon**, and the explanation lists the reason (charger out of service, battery level too low). p07/p08 show the single cargo slot: two items require two separate round trips.
+p03 and p04 differ only in the charging station: with it, the planner inserts `charge` and finishes the delivery; without it, no sequence of actions reaches the goal and the planner proves the problem unsolvable. RoboMind then sets `plan_status(impossible)`, rule r40 recommends **abandon**, and the explanation lists the reason (charger out of service, battery level too low). p07/p08 show the single manipulator slot: two items require two separate trips. p09 is the S05 situation solved in charge-first mode, the mode the MDP extension requests when the probability of finishing without charging is below 0.90 (see results/mdp).
 
 ## Plans
 
-### p01_nominal — Nominal delivery from the main corridor (S01)
+### p01_nominal — Nominal tea delivery from the east hallway (S01)
 
 Status: **ok**
 
 ```
-move amr1 c_main x1 b16 b15
-move amr1 x1 a3 b15 b14
-pick amr1 tote_a3 a3
-move amr1 a3 x1 b14 b13
-move amr1 x1 c_east b13 b12
-move amr1 c_east walk b12 b11
-move amr1 walk pack b11 b10
-hand-over amr1 tote_a3 pack w_pack
+move dsr1 hall_e living b25 b24
+move dsr1 living kitchen b24 b23
+pick dsr1 mug_tea kitchen
+move dsr1 kitchen living b23 b22
+hand-over dsr1 mug_tea living res_alice
 ```
 
-### p02_blocked_x1 — Intersection X1 blocked (S04): planner must re-route
+### p02_blocked_j1 — Hallway junction J1 blocked (S04): planner must re-route through the kitchen
 
-Status: **rerouted** — default route passes blocked zone(s) X1
-
-```
-move amr1 dock c_main b17 b16
-move amr1 c_main a2 b16 b15
-move amr1 a2 c_top b15 b14
-move amr1 c_top a3 b14 b13
-pick amr1 tote_a3 a3
-move amr1 a3 c_top b13 b12
-move amr1 c_top a4 b12 b11
-move amr1 a4 c_east b11 b10
-move amr1 c_east walk b10 b9
-move amr1 walk pack b9 b8
-hand-over amr1 tote_a3 pack w_pack
-```
-
-### p03_low_battery — Battery 19 % (S05): charging inserted
-
-Status: **needs_charge** — battery level b1 cannot cover the route without charging
+Status: **rerouted** — default route passes blocked zone(s) J1
 
 ```
-move amr1 c_main dock b1 b0
-charge amr1 dock b0 b18
-move amr1 dock c_main b18 b17
-move amr1 c_main x1 b17 b16
-move amr1 x1 a3 b16 b15
-pick amr1 tote_a3 a3
-move amr1 a3 x1 b15 b14
-move amr1 x1 c_east b14 b13
-move amr1 c_east walk b13 b12
-move amr1 walk pack b12 b11
-hand-over amr1 tote_a3 pack w_pack
+move dsr1 dock hall_w b28 b27
+move dsr1 hall_w kitchen b27 b26
+move dsr1 kitchen living b26 b25
+move dsr1 living hall_e b25 b24
+move dsr1 hall_e d_bath b24 b23
+move dsr1 d_bath bath b23 b22
+pick dsr1 medicine_box bath
+move dsr1 bath d_bath b22 b21
+move dsr1 d_bath hall_e b21 b20
+move dsr1 hall_e living b20 b19
+hand-over dsr1 medicine_box living res_alice
 ```
 
-### p04_charger_removed — RESOURCE REMOVED: same as p03 but the only charger is out of service
+### p03_low_battery — Battery 19 % in the west hallway: charging inserted
 
-Status: **impossible** — charging station out of service; battery level b1 (19 %) insufficient for the route
+Status: **needs_charge** — battery level b3 cannot cover the route without charging
+
+```
+move dsr1 hall_w dock b3 b2
+charge dsr1 dock b2 b30
+move dsr1 dock hall_w b30 b29
+move dsr1 hall_w j1 b29 b28
+move dsr1 j1 hall_e b28 b27
+move dsr1 hall_e d_bath b27 b26
+move dsr1 d_bath bath b26 b25
+pick dsr1 medicine_box bath
+move dsr1 bath d_bath b25 b24
+move dsr1 d_bath hall_e b24 b23
+move dsr1 hall_e living b23 b22
+hand-over dsr1 medicine_box living res_alice
+```
+
+### p04_charger_removed — RESOURCE REMOVED: same as p03 but the only charging dock is out of service
+
+Status: **impossible** — charging station out of service; battery level b3 (19 %) insufficient for the route
 
 ```
 (no plan: the planner exhausted the search space)
 ```
 
-### p05_s09_impossible — S09: 12 % battery in the east corridor, charger out of service
+### p05_s09_impossible — S09: 12 % battery in the east hallway, charging dock out of service
 
 Status: **impossible** — charging station out of service; battery level b0 (12 %) insufficient for the route
 
@@ -86,71 +85,82 @@ Status: **impossible** — charging station out of service; battery level b0 (12
 (no plan: the planner exhausted the search space)
 ```
 
-### p06_forklift_wait — Forklift has right-of-way at X1 (S07): wait inserted
+### p06_pet_wait — Pet has right-of-way at J1 (S07) and 32 % battery leaves no budget for the kitchen detour: wait inserted
 
 Status: **ok**
 
 ```
-wait amr1 c_main x1
-move amr1 c_main x1 b14 b13
-move amr1 x1 a3 b13 b12
-pick amr1 tote_a3 a3
-move amr1 a3 x1 b12 b11
-move amr1 x1 c_east b11 b10
-move amr1 c_east walk b10 b9
-move amr1 walk pack b9 b8
-hand-over amr1 tote_a3 pack w_pack
+wait dsr1 hall_w j1
+move dsr1 hall_w j1 b7 b6
+move dsr1 j1 hall_e b6 b5
+move dsr1 hall_e d_bath b5 b4
+move dsr1 d_bath bath b4 b3
+pick dsr1 medicine_box bath
+move dsr1 bath d_bath b3 b2
+move dsr1 d_bath hall_e b2 b1
+move dsr1 hall_e living b1 b0
+hand-over dsr1 medicine_box living res_alice
 ```
 
-### p07_two_items_one_gripper — Two deliveries with ONE cargo slot: items must be carried one at a time
+### p07_two_items_one_gripper — Two deliveries with ONE manipulator slot: items must be carried one at a time
 
 Status: **ok**
 
 ```
-move amr1 dock c_main b17 b16
-move amr1 c_main a1 b16 b15
-pick amr1 tote_a1 a1
-move amr1 a1 c_main b15 b14
-move amr1 c_main x1 b14 b13
-move amr1 x1 c_east b13 b12
-move amr1 c_east walk b12 b11
-move amr1 walk pack b11 b10
-hand-over amr1 tote_a1 pack w_pack
-move amr1 pack walk b10 b9
-move amr1 walk c_east b9 b8
-move amr1 c_east x1 b8 b7
-move amr1 x1 a3 b7 b6
-pick amr1 tote_a3 a3
-move amr1 a3 x1 b6 b5
-move amr1 x1 c_east b5 b4
-move amr1 c_east walk b4 b3
-move amr1 walk pack b3 b2
-hand-over amr1 tote_a3 pack w_pack
+move dsr1 dock hall_w b28 b27
+move dsr1 hall_w kitchen b27 b26
+pick dsr1 mug_tea kitchen
+move dsr1 kitchen living b26 b25
+hand-over dsr1 mug_tea living res_alice
+move dsr1 living hall_e b25 b24
+move dsr1 hall_e d_bath b24 b23
+move dsr1 d_bath bath b23 b22
+pick dsr1 medicine_box bath
+move dsr1 bath d_bath b22 b21
+move dsr1 d_bath hall_e b21 b20
+move dsr1 hall_e living b20 b19
+hand-over dsr1 medicine_box living res_alice
 ```
 
-### p08_two_items_tight_battery — Two deliveries, battery 55 %: the single-gripper constraint forces a mid-mission charge
+### p08_two_items_tight_battery — Two deliveries from the east hallway with 30 % battery: a charging stop is needed
 
-Status: **needs_charge** — battery level b9 cannot cover the route without charging
+Status: **needs_charge** — battery level b6 cannot cover the route without charging
 
 ```
-charge amr1 dock b9 b18
-move amr1 dock c_main b18 b17
-move amr1 c_main a1 b17 b16
-pick amr1 tote_a1 a1
-move amr1 a1 c_main b16 b15
-move amr1 c_main x1 b15 b14
-move amr1 x1 c_east b14 b13
-move amr1 c_east walk b13 b12
-move amr1 walk pack b12 b11
-hand-over amr1 tote_a1 pack w_pack
-move amr1 pack walk b11 b10
-move amr1 walk c_east b10 b9
-move amr1 c_east x1 b9 b8
-move amr1 x1 a3 b8 b7
-pick amr1 tote_a3 a3
-move amr1 a3 x1 b7 b6
-move amr1 x1 c_east b6 b5
-move amr1 c_east walk b5 b4
-move amr1 walk pack b4 b3
-hand-over amr1 tote_a3 pack w_pack
+move dsr1 hall_e j1 b6 b5
+move dsr1 j1 hall_w b5 b4
+move dsr1 hall_w dock b4 b3
+charge dsr1 dock b3 b30
+move dsr1 dock hall_w b30 b29
+move dsr1 hall_w kitchen b29 b28
+pick dsr1 mug_tea kitchen
+move dsr1 kitchen living b28 b27
+hand-over dsr1 mug_tea living res_alice
+move dsr1 living hall_e b27 b26
+move dsr1 hall_e d_bath b26 b25
+move dsr1 d_bath bath b25 b24
+pick dsr1 medicine_box bath
+move dsr1 bath d_bath b24 b23
+move dsr1 d_bath hall_e b23 b22
+move dsr1 hall_e living b22 b21
+hand-over dsr1 medicine_box living res_alice
+```
+
+### p09_charge_first — S05 with the MDP's charge-first advice: charge to full at the dock, then fetch
+
+Status: **charge_first** — risk-aware MDP advice: recharge before starting the mission
+
+```
+move dsr1 hall_w dock b7 b6
+charge dsr1 dock b6 b30
+move dsr1 dock hall_w b30 b29
+move dsr1 hall_w j1 b29 b28
+move dsr1 j1 hall_e b28 b27
+move dsr1 hall_e d_bath b27 b26
+move dsr1 d_bath bath b26 b25
+pick dsr1 medicine_box bath
+move dsr1 bath d_bath b25 b24
+move dsr1 d_bath hall_e b24 b23
+move dsr1 hall_e living b23 b22
+hand-over dsr1 medicine_box living res_alice
 ```

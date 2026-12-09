@@ -1,0 +1,12 @@
+;; Pet has right-of-way at J1 (S07) and 32 % battery leaves no budget for the kitchen detour: wait inserted
+;; status: ok  
+(wait dsr1 hall_w j1)
+(move dsr1 hall_w j1 b7 b6)
+(move dsr1 j1 hall_e b6 b5)
+(move dsr1 hall_e d_bath b5 b4)
+(move dsr1 d_bath bath b4 b3)
+(pick dsr1 medicine_box bath)
+(move dsr1 bath d_bath b3 b2)
+(move dsr1 d_bath hall_e b2 b1)
+(move dsr1 hall_e living b1 b0)
+(hand-over dsr1 medicine_box living res_alice)
