@@ -1,0 +1,48 @@
+# Warehouse layout used by the simulator, the ontology ABox, the knowledge graph and the planner.
+# One grid cell = 1 m. Coordinates are (x = column, y = row), origin top-left.
+#
+# Legend:  # wall   S shelf (impassable)
+#          T top cross-corridor      1-4 picking aisles A1..A4
+#          D charging dock           M main corridor (west)   X intersection X1
+#          E east corridor           W pedestrian walkway     P packing / hand-over station
+grid:
+  - "##########################"
+  - "#TTTTTTTTTTTTTTTTTTTTTTTT#"
+  - "#TTTTTTTTTTTTTTTTTTTTTTTT#"
+  - "#SSSS11SSS2SSS33SSS44SSSS#"
+  - "#SSSS11SSS2SSS33SSS44SSSS#"
+  - "#SSSS11SSS2SSS33SSS44SSSS#"
+  - "#SSSS11SSS2SSS33SSS44SSSS#"
+  - "#SSSS11SSS2SSS33SSS44SSSS#"
+  - "#SSSS11SSS2SSS33SSS44SSSS#"
+  - "#DDDMMMMMMMMMMXXEEEEEWWPP#"
+  - "#DDDMMMMMMMMMMXXEEEEEWWPP#"
+  - "#DDDMMMMMMMMMMXXEEEEEWWPP#"
+  - "##########################"
+
+# Zone metadata. `kind` names an ontology class; width is the usable travel width (m).
+# allows_pedestrians: site traffic-management rule (stated assumption, docs/assumptions.md A1).
+zones:
+  C_TOP:  {symbol: T, kind: Corridor,          width_m: 2.0, allows_pedestrians: true}
+  A1:     {symbol: "1", kind: Aisle,           width_m: 2.4, allows_pedestrians: true}
+  A2:     {symbol: "2", kind: Aisle,           width_m: 1.2, allows_pedestrians: true}
+  A3:     {symbol: "3", kind: Aisle,           width_m: 2.4, allows_pedestrians: true}
+  A4:     {symbol: "4", kind: Aisle,           width_m: 2.4, allows_pedestrians: true}
+  DOCK:   {symbol: D, kind: ChargingZone,      width_m: 3.0, allows_pedestrians: false}
+  C_MAIN: {symbol: M, kind: Corridor,          width_m: 3.0, allows_pedestrians: false}
+  X1:     {symbol: X, kind: Intersection,      width_m: 3.0, allows_pedestrians: false}
+  C_EAST: {symbol: E, kind: Corridor,          width_m: 3.0, allows_pedestrians: false}
+  WALK:   {symbol: W, kind: PedestrianWalkway, width_m: 3.0, allows_pedestrians: true}
+  PACK:   {symbol: P, kind: HandoverStation,   width_m: 3.0, allows_pedestrians: true}
+
+charger: {zone: DOCK, cell: [1, 10]}
+
+# Items waiting to be picked, with the aisle cell next to their shelf face.
+items:
+  tote_a3: {zone: A3, cell: [14, 5], mass_kg: 25, fragile: false}
+  tote_a1: {zone: A1, cell: [5, 4],  mass_kg: 15, fragile: true}
+  pallet_box: {zone: A2, cell: [10, 6], mass_kg: 85, fragile: false}
+
+# Hand-over recipient at the packing station.
+workers:
+  w_pack: {zone: PACK, cell: [24, 10]}

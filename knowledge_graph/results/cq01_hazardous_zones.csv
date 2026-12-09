@@ -1,0 +1,3 @@
+zone,hazardType,mitigation
+C_MAIN,WetFloor,act_slow_down
+X1,BlockedAisle,act_reroute

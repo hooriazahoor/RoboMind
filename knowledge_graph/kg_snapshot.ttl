@@ -1,0 +1,4366 @@
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix rm: <http://robomind.local/onto#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<http://anonymous> a owl:Ontology .
+
+<http://inferrences> a owl:Ontology .
+
+<http://robomind.local/onto> a owl:Ontology .
+
+rm:A4 a rm:Aisle,
+        rm:PedestrianSharedZone,
+        owl:NamedIndividual ;
+    rm:allowsPedestrians true ;
+    rm:connectedTo rm:C_EAST,
+        rm:C_TOP ;
+    rm:hasWidth 2.4 ;
+    rm:partOf rm:warehouse_1 .
+
+rm:BatteryFault a owl:Class ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:hasValue rm:act_request_assistance ;
+            owl:onProperty rm:recoveredBy ],
+        [ a owl:Restriction ;
+            owl:onProperty rm:disables ;
+            owl:someValuesFrom rm:EnergySensing ],
+        rm:Fault .
+
+rm:BeaconFault a owl:Class ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty rm:disables ;
+            owl:someValuesFrom rm:VehicleDetection ],
+        rm:SensorFault .
+
+rm:CameraFault a owl:Class ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:hasValue rm:act_request_assistance ;
+            owl:onProperty rm:recoveredBy ],
+        [ a owl:Restriction ;
+            owl:hasValue rm:act_slow_down ;
+            owl:onProperty rm:recoveredBy ],
+        [ a owl:Restriction ;
+            owl:onProperty rm:disables ;
+            owl:someValuesFrom rm:PersonDetection ],
+        rm:SafetyCriticalFault,
+        rm:SensorFault .
+
+rm:ChargeTask a owl:Class ;
+    rdfs:subClassOf rm:Task .
+
+rm:Forklift a owl:Class ;
+    rdfs:subClassOf rm:Vehicle .
+
+rm:ForkliftTraffic a owl:Class ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:hasValue rm:act_wait ;
+            owl:onProperty rm:mitigatedBy ],
+        rm:Hazard .
+
+rm:HandoverTask a owl:Class ;
+    rdfs:subClassOf rm:Task .
+
+rm:LoadHandling a owl:Class ;
+    rdfs:subClassOf rm:Capability .
+
+rm:LocalisationFault a owl:Class ;
+    rdfs:subClassOf rm:Fault .
+
+rm:MissionLogEntry a owl:Class ;
+    rdfs:comment "An event in a mission log (arrived, pick, hand-over...)."@en ;
+    rdfs:subClassOf owl:Thing .
+
+rm:Navigation a owl:Class ;
+    rdfs:subClassOf rm:Capability .
+
+rm:PersonInPath a owl:Class ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:hasValue rm:act_stop ;
+            owl:onProperty rm:mitigatedBy ],
+        rm:Hazard .
+
+rm:PickTask a owl:Class ;
+    rdfs:subClassOf rm:Task .
+
+rm:Picker a owl:Class ;
+    rdfs:subClassOf rm:Worker .
+
+rm:Shelf a owl:Class ;
+    rdfs:subClassOf rm:WarehouseObject .
+
+rm:TractionFault a owl:Class ;
+    rdfs:comment "Wheel slip / loss of traction."@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:hasValue rm:act_slow_down ;
+            owl:onProperty rm:recoveredBy ],
+        rm:Fault .
+
+rm:WaitTask a owl:Class ;
+    rdfs:subClassOf rm:Task .
+
+rm:aboutRobot a owl:ObjectProperty .
+
+rm:actionName a owl:DatatypeProperty ;
+    rdfs:range xsd:string .
+
+rm:atTick a owl:DatatypeProperty,
+        owl:FunctionalProperty ;
+    rdfs:range xsd:integer .
+
+rm:charger_1 a rm:ChargingStation,
+        rm:OperationalChargingStation,
+        owl:NamedIndividual ;
+    rm:isOperational true ;
+    rm:locatedIn rm:DOCK,
+        rm:warehouse_1 .
+
+rm:confidence a owl:DatatypeProperty ;
+    rdfs:range xsd:decimal .
+
+rm:connectedTo a owl:ObjectProperty,
+        owl:SymmetricProperty ;
+    rdfs:domain rm:Zone ;
+    rdfs:range rm:Zone .
+
+rm:currentZone a owl:FunctionalProperty,
+        owl:ObjectProperty ;
+    rdfs:domain rm:Robot ;
+    rdfs:range rm:Zone .
+
+rm:decision_S01_0 a rm:Decision ;
+    rm:aboutRobot rm:amr1 ;
+    rm:actionName "proceed" ;
+    rm:atTick 0 ;
+    rm:inMission rm:mission_S01 ;
+    rm:justification "PROCEED at nominal speed at 1.43 m/s — rule r47: No exception applies: proceed at nominal speed." .
+
+rm:decision_S01_1 a rm:Decision ;
+    rm:aboutRobot rm:amr1 ;
+    rm:actionName "proceed" ;
+    rm:atTick 1 ;
+    rm:inMission rm:mission_S01 ;
+    rm:justification "PROCEED at nominal speed at 1.43 m/s — rule r47: No exception applies: proceed at nominal speed." .
+
+rm:decision_S01_2 a rm:Decision ;
+    rm:aboutRobot rm:amr1 ;
+    rm:actionName "proceed" ;
+    rm:atTick 2 ;
+    rm:inMission rm:mission_S01 ;
+    rm:justification "PROCEED at nominal speed at 1.43 m/s — rule r47: No exception applies: proceed at nominal speed." .
+
+rm:decision_S01_3 a rm:Decision ;
+    rm:aboutRobot rm:amr1 ;
+    rm:actionName "proceed" ;
+    rm:atTick 3 ;
+    rm:inMission rm:mission_S01 ;
+    rm:justification "PROCEED at nominal speed at 1.43 m/s — rule r47: No exception applies: proceed at nominal speed." .
+
+rm:decision_S01_4 a rm:Decision ;
+    rm:aboutRobot rm:amr1 ;
+    rm:actionName "proceed" ;
+    rm:atTick 4 ;
+    rm:inMission rm:mission_S01 ;
+    rm:justification "PROCEED at nominal speed at 1.43 m/s — rule r47: No exception applies: proceed at nominal speed." .
+
+rm:decision_S01_5 a rm:Decision ;
+    rm:aboutRobot rm:amr1 ;
+    rm:actionName "proceed" ;
+    rm:atTick 5 ;
+    rm:inMission rm:mission_S01 ;
+    rm:justification "PROCEED at nominal speed at 1.43 m/s — rule r47: No exception applies: proceed at nominal speed." .
+
+rm:decision_S01_6 a rm:Decision ;
+    rm:aboutRobot rm:amr1 ;
+    rm:actionName "proceed" ;
+    rm:atTick 6 ;
+    rm:inMission rm:mission_S01 ;
+    rm:justification "PROCEED at nominal speed at 1.43 m/s — rule r47: No exception applies: proceed at nominal speed." .
+
+rm:decision_S01_7 a rm:Decision ;
+    rm:aboutRobot rm:amr1 ;
+    rm:actionName "proceed" ;
+    rm:atTick 7 ;
+    rm:inMission rm:mission_S01 ;
+    rm:justification "PROCEED at nominal speed at 1.43 m/s — rule r47: No exception applies: proceed at nominal speed." .
+
+rm:decision_S02_0 a rm:Decision ;
+    rm:aboutRobot rm:amr1 ;
+    rm:actionName "proceed" ;
+    rm:atTick 0 ;
+    rm:inMission rm:mission_S02 ;
+    rm:justification "PROCEED at nominal speed at 1.43 m/s — rule r47: No exception applies: proceed at nominal speed." .
+
+rm:decision_S02_1 a rm:Decision ;
+    rm:aboutRobot rm:amr1 ;
+    rm:actionName "proceed" ;
+    rm:atTick 1 ;
+    rm:inMission rm:mission_S02 ;
+    rm:justification "PROCEED at nominal speed at 1.43 m/s — rule r47: No exception applies: proceed at nominal speed." .
+
+rm:decision_S02_2 a rm:Decision ;
+    rm:aboutRobot rm:amr1 ;
+    rm:actionName "proceed" ;
+    rm:atTick 2 ;
+    rm:inMission rm:mission_S02 ;
+    rm:justification "PROCEED at nominal speed at 1.43 m/s — rule r47: No exception applies: proceed at nominal speed." .
+
+rm:decision_S02_3 a rm:Decision ;
+    rm:aboutRobot rm:amr1 ;
+    rm:actionName "slow" ;
+    rm:atTick 3 ;
+    rm:inMission rm:mission_S02 ;
+    rm:justification "SLOW DOWN at 0.80 m/s — rule r46: An exception applies: proceed at reduced or creep speed." ;
+    rm:recommends rm:act_slow_down .
+
+rm:decision_S02_4 a rm:Decision ;
+    rm:aboutRobot rm:amr1 ;
+    rm:actionName "stop" ;
+    rm:atTick 4 ;
+    rm:inMission rm:mission_S02 ;
+    rm:justification "STOP at 0.00 m/s — rule r41: The speed policy requires a stop." ;
+    rm:recommends rm:act_stop .
+
+rm:decision_S02_5 a rm:Decision ;
+    rm:aboutRobot rm:amr1 ;
+    rm:actionName "stop" ;
+    rm:atTick 5 ;
+    rm:inMission rm:mission_S02 ;
+    rm:justification "STOP at 0.00 m/s — rule r41: The speed policy requires a stop." ;
+    rm:recommends rm:act_stop .
+
+rm:decision_S02_6 a rm:Decision ;
+    rm:aboutRobot rm:amr1 ;
+    rm:actionName "stop" ;
+    rm:atTick 6 ;
+    rm:inMission rm:mission_S02 ;
+    rm:justification "STOP at 0.00 m/s — rule r41: The speed policy requires a stop." ;
+    rm:recommends rm:act_stop .
+
+rm:decision_S02_7 a rm:Decision ;
+    rm:aboutRobot rm:amr1 ;
+    rm:actionName "stop" ;
+    rm:atTick 7 ;
+    rm:inMission rm:mission_S02 ;
+    rm:justification "STOP at 0.00 m/s — rule r41: The speed policy requires a stop." ;
+    rm:recommends rm:act_stop .
+
+rm:decision_S02_8 a rm:Decision ;
+    rm:aboutRobot rm:amr1 ;
+    rm:actionName "stop" ;
+    rm:atTick 8 ;
+    rm:inMission rm:mission_S02 ;
+    rm:justification "STOP at 0.00 m/s — rule r41: The speed policy requires a stop." ;
+    rm:recommends rm:act_stop .
+
+rm:decision_S02_9 a rm:Decision ;
+    rm:aboutRobot rm:amr1 ;
+    rm:actionName "stop" ;
+    rm:atTick 9 ;
+    rm:inMission rm:mission_S02 ;
+    rm:justification "STOP at 0.00 m/s — rule r41: The speed policy requires a stop." ;
+    rm:recommends rm:act_stop .
+
+rm:decision_S03_0 a rm:Decision ;
+    rm:aboutRobot rm:amr1 ;
+    rm:actionName "slow" ;
+    rm:atTick 0 ;
+    rm:inMission rm:mission_S03 ;
+    rm:justification "SLOW DOWN at 0.80 m/s — rule r46: An exception applies: proceed at reduced or creep speed." ;
+    rm:recommends rm:act_slow_down .
+
+rm:decision_S03_1 a rm:Decision ;
+    rm:aboutRobot rm:amr1 ;
+    rm:actionName "slow" ;
+    rm:atTick 1 ;
+    rm:inMission rm:mission_S03 ;
+    rm:justification "SLOW DOWN at 0.80 m/s — rule r46: An exception applies: proceed at reduced or creep speed." ;
+    rm:recommends rm:act_slow_down .
+
+rm:decision_S03_2 a rm:Decision ;
+    rm:aboutRobot rm:amr1 ;
+    rm:actionName "slow" ;
+    rm:atTick 2 ;
+    rm:inMission rm:mission_S03 ;
+    rm:justification "SLOW DOWN at 0.80 m/s — rule r46: An exception applies: proceed at reduced or creep speed." ;
+    rm:recommends rm:act_slow_down .
+
+rm:decision_S03_3 a rm:Decision ;
+    rm:aboutRobot rm:amr1 ;
+    rm:actionName "slow" ;
+    rm:atTick 3 ;
+    rm:inMission rm:mission_S03 ;
+    rm:justification "SLOW DOWN at 0.80 m/s — rule r46: An exception applies: proceed at reduced or creep speed." ;
+    rm:recommends rm:act_slow_down .
+
+rm:decision_S03_4 a rm:Decision ;
+    rm:aboutRobot rm:amr1 ;
+    rm:actionName "slow" ;
+    rm:atTick 4 ;
+    rm:inMission rm:mission_S03 ;
+    rm:justification "SLOW DOWN at 0.80 m/s — rule r46: An exception applies: proceed at reduced or creep speed." ;
+    rm:recommends rm:act_slow_down .
+
+rm:decision_S03_5 a rm:Decision ;
+    rm:aboutRobot rm:amr1 ;
+    rm:actionName "slow" ;
+    rm:atTick 5 ;
+    rm:inMission rm:mission_S03 ;
+    rm:justification "SLOW DOWN at 0.80 m/s — rule r46: An exception applies: proceed at reduced or creep speed." ;
+    rm:recommends rm:act_slow_down .
+
+rm:decision_S03_6 a rm:Decision ;
+    rm:aboutRobot rm:amr1 ;
+    rm:actionName "slow" ;
+    rm:atTick 6 ;
+    rm:inMission rm:mission_S03 ;
+    rm:justification "SLOW DOWN at 0.80 m/s — rule r46: An exception applies: proceed at reduced or creep speed." ;
+    rm:recommends rm:act_slow_down .
+
+rm:decision_S03_7 a rm:Decision ;
+    rm:aboutRobot rm:amr1 ;
+    rm:actionName "slow" ;
+    rm:atTick 7 ;
+    rm:inMission rm:mission_S03 ;
+    rm:justification "SLOW DOWN at 0.80 m/s — rule r46: An exception applies: proceed at reduced or creep speed." ;
+    rm:recommends rm:act_slow_down .
+
+rm:decision_S04_0 a rm:Decision ;
+    rm:aboutRobot rm:amr1 ;
+    rm:actionName "reroute" ;
+    rm:atTick 0 ;
+    rm:inMission rm:mission_S04 ;
+    rm:justification "RE-ROUTE at 1.43 m/s — rule r45: The planner re-routed around a blocked zone: follow the new route." ;
+    rm:recommends rm:act_reroute .
+
+rm:decision_S04_1 a rm:Decision ;
+    rm:aboutRobot rm:amr1 ;
+    rm:actionName "reroute" ;
+    rm:atTick 1 ;
+    rm:inMission rm:mission_S04 ;
+    rm:justification "RE-ROUTE at 1.43 m/s — rule r45: The planner re-routed around a blocked zone: follow the new route." ;
+    rm:recommends rm:act_reroute .
+
+rm:decision_S04_2 a rm:Decision ;
+    rm:aboutRobot rm:amr1 ;
+    rm:actionName "reroute" ;
+    rm:atTick 2 ;
+    rm:inMission rm:mission_S04 ;
+    rm:justification "RE-ROUTE at 1.43 m/s — rule r45: The planner re-routed around a blocked zone: follow the new route." ;
+    rm:recommends rm:act_reroute .
+
+rm:decision_S04_3 a rm:Decision ;
+    rm:aboutRobot rm:amr1 ;
+    rm:actionName "reroute" ;
+    rm:atTick 3 ;
+    rm:inMission rm:mission_S04 ;
+    rm:justification "RE-ROUTE at 1.43 m/s — rule r45: The planner re-routed around a blocked zone: follow the new route." ;
+    rm:recommends rm:act_reroute .
+
+rm:decision_S04_4 a rm:Decision ;
+    rm:aboutRobot rm:amr1 ;
+    rm:actionName "reroute" ;
+    rm:atTick 4 ;
+    rm:inMission rm:mission_S04 ;
+    rm:justification "RE-ROUTE at 1.43 m/s — rule r45: The planner re-routed around a blocked zone: follow the new route." ;
+    rm:recommends rm:act_reroute .
+
+rm:decision_S04_5 a rm:Decision ;
+    rm:aboutRobot rm:amr1 ;
+    rm:actionName "reroute" ;
+    rm:atTick 5 ;
+    rm:inMission rm:mission_S04 ;
+    rm:justification "RE-ROUTE at 1.43 m/s — rule r45: The planner re-routed around a blocked zone: follow the new route." ;
+    rm:recommends rm:act_reroute .
+
+rm:decision_S05_0 a rm:Decision ;
+    rm:aboutRobot rm:amr1 ;
+    rm:actionName "recharge" ;
+    rm:atTick 0 ;
+    rm:inMission rm:mission_S05 ;
+    rm:justification "RECHARGE at 1.43 m/s — rule r44: Battery below reserve and a charging plan exists: go and recharge." ;
+    rm:recommends rm:act_recharge .
+
+rm:decision_S05_1 a rm:Decision ;
+    rm:aboutRobot rm:amr1 ;
+    rm:actionName "recharge" ;
+    rm:atTick 1 ;
+    rm:inMission rm:mission_S05 ;
+    rm:justification "RECHARGE at 1.43 m/s — rule r44: Battery below reserve and a charging plan exists: go and recharge." ;
+    rm:recommends rm:act_recharge .
+
+rm:decision_S05_2 a rm:Decision ;
+    rm:aboutRobot rm:amr1 ;
+    rm:actionName "recharge" ;
+    rm:atTick 2 ;
+    rm:inMission rm:mission_S05 ;
+    rm:justification "RECHARGE at 1.43 m/s — rule r44: Battery below reserve and a charging plan exists: go and recharge." ;
+    rm:recommends rm:act_recharge .
+
+rm:decision_S05_3 a rm:Decision ;
+    rm:aboutRobot rm:amr1 ;
+    rm:actionName "recharge" ;
+    rm:atTick 3 ;
+    rm:inMission rm:mission_S05 ;
+    rm:justification "RECHARGE at 1.43 m/s — rule r44: Battery below reserve and a charging plan exists: go and recharge." ;
+    rm:recommends rm:act_recharge .
+
+rm:decision_S05_4 a rm:Decision ;
+    rm:aboutRobot rm:amr1 ;
+    rm:actionName "recharge" ;
+    rm:atTick 4 ;
+    rm:inMission rm:mission_S05 ;
+    rm:justification "RECHARGE at 1.43 m/s — rule r44: Battery below reserve and a charging plan exists: go and recharge." ;
+    rm:recommends rm:act_recharge .
+
+rm:decision_S05_5 a rm:Decision ;
+    rm:aboutRobot rm:amr1 ;
+    rm:actionName "recharge" ;
+    rm:atTick 5 ;
+    rm:inMission rm:mission_S05 ;
+    rm:justification "RECHARGE at 1.43 m/s — rule r44: Battery below reserve and a charging plan exists: go and recharge." ;
+    rm:recommends rm:act_recharge .
+
+rm:decision_S06_0 a rm:Decision ;
+    rm:aboutRobot rm:amr1 ;
+    rm:actionName "proceed" ;
+    rm:atTick 0 ;
+    rm:inMission rm:mission_S06 ;
+    rm:justification "PROCEED at nominal speed at 1.43 m/s — rule r47: No exception applies: proceed at nominal speed." .
+
+rm:decision_S06_1 a rm:Decision ;
+    rm:aboutRobot rm:amr1 ;
+    rm:actionName "proceed" ;
+    rm:atTick 1 ;
+    rm:inMission rm:mission_S06 ;
+    rm:justification "PROCEED at nominal speed at 1.43 m/s — rule r47: No exception applies: proceed at nominal speed." .
+
+rm:decision_S06_2 a rm:Decision ;
+    rm:aboutRobot rm:amr1 ;
+    rm:actionName "slow" ;
+    rm:atTick 2 ;
+    rm:inMission rm:mission_S06 ;
+    rm:justification "SLOW DOWN at 0.30 m/s — rule r46: An exception applies: proceed at reduced or creep speed." ;
+    rm:recommends rm:act_slow_down .
+
+rm:decision_S06_3 a rm:Decision ;
+    rm:aboutRobot rm:amr1 ;
+    rm:actionName "slow" ;
+    rm:atTick 3 ;
+    rm:inMission rm:mission_S06 ;
+    rm:justification "SLOW DOWN at 0.30 m/s — rule r46: An exception applies: proceed at reduced or creep speed." ;
+    rm:recommends rm:act_slow_down .
+
+rm:decision_S06_4 a rm:Decision ;
+    rm:aboutRobot rm:amr1 ;
+    rm:actionName "slow" ;
+    rm:atTick 4 ;
+    rm:inMission rm:mission_S06 ;
+    rm:justification "SLOW DOWN at 0.30 m/s — rule r46: An exception applies: proceed at reduced or creep speed." ;
+    rm:recommends rm:act_slow_down .
+
+rm:decision_S06_5 a rm:Decision ;
+    rm:aboutRobot rm:amr1 ;
+    rm:actionName "slow" ;
+    rm:atTick 5 ;
+    rm:inMission rm:mission_S06 ;
+    rm:justification "SLOW DOWN at 0.30 m/s — rule r46: An exception applies: proceed at reduced or creep speed." ;
+    rm:recommends rm:act_slow_down .
+
+rm:decision_S06_6 a rm:Decision ;
+    rm:aboutRobot rm:amr1 ;
+    rm:actionName "slow" ;
+    rm:atTick 6 ;
+    rm:inMission rm:mission_S06 ;
+    rm:justification "SLOW DOWN at 0.30 m/s — rule r46: An exception applies: proceed at reduced or creep speed." ;
+    rm:recommends rm:act_slow_down .
+
+rm:decision_S06_7 a rm:Decision ;
+    rm:aboutRobot rm:amr1 ;
+    rm:actionName "slow" ;
+    rm:atTick 7 ;
+    rm:inMission rm:mission_S06 ;
+    rm:justification "SLOW DOWN at 0.30 m/s — rule r46: An exception applies: proceed at reduced or creep speed." ;
+    rm:recommends rm:act_slow_down .
+
+rm:decision_S07_0 a rm:Decision ;
+    rm:aboutRobot rm:amr1 ;
+    rm:actionName "proceed" ;
+    rm:atTick 0 ;
+    rm:inMission rm:mission_S07 ;
+    rm:justification "PROCEED at nominal speed at 1.43 m/s — rule r47: No exception applies: proceed at nominal speed." .
+
+rm:decision_S07_1 a rm:Decision ;
+    rm:aboutRobot rm:amr1 ;
+    rm:actionName "proceed" ;
+    rm:atTick 1 ;
+    rm:inMission rm:mission_S07 ;
+    rm:justification "PROCEED at nominal speed at 1.43 m/s — rule r47: No exception applies: proceed at nominal speed." .
+
+rm:decision_S07_2 a rm:Decision ;
+    rm:aboutRobot rm:amr1 ;
+    rm:actionName "wait" ;
+    rm:atTick 2 ;
+    rm:inMission rm:mission_S07 ;
+    rm:justification "WAIT (yield) at 0.00 m/s — rule r42: Yield right-of-way to a forklift: wait." ;
+    rm:recommends rm:act_wait .
+
+rm:decision_S07_3 a rm:Decision ;
+    rm:aboutRobot rm:amr1 ;
+    rm:actionName "wait" ;
+    rm:atTick 3 ;
+    rm:inMission rm:mission_S07 ;
+    rm:justification "WAIT (yield) at 0.00 m/s — rule r42: Yield right-of-way to a forklift: wait." ;
+    rm:recommends rm:act_wait .
+
+rm:decision_S07_4 a rm:Decision ;
+    rm:aboutRobot rm:amr1 ;
+    rm:actionName "wait" ;
+    rm:atTick 4 ;
+    rm:inMission rm:mission_S07 ;
+    rm:justification "WAIT (yield) at 0.00 m/s — rule r42: Yield right-of-way to a forklift: wait." ;
+    rm:recommends rm:act_wait .
+
+rm:decision_S07_5 a rm:Decision ;
+    rm:aboutRobot rm:amr1 ;
+    rm:actionName "wait" ;
+    rm:atTick 5 ;
+    rm:inMission rm:mission_S07 ;
+    rm:justification "WAIT (yield) at 0.00 m/s — rule r42: Yield right-of-way to a forklift: wait." ;
+    rm:recommends rm:act_wait .
+
+rm:decision_S07_6 a rm:Decision ;
+    rm:aboutRobot rm:amr1 ;
+    rm:actionName "wait" ;
+    rm:atTick 6 ;
+    rm:inMission rm:mission_S07 ;
+    rm:justification "WAIT (yield) at 0.00 m/s — rule r42: Yield right-of-way to a forklift: wait." ;
+    rm:recommends rm:act_wait .
+
+rm:decision_S07_7 a rm:Decision ;
+    rm:aboutRobot rm:amr1 ;
+    rm:actionName "proceed" ;
+    rm:atTick 7 ;
+    rm:inMission rm:mission_S07 ;
+    rm:justification "PROCEED at nominal speed at 1.43 m/s — rule r47: No exception applies: proceed at nominal speed." .
+
+rm:decision_S07_8 a rm:Decision ;
+    rm:aboutRobot rm:amr1 ;
+    rm:actionName "proceed" ;
+    rm:atTick 8 ;
+    rm:inMission rm:mission_S07 ;
+    rm:justification "PROCEED at nominal speed at 1.43 m/s — rule r47: No exception applies: proceed at nominal speed." .
+
+rm:decision_S07_9 a rm:Decision ;
+    rm:aboutRobot rm:amr1 ;
+    rm:actionName "proceed" ;
+    rm:atTick 9 ;
+    rm:inMission rm:mission_S07 ;
+    rm:justification "PROCEED at nominal speed at 1.43 m/s — rule r47: No exception applies: proceed at nominal speed." .
+
+rm:decision_S08_0 a rm:Decision ;
+    rm:aboutRobot rm:amr1 ;
+    rm:actionName "slow" ;
+    rm:atTick 0 ;
+    rm:inMission rm:mission_S08 ;
+    rm:justification "SLOW DOWN at 0.80 m/s — rule r46: An exception applies: proceed at reduced or creep speed." ;
+    rm:recommends rm:act_slow_down .
+
+rm:decision_S08_1 a rm:Decision ;
+    rm:aboutRobot rm:amr1 ;
+    rm:actionName "slow" ;
+    rm:atTick 1 ;
+    rm:inMission rm:mission_S08 ;
+    rm:justification "SLOW DOWN at 0.80 m/s — rule r46: An exception applies: proceed at reduced or creep speed." ;
+    rm:recommends rm:act_slow_down .
+
+rm:decision_S08_2 a rm:Decision ;
+    rm:aboutRobot rm:amr1 ;
+    rm:actionName "slow" ;
+    rm:atTick 2 ;
+    rm:inMission rm:mission_S08 ;
+    rm:justification "SLOW DOWN at 0.80 m/s — rule r46: An exception applies: proceed at reduced or creep speed." ;
+    rm:recommends rm:act_slow_down .
+
+rm:decision_S08_3 a rm:Decision ;
+    rm:aboutRobot rm:amr1 ;
+    rm:actionName "slow" ;
+    rm:atTick 3 ;
+    rm:inMission rm:mission_S08 ;
+    rm:justification "SLOW DOWN at 0.80 m/s — rule r46: An exception applies: proceed at reduced or creep speed." ;
+    rm:recommends rm:act_slow_down .
+
+rm:decision_S08_4 a rm:Decision ;
+    rm:aboutRobot rm:amr1 ;
+    rm:actionName "slow" ;
+    rm:atTick 4 ;
+    rm:inMission rm:mission_S08 ;
+    rm:justification "SLOW DOWN at 0.80 m/s — rule r46: An exception applies: proceed at reduced or creep speed." ;
+    rm:recommends rm:act_slow_down .
+
+rm:decision_S08_5 a rm:Decision ;
+    rm:aboutRobot rm:amr1 ;
+    rm:actionName "slow" ;
+    rm:atTick 5 ;
+    rm:inMission rm:mission_S08 ;
+    rm:justification "SLOW DOWN at 0.64 m/s — rule r46: An exception applies: proceed at reduced or creep speed." ;
+    rm:recommends rm:act_slow_down .
+
+rm:decision_S08_6 a rm:Decision ;
+    rm:aboutRobot rm:amr1 ;
+    rm:actionName "stop" ;
+    rm:atTick 6 ;
+    rm:inMission rm:mission_S08 ;
+    rm:justification "STOP at 0.00 m/s — rule r41: The speed policy requires a stop." ;
+    rm:recommends rm:act_stop .
+
+rm:decision_S08_7 a rm:Decision ;
+    rm:aboutRobot rm:amr1 ;
+    rm:actionName "stop" ;
+    rm:atTick 7 ;
+    rm:inMission rm:mission_S08 ;
+    rm:justification "STOP at 0.00 m/s — rule r41: The speed policy requires a stop." ;
+    rm:recommends rm:act_stop .
+
+rm:decision_S09_0 a rm:Decision ;
+    rm:aboutRobot rm:amr1 ;
+    rm:actionName "abandon" ;
+    rm:atTick 0 ;
+    rm:inMission rm:mission_S09 ;
+    rm:justification "ABANDON task and call the supervisor at 0.00 m/s — rule r40: No feasible plan exists: abandon the task and request supervisor assistance." ;
+    rm:recommends rm:act_abandon .
+
+rm:decision_S09_1 a rm:Decision ;
+    rm:aboutRobot rm:amr1 ;
+    rm:actionName "abandon" ;
+    rm:atTick 1 ;
+    rm:inMission rm:mission_S09 ;
+    rm:justification "ABANDON task and call the supervisor at 0.00 m/s — rule r40: No feasible plan exists: abandon the task and request supervisor assistance." ;
+    rm:recommends rm:act_abandon .
+
+rm:decision_S09_2 a rm:Decision ;
+    rm:aboutRobot rm:amr1 ;
+    rm:actionName "abandon" ;
+    rm:atTick 2 ;
+    rm:inMission rm:mission_S09 ;
+    rm:justification "ABANDON task and call the supervisor at 0.00 m/s — rule r40: No feasible plan exists: abandon the task and request supervisor assistance." ;
+    rm:recommends rm:act_abandon .
+
+rm:decision_S09_3 a rm:Decision ;
+    rm:aboutRobot rm:amr1 ;
+    rm:actionName "abandon" ;
+    rm:atTick 3 ;
+    rm:inMission rm:mission_S09 ;
+    rm:justification "ABANDON task and call the supervisor at 0.00 m/s — rule r40: No feasible plan exists: abandon the task and request supervisor assistance." ;
+    rm:recommends rm:act_abandon .
+
+rm:decision_S10_0 a rm:Decision ;
+    rm:aboutRobot rm:amr1 ;
+    rm:actionName "wait" ;
+    rm:atTick 0 ;
+    rm:inMission rm:mission_S10 ;
+    rm:justification "WAIT (yield) at 0.00 m/s — rule r43: The narrow aisle ahead is occupied: wait until it is clear." ;
+    rm:recommends rm:act_wait .
+
+rm:decision_S10_1 a rm:Decision ;
+    rm:aboutRobot rm:amr1 ;
+    rm:actionName "wait" ;
+    rm:atTick 1 ;
+    rm:inMission rm:mission_S10 ;
+    rm:justification "WAIT (yield) at 0.00 m/s — rule r43: The narrow aisle ahead is occupied: wait until it is clear." ;
+    rm:recommends rm:act_wait .
+
+rm:decision_S10_2 a rm:Decision ;
+    rm:aboutRobot rm:amr1 ;
+    rm:actionName "wait" ;
+    rm:atTick 2 ;
+    rm:inMission rm:mission_S10 ;
+    rm:justification "WAIT (yield) at 0.00 m/s — rule r43: The narrow aisle ahead is occupied: wait until it is clear." ;
+    rm:recommends rm:act_wait .
+
+rm:decision_S10_3 a rm:Decision ;
+    rm:aboutRobot rm:amr1 ;
+    rm:actionName "wait" ;
+    rm:atTick 3 ;
+    rm:inMission rm:mission_S10 ;
+    rm:justification "WAIT (yield) at 0.00 m/s — rule r43: The narrow aisle ahead is occupied: wait until it is clear." ;
+    rm:recommends rm:act_wait .
+
+rm:decision_S10_4 a rm:Decision ;
+    rm:aboutRobot rm:amr1 ;
+    rm:actionName "wait" ;
+    rm:atTick 4 ;
+    rm:inMission rm:mission_S10 ;
+    rm:justification "WAIT (yield) at 0.00 m/s — rule r43: The narrow aisle ahead is occupied: wait until it is clear." ;
+    rm:recommends rm:act_wait .
+
+rm:decision_S10_5 a rm:Decision ;
+    rm:aboutRobot rm:amr1 ;
+    rm:actionName "wait" ;
+    rm:atTick 5 ;
+    rm:inMission rm:mission_S10 ;
+    rm:justification "WAIT (yield) at 0.00 m/s — rule r43: The narrow aisle ahead is occupied: wait until it is clear." ;
+    rm:recommends rm:act_wait .
+
+rm:decision_S10_6 a rm:Decision ;
+    rm:aboutRobot rm:amr1 ;
+    rm:actionName "wait" ;
+    rm:atTick 6 ;
+    rm:inMission rm:mission_S10 ;
+    rm:justification "WAIT (yield) at 0.00 m/s — rule r43: The narrow aisle ahead is occupied: wait until it is clear." ;
+    rm:recommends rm:act_wait .
+
+rm:decision_S10_7 a rm:Decision ;
+    rm:aboutRobot rm:amr1 ;
+    rm:actionName "wait" ;
+    rm:atTick 7 ;
+    rm:inMission rm:mission_S10 ;
+    rm:justification "WAIT (yield) at 0.00 m/s — rule r43: The narrow aisle ahead is occupied: wait until it is clear." ;
+    rm:recommends rm:act_wait .
+
+rm:eventType a owl:DatatypeProperty ;
+    rdfs:range xsd:string .
+
+rm:hasCapability a owl:ObjectProperty ;
+    rdfs:domain rm:Robot ;
+    rdfs:range rm:Capability ;
+    owl:propertyChainAxiom ( rm:hasSensor rm:providesCapability ) .
+
+rm:hasTask a owl:ObjectProperty ;
+    rdfs:domain rm:Mission ;
+    rdfs:range rm:Task .
+
+rm:inMission a owl:ObjectProperty .
+
+rm:inScenario a owl:DatatypeProperty ;
+    rdfs:range xsd:string .
+
+rm:involvesItem a owl:ObjectProperty ;
+    rdfs:domain rm:Task ;
+    rdfs:range rm:Item .
+
+rm:justification a owl:DatatypeProperty ;
+    rdfs:range xsd:string .
+
+rm:kg_snapshot rdfs:comment "SYNTHETIC data generated by the RoboMind pipeline with seed 42." .
+
+rm:maxSpeed a owl:DatatypeProperty,
+        owl:FunctionalProperty ;
+    rdfs:domain rm:Robot ;
+    rdfs:range xsd:decimal .
+
+rm:obs_S01_0_battery a rm:Observation ;
+    rm:atTick 0 ;
+    rm:inScenario "S01" ;
+    rm:observedBy rm:bms_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 9.02e+01 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S01_0_beacon a rm:Observation ;
+    rm:atTick 0 ;
+    rm:inScenario "S01" ;
+    rm:observedBy rm:uwb_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S01_0_camera a rm:Observation ;
+    rm:atTick 0 ;
+    rm:inScenario "S01" ;
+    rm:observedBy rm:camera_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S01_0_lidar a rm:Observation ;
+    rm:atTick 0 ;
+    rm:inScenario "S01" ;
+    rm:observedBy rm:lidar_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S01_0_odometry a rm:Observation ;
+    rm:atTick 0 ;
+    rm:inScenario "S01" ;
+    rm:observedBy rm:odometry_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 0e+00 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S01_1_battery a rm:Observation ;
+    rm:atTick 1 ;
+    rm:inScenario "S01" ;
+    rm:observedBy rm:bms_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 8.98e+01 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S01_1_beacon a rm:Observation ;
+    rm:atTick 1 ;
+    rm:inScenario "S01" ;
+    rm:observedBy rm:uwb_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S01_1_camera a rm:Observation ;
+    rm:atTick 1 ;
+    rm:inScenario "S01" ;
+    rm:observedBy rm:camera_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S01_1_lidar a rm:Observation ;
+    rm:atTick 1 ;
+    rm:inScenario "S01" ;
+    rm:observedBy rm:lidar_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S01_1_odometry a rm:Observation ;
+    rm:atTick 1 ;
+    rm:inScenario "S01" ;
+    rm:observedBy rm:odometry_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 0e+00 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S01_2_battery a rm:Observation ;
+    rm:atTick 2 ;
+    rm:inScenario "S01" ;
+    rm:observedBy rm:bms_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 8.99e+01 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S01_2_beacon a rm:Observation ;
+    rm:atTick 2 ;
+    rm:inScenario "S01" ;
+    rm:observedBy rm:uwb_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S01_2_camera a rm:Observation ;
+    rm:atTick 2 ;
+    rm:inScenario "S01" ;
+    rm:observedBy rm:camera_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S01_2_lidar a rm:Observation ;
+    rm:atTick 2 ;
+    rm:inScenario "S01" ;
+    rm:observedBy rm:lidar_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S01_2_odometry a rm:Observation ;
+    rm:atTick 2 ;
+    rm:inScenario "S01" ;
+    rm:observedBy rm:odometry_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 0e+00 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S01_3_battery a rm:Observation ;
+    rm:atTick 3 ;
+    rm:inScenario "S01" ;
+    rm:observedBy rm:bms_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 8.96e+01 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S01_3_beacon a rm:Observation ;
+    rm:atTick 3 ;
+    rm:inScenario "S01" ;
+    rm:observedBy rm:uwb_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S01_3_camera a rm:Observation ;
+    rm:atTick 3 ;
+    rm:inScenario "S01" ;
+    rm:observedBy rm:camera_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S01_3_lidar a rm:Observation ;
+    rm:atTick 3 ;
+    rm:inScenario "S01" ;
+    rm:observedBy rm:lidar_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S01_3_odometry a rm:Observation ;
+    rm:atTick 3 ;
+    rm:inScenario "S01" ;
+    rm:observedBy rm:odometry_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 0e+00 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S01_4_battery a rm:Observation ;
+    rm:atTick 4 ;
+    rm:inScenario "S01" ;
+    rm:observedBy rm:bms_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 8.95e+01 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S01_4_beacon a rm:Observation ;
+    rm:atTick 4 ;
+    rm:inScenario "S01" ;
+    rm:observedBy rm:uwb_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S01_4_camera a rm:Observation ;
+    rm:atTick 4 ;
+    rm:inScenario "S01" ;
+    rm:observedBy rm:camera_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S01_4_lidar a rm:Observation ;
+    rm:atTick 4 ;
+    rm:inScenario "S01" ;
+    rm:observedBy rm:lidar_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S01_4_odometry a rm:Observation ;
+    rm:atTick 4 ;
+    rm:inScenario "S01" ;
+    rm:observedBy rm:odometry_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 0e+00 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S01_5_battery a rm:Observation ;
+    rm:atTick 5 ;
+    rm:inScenario "S01" ;
+    rm:observedBy rm:bms_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 8.94e+01 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S01_5_beacon a rm:Observation ;
+    rm:atTick 5 ;
+    rm:inScenario "S01" ;
+    rm:observedBy rm:uwb_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S01_5_camera a rm:Observation ;
+    rm:atTick 5 ;
+    rm:inScenario "S01" ;
+    rm:observedBy rm:camera_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S01_5_lidar a rm:Observation ;
+    rm:atTick 5 ;
+    rm:inScenario "S01" ;
+    rm:observedBy rm:lidar_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S01_5_odometry a rm:Observation ;
+    rm:atTick 5 ;
+    rm:inScenario "S01" ;
+    rm:observedBy rm:odometry_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 0e+00 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S01_6_battery a rm:Observation ;
+    rm:atTick 6 ;
+    rm:inScenario "S01" ;
+    rm:observedBy rm:bms_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 8.9e+01 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S01_6_beacon a rm:Observation ;
+    rm:atTick 6 ;
+    rm:inScenario "S01" ;
+    rm:observedBy rm:uwb_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S01_6_camera a rm:Observation ;
+    rm:atTick 6 ;
+    rm:inScenario "S01" ;
+    rm:observedBy rm:camera_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S01_6_lidar a rm:Observation ;
+    rm:atTick 6 ;
+    rm:inScenario "S01" ;
+    rm:observedBy rm:lidar_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S01_6_odometry a rm:Observation ;
+    rm:atTick 6 ;
+    rm:inScenario "S01" ;
+    rm:observedBy rm:odometry_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 0e+00 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S01_7_battery a rm:Observation ;
+    rm:atTick 7 ;
+    rm:inScenario "S01" ;
+    rm:observedBy rm:bms_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 8.93e+01 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S01_7_beacon a rm:Observation ;
+    rm:atTick 7 ;
+    rm:inScenario "S01" ;
+    rm:observedBy rm:uwb_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S01_7_camera a rm:Observation ;
+    rm:atTick 7 ;
+    rm:inScenario "S01" ;
+    rm:observedBy rm:camera_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S01_7_lidar a rm:Observation ;
+    rm:atTick 7 ;
+    rm:inScenario "S01" ;
+    rm:observedBy rm:lidar_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S01_7_odometry a rm:Observation ;
+    rm:atTick 7 ;
+    rm:inScenario "S01" ;
+    rm:observedBy rm:odometry_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 0e+00 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S02_0_battery a rm:Observation ;
+    rm:atTick 0 ;
+    rm:inScenario "S02" ;
+    rm:observedBy rm:bms_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 8.5e+01 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S02_0_beacon a rm:Observation ;
+    rm:atTick 0 ;
+    rm:inScenario "S02" ;
+    rm:observedBy rm:uwb_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S02_0_camera a rm:Observation ;
+    rm:atTick 0 ;
+    rm:confidence 9.6e-01 ;
+    rm:inScenario "S02" ;
+    rm:observedBy rm:camera_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 6.32e+00 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S02_0_lidar a rm:Observation ;
+    rm:atTick 0 ;
+    rm:inScenario "S02" ;
+    rm:observedBy rm:lidar_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S02_0_odometry a rm:Observation ;
+    rm:atTick 0 ;
+    rm:inScenario "S02" ;
+    rm:observedBy rm:odometry_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 0e+00 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S02_1_battery a rm:Observation ;
+    rm:atTick 1 ;
+    rm:inScenario "S02" ;
+    rm:observedBy rm:bms_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 8.5e+01 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S02_1_beacon a rm:Observation ;
+    rm:atTick 1 ;
+    rm:inScenario "S02" ;
+    rm:observedBy rm:uwb_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S02_1_camera a rm:Observation ;
+    rm:atTick 1 ;
+    rm:confidence 9.3e-01 ;
+    rm:inScenario "S02" ;
+    rm:observedBy rm:camera_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 5.66e+00 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S02_1_lidar a rm:Observation ;
+    rm:atTick 1 ;
+    rm:inScenario "S02" ;
+    rm:observedBy rm:lidar_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S02_1_odometry a rm:Observation ;
+    rm:atTick 1 ;
+    rm:inScenario "S02" ;
+    rm:observedBy rm:odometry_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 0e+00 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S02_2_battery a rm:Observation ;
+    rm:atTick 2 ;
+    rm:inScenario "S02" ;
+    rm:observedBy rm:bms_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 8.5e+01 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S02_2_beacon a rm:Observation ;
+    rm:atTick 2 ;
+    rm:inScenario "S02" ;
+    rm:observedBy rm:uwb_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S02_2_camera a rm:Observation ;
+    rm:atTick 2 ;
+    rm:confidence 8.3e-01 ;
+    rm:inScenario "S02" ;
+    rm:observedBy rm:camera_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 4.64e+00 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S02_2_lidar a rm:Observation ;
+    rm:atTick 2 ;
+    rm:inScenario "S02" ;
+    rm:observedBy rm:lidar_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S02_2_odometry a rm:Observation ;
+    rm:atTick 2 ;
+    rm:inScenario "S02" ;
+    rm:observedBy rm:odometry_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 0e+00 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S02_3_battery a rm:Observation ;
+    rm:atTick 3 ;
+    rm:inScenario "S02" ;
+    rm:observedBy rm:bms_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 8.43e+01 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S02_3_beacon a rm:Observation ;
+    rm:atTick 3 ;
+    rm:inScenario "S02" ;
+    rm:observedBy rm:uwb_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S02_3_camera a rm:Observation ;
+    rm:atTick 3 ;
+    rm:confidence 9.1e-01 ;
+    rm:inScenario "S02" ;
+    rm:observedBy rm:camera_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 2.94e+00 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S02_3_lidar a rm:Observation ;
+    rm:atTick 3 ;
+    rm:inScenario "S02" ;
+    rm:observedBy rm:lidar_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 2.88e+00 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S02_3_odometry a rm:Observation ;
+    rm:atTick 3 ;
+    rm:inScenario "S02" ;
+    rm:observedBy rm:odometry_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 0e+00 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S02_4_battery a rm:Observation ;
+    rm:atTick 4 ;
+    rm:inScenario "S02" ;
+    rm:observedBy rm:bms_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 8.45e+01 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S02_4_beacon a rm:Observation ;
+    rm:atTick 4 ;
+    rm:inScenario "S02" ;
+    rm:observedBy rm:uwb_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S02_4_camera a rm:Observation ;
+    rm:atTick 4 ;
+    rm:confidence 9e-01 ;
+    rm:inScenario "S02" ;
+    rm:observedBy rm:camera_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 1.29e+00 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S02_4_lidar a rm:Observation ;
+    rm:atTick 4 ;
+    rm:inScenario "S02" ;
+    rm:observedBy rm:lidar_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 1.51e+00 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S02_4_odometry a rm:Observation ;
+    rm:atTick 4 ;
+    rm:inScenario "S02" ;
+    rm:observedBy rm:odometry_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 0e+00 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S02_5_battery a rm:Observation ;
+    rm:atTick 5 ;
+    rm:inScenario "S02" ;
+    rm:observedBy rm:bms_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 8.44e+01 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S02_5_beacon a rm:Observation ;
+    rm:atTick 5 ;
+    rm:inScenario "S02" ;
+    rm:observedBy rm:uwb_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S02_5_camera a rm:Observation ;
+    rm:atTick 5 ;
+    rm:confidence 9e-01 ;
+    rm:inScenario "S02" ;
+    rm:observedBy rm:camera_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 5e-01 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S02_5_lidar a rm:Observation ;
+    rm:atTick 5 ;
+    rm:inScenario "S02" ;
+    rm:observedBy rm:lidar_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 4.2e-01 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S02_5_odometry a rm:Observation ;
+    rm:atTick 5 ;
+    rm:inScenario "S02" ;
+    rm:observedBy rm:odometry_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 0e+00 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S02_6_battery a rm:Observation ;
+    rm:atTick 6 ;
+    rm:inScenario "S02" ;
+    rm:observedBy rm:bms_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 8.42e+01 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S02_6_beacon a rm:Observation ;
+    rm:atTick 6 ;
+    rm:inScenario "S02" ;
+    rm:observedBy rm:uwb_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S02_6_camera a rm:Observation ;
+    rm:atTick 6 ;
+    rm:confidence 9.2e-01 ;
+    rm:inScenario "S02" ;
+    rm:observedBy rm:camera_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 1.6e-01 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S02_6_lidar a rm:Observation ;
+    rm:atTick 6 ;
+    rm:inScenario "S02" ;
+    rm:observedBy rm:lidar_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S02_6_odometry a rm:Observation ;
+    rm:atTick 6 ;
+    rm:inScenario "S02" ;
+    rm:observedBy rm:odometry_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 0e+00 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S02_7_battery a rm:Observation ;
+    rm:atTick 7 ;
+    rm:inScenario "S02" ;
+    rm:observedBy rm:bms_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 8.45e+01 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S02_7_beacon a rm:Observation ;
+    rm:atTick 7 ;
+    rm:inScenario "S02" ;
+    rm:observedBy rm:uwb_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S02_7_camera a rm:Observation ;
+    rm:atTick 7 ;
+    rm:confidence 8.9e-01 ;
+    rm:inScenario "S02" ;
+    rm:observedBy rm:camera_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 3.9e-01 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S02_7_lidar a rm:Observation ;
+    rm:atTick 7 ;
+    rm:inScenario "S02" ;
+    rm:observedBy rm:lidar_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 4.1e-01 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S02_7_odometry a rm:Observation ;
+    rm:atTick 7 ;
+    rm:inScenario "S02" ;
+    rm:observedBy rm:odometry_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 0e+00 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S02_8_battery a rm:Observation ;
+    rm:atTick 8 ;
+    rm:inScenario "S02" ;
+    rm:observedBy rm:bms_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 8.4e+01 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S02_8_beacon a rm:Observation ;
+    rm:atTick 8 ;
+    rm:inScenario "S02" ;
+    rm:observedBy rm:uwb_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S02_8_camera a rm:Observation ;
+    rm:atTick 8 ;
+    rm:confidence 8e-01 ;
+    rm:inScenario "S02" ;
+    rm:observedBy rm:camera_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 2e-01 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S02_8_lidar a rm:Observation ;
+    rm:atTick 8 ;
+    rm:inScenario "S02" ;
+    rm:observedBy rm:lidar_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 4.3e-01 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S02_8_odometry a rm:Observation ;
+    rm:atTick 8 ;
+    rm:inScenario "S02" ;
+    rm:observedBy rm:odometry_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 0e+00 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S02_9_battery a rm:Observation ;
+    rm:atTick 9 ;
+    rm:inScenario "S02" ;
+    rm:observedBy rm:bms_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 8.41e+01 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S02_9_beacon a rm:Observation ;
+    rm:atTick 9 ;
+    rm:inScenario "S02" ;
+    rm:observedBy rm:uwb_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S02_9_camera a rm:Observation ;
+    rm:atTick 9 ;
+    rm:confidence 9.3e-01 ;
+    rm:inScenario "S02" ;
+    rm:observedBy rm:camera_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 1.39e+00 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S02_9_lidar a rm:Observation ;
+    rm:atTick 9 ;
+    rm:inScenario "S02" ;
+    rm:observedBy rm:lidar_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 1.43e+00 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S02_9_odometry a rm:Observation ;
+    rm:atTick 9 ;
+    rm:inScenario "S02" ;
+    rm:observedBy rm:odometry_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 1e+00 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S03_0_battery a rm:Observation ;
+    rm:atTick 0 ;
+    rm:inScenario "S03" ;
+    rm:observedBy rm:bms_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 8.02e+01 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S03_0_beacon a rm:Observation ;
+    rm:atTick 0 ;
+    rm:inScenario "S03" ;
+    rm:observedBy rm:uwb_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S03_0_camera a rm:Observation ;
+    rm:atTick 0 ;
+    rm:inScenario "S03" ;
+    rm:observedBy rm:camera_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S03_0_lidar a rm:Observation ;
+    rm:atTick 0 ;
+    rm:inScenario "S03" ;
+    rm:observedBy rm:lidar_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S03_0_odometry a rm:Observation ;
+    rm:atTick 0 ;
+    rm:inScenario "S03" ;
+    rm:observedBy rm:odometry_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 0e+00 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S03_1_battery a rm:Observation ;
+    rm:atTick 1 ;
+    rm:inScenario "S03" ;
+    rm:observedBy rm:bms_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 7.99e+01 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S03_1_beacon a rm:Observation ;
+    rm:atTick 1 ;
+    rm:inScenario "S03" ;
+    rm:observedBy rm:uwb_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S03_1_camera a rm:Observation ;
+    rm:atTick 1 ;
+    rm:inScenario "S03" ;
+    rm:observedBy rm:camera_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S03_1_lidar a rm:Observation ;
+    rm:atTick 1 ;
+    rm:inScenario "S03" ;
+    rm:observedBy rm:lidar_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S03_1_odometry a rm:Observation ;
+    rm:atTick 1 ;
+    rm:inScenario "S03" ;
+    rm:observedBy rm:odometry_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 0e+00 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S03_2_battery a rm:Observation ;
+    rm:atTick 2 ;
+    rm:inScenario "S03" ;
+    rm:observedBy rm:bms_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 8e+01 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S03_2_beacon a rm:Observation ;
+    rm:atTick 2 ;
+    rm:inScenario "S03" ;
+    rm:observedBy rm:uwb_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S03_2_camera a rm:Observation ;
+    rm:atTick 2 ;
+    rm:inScenario "S03" ;
+    rm:observedBy rm:camera_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S03_2_lidar a rm:Observation ;
+    rm:atTick 2 ;
+    rm:inScenario "S03" ;
+    rm:observedBy rm:lidar_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S03_2_odometry a rm:Observation ;
+    rm:atTick 2 ;
+    rm:inScenario "S03" ;
+    rm:observedBy rm:odometry_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 0e+00 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S03_3_battery a rm:Observation ;
+    rm:atTick 3 ;
+    rm:inScenario "S03" ;
+    rm:observedBy rm:bms_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 7.98e+01 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S03_3_beacon a rm:Observation ;
+    rm:atTick 3 ;
+    rm:inScenario "S03" ;
+    rm:observedBy rm:uwb_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S03_3_camera a rm:Observation ;
+    rm:atTick 3 ;
+    rm:inScenario "S03" ;
+    rm:observedBy rm:camera_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S03_3_lidar a rm:Observation ;
+    rm:atTick 3 ;
+    rm:inScenario "S03" ;
+    rm:observedBy rm:lidar_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S03_3_odometry a rm:Observation ;
+    rm:atTick 3 ;
+    rm:inScenario "S03" ;
+    rm:observedBy rm:odometry_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 0e+00 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S03_4_battery a rm:Observation ;
+    rm:atTick 4 ;
+    rm:inScenario "S03" ;
+    rm:observedBy rm:bms_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 7.98e+01 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S03_4_beacon a rm:Observation ;
+    rm:atTick 4 ;
+    rm:inScenario "S03" ;
+    rm:observedBy rm:uwb_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S03_4_camera a rm:Observation ;
+    rm:atTick 4 ;
+    rm:inScenario "S03" ;
+    rm:observedBy rm:camera_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S03_4_lidar a rm:Observation ;
+    rm:atTick 4 ;
+    rm:inScenario "S03" ;
+    rm:observedBy rm:lidar_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S03_4_odometry a rm:Observation ;
+    rm:atTick 4 ;
+    rm:inScenario "S03" ;
+    rm:observedBy rm:odometry_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 1e+00 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S03_5_battery a rm:Observation ;
+    rm:atTick 5 ;
+    rm:inScenario "S03" ;
+    rm:observedBy rm:bms_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 7.98e+01 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S03_5_beacon a rm:Observation ;
+    rm:atTick 5 ;
+    rm:inScenario "S03" ;
+    rm:observedBy rm:uwb_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S03_5_camera a rm:Observation ;
+    rm:atTick 5 ;
+    rm:inScenario "S03" ;
+    rm:observedBy rm:camera_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S03_5_lidar a rm:Observation ;
+    rm:atTick 5 ;
+    rm:inScenario "S03" ;
+    rm:observedBy rm:lidar_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S03_5_odometry a rm:Observation ;
+    rm:atTick 5 ;
+    rm:inScenario "S03" ;
+    rm:observedBy rm:odometry_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 0e+00 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S03_6_battery a rm:Observation ;
+    rm:atTick 6 ;
+    rm:inScenario "S03" ;
+    rm:observedBy rm:bms_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 7.95e+01 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S03_6_beacon a rm:Observation ;
+    rm:atTick 6 ;
+    rm:inScenario "S03" ;
+    rm:observedBy rm:uwb_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S03_6_camera a rm:Observation ;
+    rm:atTick 6 ;
+    rm:inScenario "S03" ;
+    rm:observedBy rm:camera_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S03_6_lidar a rm:Observation ;
+    rm:atTick 6 ;
+    rm:inScenario "S03" ;
+    rm:observedBy rm:lidar_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S03_6_odometry a rm:Observation ;
+    rm:atTick 6 ;
+    rm:inScenario "S03" ;
+    rm:observedBy rm:odometry_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 1e+00 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S03_7_battery a rm:Observation ;
+    rm:atTick 7 ;
+    rm:inScenario "S03" ;
+    rm:observedBy rm:bms_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 7.99e+01 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S03_7_beacon a rm:Observation ;
+    rm:atTick 7 ;
+    rm:inScenario "S03" ;
+    rm:observedBy rm:uwb_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S03_7_camera a rm:Observation ;
+    rm:atTick 7 ;
+    rm:inScenario "S03" ;
+    rm:observedBy rm:camera_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S03_7_lidar a rm:Observation ;
+    rm:atTick 7 ;
+    rm:inScenario "S03" ;
+    rm:observedBy rm:lidar_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S03_7_odometry a rm:Observation ;
+    rm:atTick 7 ;
+    rm:inScenario "S03" ;
+    rm:observedBy rm:odometry_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 0e+00 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S04_0_battery a rm:Observation ;
+    rm:atTick 0 ;
+    rm:inScenario "S04" ;
+    rm:observedBy rm:bms_1 ;
+    rm:observedIn rm:DOCK ;
+    rm:readingValue 9.52e+01 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S04_0_beacon a rm:Observation ;
+    rm:atTick 0 ;
+    rm:inScenario "S04" ;
+    rm:observedBy rm:uwb_1 ;
+    rm:observedIn rm:DOCK ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S04_0_camera a rm:Observation ;
+    rm:atTick 0 ;
+    rm:inScenario "S04" ;
+    rm:observedBy rm:camera_1 ;
+    rm:observedIn rm:DOCK ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S04_0_lidar a rm:Observation ;
+    rm:atTick 0 ;
+    rm:inScenario "S04" ;
+    rm:observedBy rm:lidar_1 ;
+    rm:observedIn rm:DOCK ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S04_0_odometry a rm:Observation ;
+    rm:atTick 0 ;
+    rm:inScenario "S04" ;
+    rm:observedBy rm:odometry_1 ;
+    rm:observedIn rm:DOCK ;
+    rm:readingValue 0e+00 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S04_1_battery a rm:Observation ;
+    rm:atTick 1 ;
+    rm:inScenario "S04" ;
+    rm:observedBy rm:bms_1 ;
+    rm:observedIn rm:DOCK ;
+    rm:readingValue 9.48e+01 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S04_1_beacon a rm:Observation ;
+    rm:atTick 1 ;
+    rm:inScenario "S04" ;
+    rm:observedBy rm:uwb_1 ;
+    rm:observedIn rm:DOCK ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S04_1_camera a rm:Observation ;
+    rm:atTick 1 ;
+    rm:inScenario "S04" ;
+    rm:observedBy rm:camera_1 ;
+    rm:observedIn rm:DOCK ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S04_1_lidar a rm:Observation ;
+    rm:atTick 1 ;
+    rm:inScenario "S04" ;
+    rm:observedBy rm:lidar_1 ;
+    rm:observedIn rm:DOCK ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S04_1_odometry a rm:Observation ;
+    rm:atTick 1 ;
+    rm:inScenario "S04" ;
+    rm:observedBy rm:odometry_1 ;
+    rm:observedIn rm:DOCK ;
+    rm:readingValue 0e+00 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S04_2_battery a rm:Observation ;
+    rm:atTick 2 ;
+    rm:inScenario "S04" ;
+    rm:observedBy rm:bms_1 ;
+    rm:observedIn rm:DOCK ;
+    rm:readingValue 9.49e+01 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S04_2_beacon a rm:Observation ;
+    rm:atTick 2 ;
+    rm:inScenario "S04" ;
+    rm:observedBy rm:uwb_1 ;
+    rm:observedIn rm:DOCK ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S04_2_camera a rm:Observation ;
+    rm:atTick 2 ;
+    rm:inScenario "S04" ;
+    rm:observedBy rm:camera_1 ;
+    rm:observedIn rm:DOCK ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S04_2_lidar a rm:Observation ;
+    rm:atTick 2 ;
+    rm:inScenario "S04" ;
+    rm:observedBy rm:lidar_1 ;
+    rm:observedIn rm:DOCK ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S04_2_odometry a rm:Observation ;
+    rm:atTick 2 ;
+    rm:inScenario "S04" ;
+    rm:observedBy rm:odometry_1 ;
+    rm:observedIn rm:DOCK ;
+    rm:readingValue 0e+00 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S04_3_battery a rm:Observation ;
+    rm:atTick 3 ;
+    rm:inScenario "S04" ;
+    rm:observedBy rm:bms_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 9.46e+01 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S04_3_beacon a rm:Observation ;
+    rm:atTick 3 ;
+    rm:inScenario "S04" ;
+    rm:observedBy rm:uwb_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S04_3_camera a rm:Observation ;
+    rm:atTick 3 ;
+    rm:inScenario "S04" ;
+    rm:observedBy rm:camera_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S04_3_lidar a rm:Observation ;
+    rm:atTick 3 ;
+    rm:inScenario "S04" ;
+    rm:observedBy rm:lidar_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S04_3_odometry a rm:Observation ;
+    rm:atTick 3 ;
+    rm:inScenario "S04" ;
+    rm:observedBy rm:odometry_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 0e+00 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S04_4_battery a rm:Observation ;
+    rm:atTick 4 ;
+    rm:inScenario "S04" ;
+    rm:observedBy rm:bms_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 9.45e+01 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S04_4_beacon a rm:Observation ;
+    rm:atTick 4 ;
+    rm:inScenario "S04" ;
+    rm:observedBy rm:uwb_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S04_4_camera a rm:Observation ;
+    rm:atTick 4 ;
+    rm:inScenario "S04" ;
+    rm:observedBy rm:camera_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S04_4_lidar a rm:Observation ;
+    rm:atTick 4 ;
+    rm:inScenario "S04" ;
+    rm:observedBy rm:lidar_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S04_4_odometry a rm:Observation ;
+    rm:atTick 4 ;
+    rm:inScenario "S04" ;
+    rm:observedBy rm:odometry_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 0e+00 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S04_5_battery a rm:Observation ;
+    rm:atTick 5 ;
+    rm:inScenario "S04" ;
+    rm:observedBy rm:bms_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 9.44e+01 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S04_5_beacon a rm:Observation ;
+    rm:atTick 5 ;
+    rm:inScenario "S04" ;
+    rm:observedBy rm:uwb_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S04_5_camera a rm:Observation ;
+    rm:atTick 5 ;
+    rm:inScenario "S04" ;
+    rm:observedBy rm:camera_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S04_5_lidar a rm:Observation ;
+    rm:atTick 5 ;
+    rm:inScenario "S04" ;
+    rm:observedBy rm:lidar_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S04_5_odometry a rm:Observation ;
+    rm:atTick 5 ;
+    rm:inScenario "S04" ;
+    rm:observedBy rm:odometry_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 0e+00 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S05_0_battery a rm:Observation ;
+    rm:atTick 0 ;
+    rm:inScenario "S05" ;
+    rm:observedBy rm:bms_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 1.92e+01 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S05_0_beacon a rm:Observation ;
+    rm:atTick 0 ;
+    rm:inScenario "S05" ;
+    rm:observedBy rm:uwb_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S05_0_camera a rm:Observation ;
+    rm:atTick 0 ;
+    rm:inScenario "S05" ;
+    rm:observedBy rm:camera_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S05_0_lidar a rm:Observation ;
+    rm:atTick 0 ;
+    rm:inScenario "S05" ;
+    rm:observedBy rm:lidar_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S05_0_odometry a rm:Observation ;
+    rm:atTick 0 ;
+    rm:inScenario "S05" ;
+    rm:observedBy rm:odometry_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 0e+00 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S05_1_battery a rm:Observation ;
+    rm:atTick 1 ;
+    rm:inScenario "S05" ;
+    rm:observedBy rm:bms_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 1.88e+01 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S05_1_beacon a rm:Observation ;
+    rm:atTick 1 ;
+    rm:inScenario "S05" ;
+    rm:observedBy rm:uwb_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S05_1_camera a rm:Observation ;
+    rm:atTick 1 ;
+    rm:inScenario "S05" ;
+    rm:observedBy rm:camera_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S05_1_lidar a rm:Observation ;
+    rm:atTick 1 ;
+    rm:inScenario "S05" ;
+    rm:observedBy rm:lidar_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S05_1_odometry a rm:Observation ;
+    rm:atTick 1 ;
+    rm:inScenario "S05" ;
+    rm:observedBy rm:odometry_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 0e+00 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S05_2_battery a rm:Observation ;
+    rm:atTick 2 ;
+    rm:inScenario "S05" ;
+    rm:observedBy rm:bms_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 1.89e+01 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S05_2_beacon a rm:Observation ;
+    rm:atTick 2 ;
+    rm:inScenario "S05" ;
+    rm:observedBy rm:uwb_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S05_2_camera a rm:Observation ;
+    rm:atTick 2 ;
+    rm:inScenario "S05" ;
+    rm:observedBy rm:camera_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S05_2_lidar a rm:Observation ;
+    rm:atTick 2 ;
+    rm:inScenario "S05" ;
+    rm:observedBy rm:lidar_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S05_2_odometry a rm:Observation ;
+    rm:atTick 2 ;
+    rm:inScenario "S05" ;
+    rm:observedBy rm:odometry_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 0e+00 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S05_3_battery a rm:Observation ;
+    rm:atTick 3 ;
+    rm:inScenario "S05" ;
+    rm:observedBy rm:bms_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 1.86e+01 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S05_3_beacon a rm:Observation ;
+    rm:atTick 3 ;
+    rm:inScenario "S05" ;
+    rm:observedBy rm:uwb_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S05_3_camera a rm:Observation ;
+    rm:atTick 3 ;
+    rm:inScenario "S05" ;
+    rm:observedBy rm:camera_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S05_3_lidar a rm:Observation ;
+    rm:atTick 3 ;
+    rm:inScenario "S05" ;
+    rm:observedBy rm:lidar_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S05_3_odometry a rm:Observation ;
+    rm:atTick 3 ;
+    rm:inScenario "S05" ;
+    rm:observedBy rm:odometry_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 0e+00 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S05_4_battery a rm:Observation ;
+    rm:atTick 4 ;
+    rm:inScenario "S05" ;
+    rm:observedBy rm:bms_1 ;
+    rm:observedIn rm:DOCK ;
+    rm:readingValue 1.85e+01 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S05_4_beacon a rm:Observation ;
+    rm:atTick 4 ;
+    rm:inScenario "S05" ;
+    rm:observedBy rm:uwb_1 ;
+    rm:observedIn rm:DOCK ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S05_4_camera a rm:Observation ;
+    rm:atTick 4 ;
+    rm:inScenario "S05" ;
+    rm:observedBy rm:camera_1 ;
+    rm:observedIn rm:DOCK ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S05_4_lidar a rm:Observation ;
+    rm:atTick 4 ;
+    rm:inScenario "S05" ;
+    rm:observedBy rm:lidar_1 ;
+    rm:observedIn rm:DOCK ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S05_4_odometry a rm:Observation ;
+    rm:atTick 4 ;
+    rm:inScenario "S05" ;
+    rm:observedBy rm:odometry_1 ;
+    rm:observedIn rm:DOCK ;
+    rm:readingValue 0e+00 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S05_5_battery a rm:Observation ;
+    rm:atTick 5 ;
+    rm:inScenario "S05" ;
+    rm:observedBy rm:bms_1 ;
+    rm:observedIn rm:DOCK ;
+    rm:readingValue 1.84e+01 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S05_5_beacon a rm:Observation ;
+    rm:atTick 5 ;
+    rm:inScenario "S05" ;
+    rm:observedBy rm:uwb_1 ;
+    rm:observedIn rm:DOCK ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S05_5_camera a rm:Observation ;
+    rm:atTick 5 ;
+    rm:inScenario "S05" ;
+    rm:observedBy rm:camera_1 ;
+    rm:observedIn rm:DOCK ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S05_5_lidar a rm:Observation ;
+    rm:atTick 5 ;
+    rm:inScenario "S05" ;
+    rm:observedBy rm:lidar_1 ;
+    rm:observedIn rm:DOCK ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S05_5_odometry a rm:Observation ;
+    rm:atTick 5 ;
+    rm:inScenario "S05" ;
+    rm:observedBy rm:odometry_1 ;
+    rm:observedIn rm:DOCK ;
+    rm:readingValue 0e+00 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S06_0_battery a rm:Observation ;
+    rm:atTick 0 ;
+    rm:inScenario "S06" ;
+    rm:observedBy rm:bms_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 8.52e+01 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S06_0_beacon a rm:Observation ;
+    rm:atTick 0 ;
+    rm:inScenario "S06" ;
+    rm:observedBy rm:uwb_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S06_0_camera a rm:Observation ;
+    rm:atTick 0 ;
+    rm:inScenario "S06" ;
+    rm:observedBy rm:camera_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S06_0_lidar a rm:Observation ;
+    rm:atTick 0 ;
+    rm:inScenario "S06" ;
+    rm:observedBy rm:lidar_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S06_0_odometry a rm:Observation ;
+    rm:atTick 0 ;
+    rm:inScenario "S06" ;
+    rm:observedBy rm:odometry_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 0e+00 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S06_1_battery a rm:Observation ;
+    rm:atTick 1 ;
+    rm:inScenario "S06" ;
+    rm:observedBy rm:bms_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 8.48e+01 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S06_1_beacon a rm:Observation ;
+    rm:atTick 1 ;
+    rm:inScenario "S06" ;
+    rm:observedBy rm:uwb_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S06_1_camera a rm:Observation ;
+    rm:atTick 1 ;
+    rm:inScenario "S06" ;
+    rm:observedBy rm:camera_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S06_1_lidar a rm:Observation ;
+    rm:atTick 1 ;
+    rm:inScenario "S06" ;
+    rm:observedBy rm:lidar_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S06_1_odometry a rm:Observation ;
+    rm:atTick 1 ;
+    rm:inScenario "S06" ;
+    rm:observedBy rm:odometry_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 0e+00 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S06_2_battery a rm:Observation ;
+    rm:atTick 2 ;
+    rm:inScenario "S06" ;
+    rm:observedBy rm:bms_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 8.44e+01 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S06_2_beacon a rm:Observation ;
+    rm:atTick 2 ;
+    rm:inScenario "S06" ;
+    rm:observedBy rm:uwb_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S06_2_camera a rm:Observation ;
+    rm:atTick 2 ;
+    rm:inScenario "S06" ;
+    rm:observedBy rm:camera_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S06_2_lidar a rm:Observation ;
+    rm:atTick 2 ;
+    rm:inScenario "S06" ;
+    rm:observedBy rm:lidar_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "missing" .
+
+rm:obs_S06_2_odometry a rm:Observation ;
+    rm:atTick 2 ;
+    rm:inScenario "S06" ;
+    rm:observedBy rm:odometry_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 0e+00 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S06_3_battery a rm:Observation ;
+    rm:atTick 3 ;
+    rm:inScenario "S06" ;
+    rm:observedBy rm:bms_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 8.46e+01 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S06_3_beacon a rm:Observation ;
+    rm:atTick 3 ;
+    rm:inScenario "S06" ;
+    rm:observedBy rm:uwb_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S06_3_camera a rm:Observation ;
+    rm:atTick 3 ;
+    rm:inScenario "S06" ;
+    rm:observedBy rm:camera_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S06_3_lidar a rm:Observation ;
+    rm:atTick 3 ;
+    rm:inScenario "S06" ;
+    rm:observedBy rm:lidar_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "missing" .
+
+rm:obs_S06_3_odometry a rm:Observation ;
+    rm:atTick 3 ;
+    rm:inScenario "S06" ;
+    rm:observedBy rm:odometry_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 0e+00 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S06_4_battery a rm:Observation ;
+    rm:atTick 4 ;
+    rm:inScenario "S06" ;
+    rm:observedBy rm:bms_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 8.43e+01 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S06_4_beacon a rm:Observation ;
+    rm:atTick 4 ;
+    rm:inScenario "S06" ;
+    rm:observedBy rm:uwb_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S06_4_camera a rm:Observation ;
+    rm:atTick 4 ;
+    rm:inScenario "S06" ;
+    rm:observedBy rm:camera_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S06_4_lidar a rm:Observation ;
+    rm:atTick 4 ;
+    rm:inScenario "S06" ;
+    rm:observedBy rm:lidar_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "missing" .
+
+rm:obs_S06_4_odometry a rm:Observation ;
+    rm:atTick 4 ;
+    rm:inScenario "S06" ;
+    rm:observedBy rm:odometry_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 0e+00 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S06_5_battery a rm:Observation ;
+    rm:atTick 5 ;
+    rm:inScenario "S06" ;
+    rm:observedBy rm:bms_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 8.47e+01 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S06_5_beacon a rm:Observation ;
+    rm:atTick 5 ;
+    rm:inScenario "S06" ;
+    rm:observedBy rm:uwb_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S06_5_camera a rm:Observation ;
+    rm:atTick 5 ;
+    rm:inScenario "S06" ;
+    rm:observedBy rm:camera_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S06_5_lidar a rm:Observation ;
+    rm:atTick 5 ;
+    rm:inScenario "S06" ;
+    rm:observedBy rm:lidar_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "missing" .
+
+rm:obs_S06_5_odometry a rm:Observation ;
+    rm:atTick 5 ;
+    rm:inScenario "S06" ;
+    rm:observedBy rm:odometry_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 0e+00 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S06_6_battery a rm:Observation ;
+    rm:atTick 6 ;
+    rm:inScenario "S06" ;
+    rm:observedBy rm:bms_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 8.42e+01 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S06_6_beacon a rm:Observation ;
+    rm:atTick 6 ;
+    rm:inScenario "S06" ;
+    rm:observedBy rm:uwb_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S06_6_camera a rm:Observation ;
+    rm:atTick 6 ;
+    rm:inScenario "S06" ;
+    rm:observedBy rm:camera_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S06_6_lidar a rm:Observation ;
+    rm:atTick 6 ;
+    rm:inScenario "S06" ;
+    rm:observedBy rm:lidar_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "missing" .
+
+rm:obs_S06_6_odometry a rm:Observation ;
+    rm:atTick 6 ;
+    rm:inScenario "S06" ;
+    rm:observedBy rm:odometry_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 0e+00 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S06_7_battery a rm:Observation ;
+    rm:atTick 7 ;
+    rm:inScenario "S06" ;
+    rm:observedBy rm:bms_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 8.43e+01 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S06_7_beacon a rm:Observation ;
+    rm:atTick 7 ;
+    rm:inScenario "S06" ;
+    rm:observedBy rm:uwb_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S06_7_camera a rm:Observation ;
+    rm:atTick 7 ;
+    rm:inScenario "S06" ;
+    rm:observedBy rm:camera_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S06_7_lidar a rm:Observation ;
+    rm:atTick 7 ;
+    rm:inScenario "S06" ;
+    rm:observedBy rm:lidar_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "missing" .
+
+rm:obs_S06_7_odometry a rm:Observation ;
+    rm:atTick 7 ;
+    rm:inScenario "S06" ;
+    rm:observedBy rm:odometry_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 0e+00 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S07_0_battery a rm:Observation ;
+    rm:atTick 0 ;
+    rm:inScenario "S07" ;
+    rm:observedBy rm:bms_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 7.94e+01 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S07_0_beacon a rm:Observation ;
+    rm:atTick 0 ;
+    rm:inScenario "S07" ;
+    rm:observedBy rm:uwb_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 1e+01 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S07_0_camera a rm:Observation ;
+    rm:atTick 0 ;
+    rm:inScenario "S07" ;
+    rm:observedBy rm:camera_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S07_0_lidar a rm:Observation ;
+    rm:atTick 0 ;
+    rm:inScenario "S07" ;
+    rm:observedBy rm:lidar_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S07_0_odometry a rm:Observation ;
+    rm:atTick 0 ;
+    rm:inScenario "S07" ;
+    rm:observedBy rm:odometry_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 0e+00 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S07_1_battery a rm:Observation ;
+    rm:atTick 1 ;
+    rm:inScenario "S07" ;
+    rm:observedBy rm:bms_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 8.01e+01 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S07_1_beacon a rm:Observation ;
+    rm:atTick 1 ;
+    rm:inScenario "S07" ;
+    rm:observedBy rm:uwb_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 8.29e+00 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S07_1_camera a rm:Observation ;
+    rm:atTick 1 ;
+    rm:inScenario "S07" ;
+    rm:observedBy rm:camera_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S07_1_lidar a rm:Observation ;
+    rm:atTick 1 ;
+    rm:inScenario "S07" ;
+    rm:observedBy rm:lidar_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S07_1_odometry a rm:Observation ;
+    rm:atTick 1 ;
+    rm:inScenario "S07" ;
+    rm:observedBy rm:odometry_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 0e+00 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S07_2_battery a rm:Observation ;
+    rm:atTick 2 ;
+    rm:inScenario "S07" ;
+    rm:observedBy rm:bms_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 7.97e+01 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S07_2_beacon a rm:Observation ;
+    rm:atTick 2 ;
+    rm:inScenario "S07" ;
+    rm:observedBy rm:uwb_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 6.57e+00 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S07_2_camera a rm:Observation ;
+    rm:atTick 2 ;
+    rm:inScenario "S07" ;
+    rm:observedBy rm:camera_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S07_2_lidar a rm:Observation ;
+    rm:atTick 2 ;
+    rm:inScenario "S07" ;
+    rm:observedBy rm:lidar_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S07_2_odometry a rm:Observation ;
+    rm:atTick 2 ;
+    rm:inScenario "S07" ;
+    rm:observedBy rm:odometry_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 0e+00 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S07_3_battery a rm:Observation ;
+    rm:atTick 3 ;
+    rm:inScenario "S07" ;
+    rm:observedBy rm:bms_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 8e+01 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S07_3_beacon a rm:Observation ;
+    rm:atTick 3 ;
+    rm:inScenario "S07" ;
+    rm:observedBy rm:uwb_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 6e+00 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S07_3_camera a rm:Observation ;
+    rm:atTick 3 ;
+    rm:inScenario "S07" ;
+    rm:observedBy rm:camera_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S07_3_lidar a rm:Observation ;
+    rm:atTick 3 ;
+    rm:inScenario "S07" ;
+    rm:observedBy rm:lidar_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S07_3_odometry a rm:Observation ;
+    rm:atTick 3 ;
+    rm:inScenario "S07" ;
+    rm:observedBy rm:odometry_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 0e+00 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S07_4_battery a rm:Observation ;
+    rm:atTick 4 ;
+    rm:inScenario "S07" ;
+    rm:observedBy rm:bms_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 7.97e+01 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S07_4_beacon a rm:Observation ;
+    rm:atTick 4 ;
+    rm:inScenario "S07" ;
+    rm:observedBy rm:uwb_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 5e+00 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S07_4_camera a rm:Observation ;
+    rm:atTick 4 ;
+    rm:inScenario "S07" ;
+    rm:observedBy rm:camera_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S07_4_lidar a rm:Observation ;
+    rm:atTick 4 ;
+    rm:inScenario "S07" ;
+    rm:observedBy rm:lidar_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S07_4_odometry a rm:Observation ;
+    rm:atTick 4 ;
+    rm:inScenario "S07" ;
+    rm:observedBy rm:odometry_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 0e+00 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S07_5_battery a rm:Observation ;
+    rm:atTick 5 ;
+    rm:inScenario "S07" ;
+    rm:observedBy rm:bms_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 7.98e+01 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S07_5_beacon a rm:Observation ;
+    rm:atTick 5 ;
+    rm:inScenario "S07" ;
+    rm:observedBy rm:uwb_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 4e+00 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S07_5_camera a rm:Observation ;
+    rm:atTick 5 ;
+    rm:inScenario "S07" ;
+    rm:observedBy rm:camera_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S07_5_lidar a rm:Observation ;
+    rm:atTick 5 ;
+    rm:inScenario "S07" ;
+    rm:observedBy rm:lidar_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S07_5_odometry a rm:Observation ;
+    rm:atTick 5 ;
+    rm:inScenario "S07" ;
+    rm:observedBy rm:odometry_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 0e+00 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S07_6_battery a rm:Observation ;
+    rm:atTick 6 ;
+    rm:inScenario "S07" ;
+    rm:observedBy rm:bms_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 7.98e+01 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S07_6_beacon a rm:Observation ;
+    rm:atTick 6 ;
+    rm:inScenario "S07" ;
+    rm:observedBy rm:uwb_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 4.12e+00 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S07_6_camera a rm:Observation ;
+    rm:atTick 6 ;
+    rm:inScenario "S07" ;
+    rm:observedBy rm:camera_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S07_6_lidar a rm:Observation ;
+    rm:atTick 6 ;
+    rm:inScenario "S07" ;
+    rm:observedBy rm:lidar_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S07_6_odometry a rm:Observation ;
+    rm:atTick 6 ;
+    rm:inScenario "S07" ;
+    rm:observedBy rm:odometry_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 0e+00 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S07_7_battery a rm:Observation ;
+    rm:atTick 7 ;
+    rm:inScenario "S07" ;
+    rm:observedBy rm:bms_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 7.96e+01 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S07_7_beacon a rm:Observation ;
+    rm:atTick 7 ;
+    rm:inScenario "S07" ;
+    rm:observedBy rm:uwb_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 4.47e+00 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S07_7_camera a rm:Observation ;
+    rm:atTick 7 ;
+    rm:inScenario "S07" ;
+    rm:observedBy rm:camera_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S07_7_lidar a rm:Observation ;
+    rm:atTick 7 ;
+    rm:inScenario "S07" ;
+    rm:observedBy rm:lidar_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S07_7_odometry a rm:Observation ;
+    rm:atTick 7 ;
+    rm:inScenario "S07" ;
+    rm:observedBy rm:odometry_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 0e+00 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S07_8_battery a rm:Observation ;
+    rm:atTick 8 ;
+    rm:inScenario "S07" ;
+    rm:observedBy rm:bms_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 7.95e+01 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S07_8_beacon a rm:Observation ;
+    rm:atTick 8 ;
+    rm:inScenario "S07" ;
+    rm:observedBy rm:uwb_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 4.45e+00 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S07_8_camera a rm:Observation ;
+    rm:atTick 8 ;
+    rm:inScenario "S07" ;
+    rm:observedBy rm:camera_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S07_8_lidar a rm:Observation ;
+    rm:atTick 8 ;
+    rm:inScenario "S07" ;
+    rm:observedBy rm:lidar_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S07_8_odometry a rm:Observation ;
+    rm:atTick 8 ;
+    rm:inScenario "S07" ;
+    rm:observedBy rm:odometry_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 0e+00 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S07_9_battery a rm:Observation ;
+    rm:atTick 9 ;
+    rm:inScenario "S07" ;
+    rm:observedBy rm:bms_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 7.96e+01 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S07_9_beacon a rm:Observation ;
+    rm:atTick 9 ;
+    rm:inScenario "S07" ;
+    rm:observedBy rm:uwb_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 4.75e+00 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S07_9_camera a rm:Observation ;
+    rm:atTick 9 ;
+    rm:inScenario "S07" ;
+    rm:observedBy rm:camera_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S07_9_lidar a rm:Observation ;
+    rm:atTick 9 ;
+    rm:inScenario "S07" ;
+    rm:observedBy rm:lidar_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 8.55e+00 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S07_9_odometry a rm:Observation ;
+    rm:atTick 9 ;
+    rm:inScenario "S07" ;
+    rm:observedBy rm:odometry_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 0e+00 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S08_0_battery a rm:Observation ;
+    rm:atTick 0 ;
+    rm:inScenario "S08" ;
+    rm:observedBy rm:bms_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 8.44e+01 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S08_0_beacon a rm:Observation ;
+    rm:atTick 0 ;
+    rm:inScenario "S08" ;
+    rm:observedBy rm:uwb_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S08_0_camera a rm:Observation ;
+    rm:atTick 0 ;
+    rm:confidence 9e-01 ;
+    rm:inScenario "S08" ;
+    rm:observedBy rm:camera_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 4.15e+00 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S08_0_lidar a rm:Observation ;
+    rm:atTick 0 ;
+    rm:inScenario "S08" ;
+    rm:observedBy rm:lidar_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S08_0_odometry a rm:Observation ;
+    rm:atTick 0 ;
+    rm:inScenario "S08" ;
+    rm:observedBy rm:odometry_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 0e+00 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S08_1_battery a rm:Observation ;
+    rm:atTick 1 ;
+    rm:inScenario "S08" ;
+    rm:observedBy rm:bms_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 8.52e+01 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S08_1_beacon a rm:Observation ;
+    rm:atTick 1 ;
+    rm:inScenario "S08" ;
+    rm:observedBy rm:uwb_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S08_1_camera a rm:Observation ;
+    rm:atTick 1 ;
+    rm:confidence 8.5e-01 ;
+    rm:inScenario "S08" ;
+    rm:observedBy rm:camera_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 3.6e+00 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S08_1_lidar a rm:Observation ;
+    rm:atTick 1 ;
+    rm:inScenario "S08" ;
+    rm:observedBy rm:lidar_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S08_1_odometry a rm:Observation ;
+    rm:atTick 1 ;
+    rm:inScenario "S08" ;
+    rm:observedBy rm:odometry_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 0e+00 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S08_2_battery a rm:Observation ;
+    rm:atTick 2 ;
+    rm:inScenario "S08" ;
+    rm:observedBy rm:bms_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 8.49e+01 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S08_2_beacon a rm:Observation ;
+    rm:atTick 2 ;
+    rm:inScenario "S08" ;
+    rm:observedBy rm:uwb_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S08_2_camera a rm:Observation ;
+    rm:atTick 2 ;
+    rm:confidence 8e-01 ;
+    rm:inScenario "S08" ;
+    rm:observedBy rm:camera_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 3.29e+00 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S08_2_lidar a rm:Observation ;
+    rm:atTick 2 ;
+    rm:inScenario "S08" ;
+    rm:observedBy rm:lidar_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S08_2_odometry a rm:Observation ;
+    rm:atTick 2 ;
+    rm:inScenario "S08" ;
+    rm:observedBy rm:odometry_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 0e+00 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S08_3_battery a rm:Observation ;
+    rm:atTick 3 ;
+    rm:inScenario "S08" ;
+    rm:observedBy rm:bms_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 8.5e+01 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S08_3_beacon a rm:Observation ;
+    rm:atTick 3 ;
+    rm:inScenario "S08" ;
+    rm:observedBy rm:uwb_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S08_3_camera a rm:Observation ;
+    rm:atTick 3 ;
+    rm:confidence 8.3e-01 ;
+    rm:inScenario "S08" ;
+    rm:observedBy rm:camera_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 2.76e+00 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S08_3_lidar a rm:Observation ;
+    rm:atTick 3 ;
+    rm:inScenario "S08" ;
+    rm:observedBy rm:lidar_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S08_3_odometry a rm:Observation ;
+    rm:atTick 3 ;
+    rm:inScenario "S08" ;
+    rm:observedBy rm:odometry_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 0e+00 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S08_4_battery a rm:Observation ;
+    rm:atTick 4 ;
+    rm:inScenario "S08" ;
+    rm:observedBy rm:bms_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 8.47e+01 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S08_4_beacon a rm:Observation ;
+    rm:atTick 4 ;
+    rm:inScenario "S08" ;
+    rm:observedBy rm:uwb_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S08_4_camera a rm:Observation ;
+    rm:atTick 4 ;
+    rm:confidence 7.6e-01 ;
+    rm:inScenario "S08" ;
+    rm:observedBy rm:camera_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 2.51e+00 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S08_4_lidar a rm:Observation ;
+    rm:atTick 4 ;
+    rm:inScenario "S08" ;
+    rm:observedBy rm:lidar_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S08_4_odometry a rm:Observation ;
+    rm:atTick 4 ;
+    rm:inScenario "S08" ;
+    rm:observedBy rm:odometry_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 0e+00 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S08_5_battery a rm:Observation ;
+    rm:atTick 5 ;
+    rm:inScenario "S08" ;
+    rm:observedBy rm:bms_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 8.42e+01 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S08_5_beacon a rm:Observation ;
+    rm:atTick 5 ;
+    rm:inScenario "S08" ;
+    rm:observedBy rm:uwb_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S08_5_camera a rm:Observation ;
+    rm:atTick 5 ;
+    rm:inScenario "S08" ;
+    rm:observedBy rm:camera_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S08_5_lidar a rm:Observation ;
+    rm:atTick 5 ;
+    rm:inScenario "S08" ;
+    rm:observedBy rm:lidar_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S08_5_odometry a rm:Observation ;
+    rm:atTick 5 ;
+    rm:inScenario "S08" ;
+    rm:observedBy rm:odometry_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 0e+00 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S08_6_battery a rm:Observation ;
+    rm:atTick 6 ;
+    rm:inScenario "S08" ;
+    rm:observedBy rm:bms_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 8.46e+01 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S08_6_beacon a rm:Observation ;
+    rm:atTick 6 ;
+    rm:inScenario "S08" ;
+    rm:observedBy rm:uwb_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S08_6_camera a rm:Observation ;
+    rm:atTick 6 ;
+    rm:confidence 8e-01 ;
+    rm:inScenario "S08" ;
+    rm:observedBy rm:camera_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 1.51e+00 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S08_6_lidar a rm:Observation ;
+    rm:atTick 6 ;
+    rm:inScenario "S08" ;
+    rm:observedBy rm:lidar_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S08_6_odometry a rm:Observation ;
+    rm:atTick 6 ;
+    rm:inScenario "S08" ;
+    rm:observedBy rm:odometry_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 0e+00 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S08_7_battery a rm:Observation ;
+    rm:atTick 7 ;
+    rm:inScenario "S08" ;
+    rm:observedBy rm:bms_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 8.44e+01 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S08_7_beacon a rm:Observation ;
+    rm:atTick 7 ;
+    rm:inScenario "S08" ;
+    rm:observedBy rm:uwb_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S08_7_camera a rm:Observation ;
+    rm:atTick 7 ;
+    rm:confidence 9.3e-01 ;
+    rm:inScenario "S08" ;
+    rm:observedBy rm:camera_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 1.79e+00 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S08_7_lidar a rm:Observation ;
+    rm:atTick 7 ;
+    rm:inScenario "S08" ;
+    rm:observedBy rm:lidar_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S08_7_odometry a rm:Observation ;
+    rm:atTick 7 ;
+    rm:inScenario "S08" ;
+    rm:observedBy rm:odometry_1 ;
+    rm:observedIn rm:C_MAIN ;
+    rm:readingValue 0e+00 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S09_0_battery a rm:Observation ;
+    rm:atTick 0 ;
+    rm:inScenario "S09" ;
+    rm:observedBy rm:bms_1 ;
+    rm:observedIn rm:C_EAST ;
+    rm:readingValue 1.22e+01 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S09_0_beacon a rm:Observation ;
+    rm:atTick 0 ;
+    rm:inScenario "S09" ;
+    rm:observedBy rm:uwb_1 ;
+    rm:observedIn rm:C_EAST ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S09_0_camera a rm:Observation ;
+    rm:atTick 0 ;
+    rm:inScenario "S09" ;
+    rm:observedBy rm:camera_1 ;
+    rm:observedIn rm:C_EAST ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S09_0_lidar a rm:Observation ;
+    rm:atTick 0 ;
+    rm:inScenario "S09" ;
+    rm:observedBy rm:lidar_1 ;
+    rm:observedIn rm:C_EAST ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S09_0_odometry a rm:Observation ;
+    rm:atTick 0 ;
+    rm:inScenario "S09" ;
+    rm:observedBy rm:odometry_1 ;
+    rm:observedIn rm:C_EAST ;
+    rm:readingValue 0e+00 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S09_1_battery a rm:Observation ;
+    rm:atTick 1 ;
+    rm:inScenario "S09" ;
+    rm:observedBy rm:bms_1 ;
+    rm:observedIn rm:C_EAST ;
+    rm:readingValue 1.2e+01 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S09_1_beacon a rm:Observation ;
+    rm:atTick 1 ;
+    rm:inScenario "S09" ;
+    rm:observedBy rm:uwb_1 ;
+    rm:observedIn rm:C_EAST ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S09_1_camera a rm:Observation ;
+    rm:atTick 1 ;
+    rm:inScenario "S09" ;
+    rm:observedBy rm:camera_1 ;
+    rm:observedIn rm:C_EAST ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S09_1_lidar a rm:Observation ;
+    rm:atTick 1 ;
+    rm:inScenario "S09" ;
+    rm:observedBy rm:lidar_1 ;
+    rm:observedIn rm:C_EAST ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S09_1_odometry a rm:Observation ;
+    rm:atTick 1 ;
+    rm:inScenario "S09" ;
+    rm:observedBy rm:odometry_1 ;
+    rm:observedIn rm:C_EAST ;
+    rm:readingValue 0e+00 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S09_2_battery a rm:Observation ;
+    rm:atTick 2 ;
+    rm:inScenario "S09" ;
+    rm:observedBy rm:bms_1 ;
+    rm:observedIn rm:C_EAST ;
+    rm:readingValue 1.22e+01 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S09_2_beacon a rm:Observation ;
+    rm:atTick 2 ;
+    rm:inScenario "S09" ;
+    rm:observedBy rm:uwb_1 ;
+    rm:observedIn rm:C_EAST ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S09_2_camera a rm:Observation ;
+    rm:atTick 2 ;
+    rm:inScenario "S09" ;
+    rm:observedBy rm:camera_1 ;
+    rm:observedIn rm:C_EAST ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S09_2_lidar a rm:Observation ;
+    rm:atTick 2 ;
+    rm:inScenario "S09" ;
+    rm:observedBy rm:lidar_1 ;
+    rm:observedIn rm:C_EAST ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S09_2_odometry a rm:Observation ;
+    rm:atTick 2 ;
+    rm:inScenario "S09" ;
+    rm:observedBy rm:odometry_1 ;
+    rm:observedIn rm:C_EAST ;
+    rm:readingValue 0e+00 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S09_3_battery a rm:Observation ;
+    rm:atTick 3 ;
+    rm:inScenario "S09" ;
+    rm:observedBy rm:bms_1 ;
+    rm:observedIn rm:C_EAST ;
+    rm:readingValue 1.21e+01 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S09_3_beacon a rm:Observation ;
+    rm:atTick 3 ;
+    rm:inScenario "S09" ;
+    rm:observedBy rm:uwb_1 ;
+    rm:observedIn rm:C_EAST ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S09_3_camera a rm:Observation ;
+    rm:atTick 3 ;
+    rm:inScenario "S09" ;
+    rm:observedBy rm:camera_1 ;
+    rm:observedIn rm:C_EAST ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S09_3_lidar a rm:Observation ;
+    rm:atTick 3 ;
+    rm:inScenario "S09" ;
+    rm:observedBy rm:lidar_1 ;
+    rm:observedIn rm:C_EAST ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S09_3_odometry a rm:Observation ;
+    rm:atTick 3 ;
+    rm:inScenario "S09" ;
+    rm:observedBy rm:odometry_1 ;
+    rm:observedIn rm:C_EAST ;
+    rm:readingValue 0e+00 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S10_0_battery a rm:Observation ;
+    rm:atTick 0 ;
+    rm:inScenario "S10" ;
+    rm:observedBy rm:bms_1 ;
+    rm:observedIn rm:C_TOP ;
+    rm:readingValue 6.99e+01 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S10_0_beacon a rm:Observation ;
+    rm:atTick 0 ;
+    rm:inScenario "S10" ;
+    rm:observedBy rm:uwb_1 ;
+    rm:observedIn rm:C_TOP ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S10_0_camera a rm:Observation ;
+    rm:atTick 0 ;
+    rm:confidence 9.2e-01 ;
+    rm:inScenario "S10" ;
+    rm:observedBy rm:camera_1 ;
+    rm:observedIn rm:C_TOP ;
+    rm:readingValue 2.74e+00 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S10_0_lidar a rm:Observation ;
+    rm:atTick 0 ;
+    rm:inScenario "S10" ;
+    rm:observedBy rm:lidar_1 ;
+    rm:observedIn rm:C_TOP ;
+    rm:readingValue 3.04e+00 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S10_0_odometry a rm:Observation ;
+    rm:atTick 0 ;
+    rm:inScenario "S10" ;
+    rm:observedBy rm:odometry_1 ;
+    rm:observedIn rm:C_TOP ;
+    rm:readingValue 0e+00 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S10_1_battery a rm:Observation ;
+    rm:atTick 1 ;
+    rm:inScenario "S10" ;
+    rm:observedBy rm:bms_1 ;
+    rm:observedIn rm:C_TOP ;
+    rm:readingValue 7.01e+01 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S10_1_beacon a rm:Observation ;
+    rm:atTick 1 ;
+    rm:inScenario "S10" ;
+    rm:observedBy rm:uwb_1 ;
+    rm:observedIn rm:C_TOP ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S10_1_camera a rm:Observation ;
+    rm:atTick 1 ;
+    rm:confidence 8e-01 ;
+    rm:inScenario "S10" ;
+    rm:observedBy rm:camera_1 ;
+    rm:observedIn rm:C_TOP ;
+    rm:readingValue 3.09e+00 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S10_1_lidar a rm:Observation ;
+    rm:atTick 1 ;
+    rm:inScenario "S10" ;
+    rm:observedBy rm:lidar_1 ;
+    rm:observedIn rm:C_TOP ;
+    rm:readingValue 3.04e+00 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S10_1_odometry a rm:Observation ;
+    rm:atTick 1 ;
+    rm:inScenario "S10" ;
+    rm:observedBy rm:odometry_1 ;
+    rm:observedIn rm:C_TOP ;
+    rm:readingValue 0e+00 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S10_2_battery a rm:Observation ;
+    rm:atTick 2 ;
+    rm:inScenario "S10" ;
+    rm:observedBy rm:bms_1 ;
+    rm:observedIn rm:C_TOP ;
+    rm:readingValue 6.99e+01 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S10_2_beacon a rm:Observation ;
+    rm:atTick 2 ;
+    rm:inScenario "S10" ;
+    rm:observedBy rm:uwb_1 ;
+    rm:observedIn rm:C_TOP ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S10_2_camera a rm:Observation ;
+    rm:atTick 2 ;
+    rm:inScenario "S10" ;
+    rm:observedBy rm:camera_1 ;
+    rm:observedIn rm:C_TOP ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S10_2_lidar a rm:Observation ;
+    rm:atTick 2 ;
+    rm:inScenario "S10" ;
+    rm:observedBy rm:lidar_1 ;
+    rm:observedIn rm:C_TOP ;
+    rm:readingValue 2.99e+00 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S10_2_odometry a rm:Observation ;
+    rm:atTick 2 ;
+    rm:inScenario "S10" ;
+    rm:observedBy rm:odometry_1 ;
+    rm:observedIn rm:C_TOP ;
+    rm:readingValue 0e+00 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S10_3_battery a rm:Observation ;
+    rm:atTick 3 ;
+    rm:inScenario "S10" ;
+    rm:observedBy rm:bms_1 ;
+    rm:observedIn rm:C_TOP ;
+    rm:readingValue 6.97e+01 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S10_3_beacon a rm:Observation ;
+    rm:atTick 3 ;
+    rm:inScenario "S10" ;
+    rm:observedBy rm:uwb_1 ;
+    rm:observedIn rm:C_TOP ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S10_3_camera a rm:Observation ;
+    rm:atTick 3 ;
+    rm:confidence 8.2e-01 ;
+    rm:inScenario "S10" ;
+    rm:observedBy rm:camera_1 ;
+    rm:observedIn rm:C_TOP ;
+    rm:readingValue 2.92e+00 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S10_3_lidar a rm:Observation ;
+    rm:atTick 3 ;
+    rm:inScenario "S10" ;
+    rm:observedBy rm:lidar_1 ;
+    rm:observedIn rm:C_TOP ;
+    rm:readingValue 3.02e+00 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S10_3_odometry a rm:Observation ;
+    rm:atTick 3 ;
+    rm:inScenario "S10" ;
+    rm:observedBy rm:odometry_1 ;
+    rm:observedIn rm:C_TOP ;
+    rm:readingValue 0e+00 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S10_4_battery a rm:Observation ;
+    rm:atTick 4 ;
+    rm:inScenario "S10" ;
+    rm:observedBy rm:bms_1 ;
+    rm:observedIn rm:C_TOP ;
+    rm:readingValue 6.96e+01 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S10_4_beacon a rm:Observation ;
+    rm:atTick 4 ;
+    rm:inScenario "S10" ;
+    rm:observedBy rm:uwb_1 ;
+    rm:observedIn rm:C_TOP ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S10_4_camera a rm:Observation ;
+    rm:atTick 4 ;
+    rm:confidence 9.3e-01 ;
+    rm:inScenario "S10" ;
+    rm:observedBy rm:camera_1 ;
+    rm:observedIn rm:C_TOP ;
+    rm:readingValue 3.15e+00 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S10_4_lidar a rm:Observation ;
+    rm:atTick 4 ;
+    rm:inScenario "S10" ;
+    rm:observedBy rm:lidar_1 ;
+    rm:observedIn rm:C_TOP ;
+    rm:readingValue 2.96e+00 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S10_4_odometry a rm:Observation ;
+    rm:atTick 4 ;
+    rm:inScenario "S10" ;
+    rm:observedBy rm:odometry_1 ;
+    rm:observedIn rm:C_TOP ;
+    rm:readingValue 0e+00 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S10_5_battery a rm:Observation ;
+    rm:atTick 5 ;
+    rm:inScenario "S10" ;
+    rm:observedBy rm:bms_1 ;
+    rm:observedIn rm:C_TOP ;
+    rm:readingValue 7e+01 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S10_5_beacon a rm:Observation ;
+    rm:atTick 5 ;
+    rm:inScenario "S10" ;
+    rm:observedBy rm:uwb_1 ;
+    rm:observedIn rm:C_TOP ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S10_5_camera a rm:Observation ;
+    rm:atTick 5 ;
+    rm:confidence 7.9e-01 ;
+    rm:inScenario "S10" ;
+    rm:observedBy rm:camera_1 ;
+    rm:observedIn rm:C_TOP ;
+    rm:readingValue 3.04e+00 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S10_5_lidar a rm:Observation ;
+    rm:atTick 5 ;
+    rm:inScenario "S10" ;
+    rm:observedBy rm:lidar_1 ;
+    rm:observedIn rm:C_TOP ;
+    rm:readingValue 3.01e+00 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S10_5_odometry a rm:Observation ;
+    rm:atTick 5 ;
+    rm:inScenario "S10" ;
+    rm:observedBy rm:odometry_1 ;
+    rm:observedIn rm:C_TOP ;
+    rm:readingValue 0e+00 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S10_6_battery a rm:Observation ;
+    rm:atTick 6 ;
+    rm:inScenario "S10" ;
+    rm:observedBy rm:bms_1 ;
+    rm:observedIn rm:C_TOP ;
+    rm:readingValue 6.97e+01 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S10_6_beacon a rm:Observation ;
+    rm:atTick 6 ;
+    rm:inScenario "S10" ;
+    rm:observedBy rm:uwb_1 ;
+    rm:observedIn rm:C_TOP ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S10_6_camera a rm:Observation ;
+    rm:atTick 6 ;
+    rm:confidence 7.8e-01 ;
+    rm:inScenario "S10" ;
+    rm:observedBy rm:camera_1 ;
+    rm:observedIn rm:C_TOP ;
+    rm:readingValue 2.94e+00 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S10_6_lidar a rm:Observation ;
+    rm:atTick 6 ;
+    rm:inScenario "S10" ;
+    rm:observedBy rm:lidar_1 ;
+    rm:observedIn rm:C_TOP ;
+    rm:readingValue 2.98e+00 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S10_6_odometry a rm:Observation ;
+    rm:atTick 6 ;
+    rm:inScenario "S10" ;
+    rm:observedBy rm:odometry_1 ;
+    rm:observedIn rm:C_TOP ;
+    rm:readingValue 0e+00 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S10_7_battery a rm:Observation ;
+    rm:atTick 7 ;
+    rm:inScenario "S10" ;
+    rm:observedBy rm:bms_1 ;
+    rm:observedIn rm:C_TOP ;
+    rm:readingValue 6.98e+01 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S10_7_beacon a rm:Observation ;
+    rm:atTick 7 ;
+    rm:inScenario "S10" ;
+    rm:observedBy rm:uwb_1 ;
+    rm:observedIn rm:C_TOP ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S10_7_camera a rm:Observation ;
+    rm:atTick 7 ;
+    rm:confidence 7.6e-01 ;
+    rm:inScenario "S10" ;
+    rm:observedBy rm:camera_1 ;
+    rm:observedIn rm:C_TOP ;
+    rm:readingValue 3.16e+00 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S10_7_lidar a rm:Observation ;
+    rm:atTick 7 ;
+    rm:inScenario "S10" ;
+    rm:observedBy rm:lidar_1 ;
+    rm:observedIn rm:C_TOP ;
+    rm:readingValue 3.01e+00 ;
+    rm:sensorStatus "ok" .
+
+rm:obs_S10_7_odometry a rm:Observation ;
+    rm:atTick 7 ;
+    rm:inScenario "S10" ;
+    rm:observedBy rm:odometry_1 ;
+    rm:observedIn rm:C_TOP ;
+    rm:readingValue 0e+00 ;
+    rm:sensorStatus "ok" .
+
+rm:observedBy a owl:ObjectProperty ;
+    rdfs:domain rm:Observation ;
+    rdfs:range rm:Sensor .
+
+rm:observedIn a owl:ObjectProperty ;
+    rdfs:domain rm:Observation ;
+    rdfs:range rm:Zone .
+
+rm:readingValue a owl:DatatypeProperty .
+
+rm:recommends a owl:ObjectProperty ;
+    rdfs:domain rm:Decision ;
+    rdfs:range rm:RecoveryAction .
+
+rm:sensorStatus a owl:DatatypeProperty ;
+    rdfs:range xsd:string .
+
+rm:supervisor_1 a rm:Supervisor,
+        owl:NamedIndividual .
+
+rm:targetZone a owl:ObjectProperty ;
+    rdfs:domain rm:Task ;
+    rdfs:range rm:Zone .
+
+rm:tote_a1 a rm:FragileItem,
+        rm:Tote,
+        owl:NamedIndividual ;
+    rm:isFragile true ;
+    rm:locatedIn rm:A1,
+        rm:warehouse_1 ;
+    rm:massKg 15.0 .
+
+rm:w_pack a rm:Worker,
+        owl:NamedIndividual ;
+    rm:locatedIn rm:PACK,
+        rm:warehouse_1 .
+
+rm:A1 a rm:Aisle,
+        rm:PedestrianSharedZone,
+        owl:NamedIndividual ;
+    rm:allowsPedestrians true ;
+    rm:connectedTo rm:C_MAIN,
+        rm:C_TOP ;
+    rm:hasWidth 2.4 ;
+    rm:partOf rm:warehouse_1 .
+
+rm:A3 a rm:Aisle,
+        rm:PedestrianSharedZone,
+        owl:NamedIndividual ;
+    rm:allowsPedestrians true ;
+    rm:connectedTo rm:C_TOP,
+        rm:X1 ;
+    rm:hasWidth 2.4 ;
+    rm:partOf rm:warehouse_1 .
+
+rm:BlockedAisle a owl:Class ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:hasValue rm:act_reroute ;
+            owl:onProperty rm:mitigatedBy ],
+        rm:Hazard .
+
+rm:Box a owl:Class ;
+    rdfs:subClassOf rm:Item .
+
+rm:DegradedRobot a owl:Class ;
+    rdfs:subClassOf rm:Robot ;
+    owl:equivalentClass [ a owl:Class ;
+            owl:intersectionOf ( rm:Robot [ a owl:Restriction ;
+                        owl:onProperty rm:hasFault ;
+                        owl:someValuesFrom rm:Fault ] ) ] .
+
+rm:DriveMotor a owl:Class ;
+    rdfs:subClassOf rm:Actuator .
+
+rm:FragileItem a owl:Class ;
+    rdfs:subClassOf rm:Item ;
+    owl:equivalentClass [ a owl:Class ;
+            owl:intersectionOf ( rm:Item [ a owl:Restriction ;
+                        owl:hasValue true ;
+                        owl:onProperty rm:isFragile ] ) ] .
+
+rm:HeavyLoadItem a owl:Class ;
+    rdfs:comment "Payload of 70 kg or more (assumption A6)."@en ;
+    rdfs:subClassOf rm:Item ;
+    owl:equivalentClass [ a owl:Class ;
+            owl:intersectionOf ( rm:Item [ a owl:Restriction ;
+                        owl:onProperty rm:massKg ;
+                        owl:someValuesFrom [ a rdfs:Datatype ;
+                                owl:onDatatype xsd:decimal ;
+                                owl:withRestrictions ( [ xsd:minInclusive 70.0 ] ) ] ] ) ] .
+
+rm:LidarFault a owl:Class ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:hasValue rm:act_request_assistance ;
+            owl:onProperty rm:recoveredBy ],
+        [ a owl:Restriction ;
+            owl:hasValue rm:act_slow_down ;
+            owl:onProperty rm:recoveredBy ],
+        [ a owl:Restriction ;
+            owl:onProperty rm:disables ;
+            owl:someValuesFrom rm:ObstacleDetection ],
+        rm:SafetyCriticalFault,
+        rm:SensorFault .
+
+rm:LiftUnit a owl:Class ;
+    rdfs:subClassOf rm:Actuator .
+
+rm:LowBatteryRobot a owl:Class ;
+    rdfs:comment "Battery below the 20 % reserve (assumption A7)."@en ;
+    rdfs:subClassOf rm:Robot ;
+    owl:equivalentClass [ a owl:Class ;
+            owl:intersectionOf ( rm:Robot [ a owl:Restriction ;
+                        owl:onProperty rm:batteryLevel ;
+                        owl:someValuesFrom [ a rdfs:Datatype ;
+                                owl:onDatatype xsd:decimal ;
+                                owl:withRestrictions ( [ xsd:maxExclusive 20.0 ] ) ] ] ) ] .
+
+rm:MobileRobot a owl:Class ;
+    rdfs:subClassOf rm:Robot .
+
+rm:NarrowAisle a owl:Class ;
+    rdfs:comment "Aisle narrower than 1.5 m: a robot cannot pass a person (assumption A9)."@en ;
+    rdfs:subClassOf rm:Aisle ;
+    owl:equivalentClass [ a owl:Class ;
+            owl:intersectionOf ( rm:Aisle [ a owl:Restriction ;
+                        owl:onProperty rm:hasWidth ;
+                        owl:someValuesFrom [ a rdfs:Datatype ;
+                                owl:onDatatype xsd:decimal ;
+                                owl:withRestrictions ( [ xsd:maxExclusive 1.5 ] ) ] ] ) ] .
+
+rm:OperationalChargingStation a owl:Class ;
+    rdfs:subClassOf rm:ChargingStation ;
+    owl:equivalentClass [ a owl:Class ;
+            owl:intersectionOf ( rm:ChargingStation [ a owl:Restriction ;
+                        owl:hasValue true ;
+                        owl:onProperty rm:isOperational ] ) ] .
+
+rm:PerceptionCapableRobot a owl:Class ;
+    rdfs:subClassOf rm:Robot ;
+    owl:equivalentClass [ a owl:Class ;
+            owl:intersectionOf ( rm:Robot [ a owl:Restriction ;
+                        owl:onProperty rm:hasSensor ;
+                        owl:someValuesFrom rm:LiDAR ] [ a owl:Restriction ;
+                        owl:onProperty rm:hasSensor ;
+                        owl:someValuesFrom rm:Camera ] ) ] .
+
+rm:PlaceTask a owl:Class ;
+    rdfs:subClassOf rm:Task .
+
+rm:Supervisor a owl:Class ;
+    rdfs:comment "Human who receives RoboMind's advisory decisions and may override them."@en ;
+    rdfs:subClassOf rm:Human .
+
+rm:WarehouseAMR a owl:Class ;
+    rdfs:comment "Autonomous mobile robot moving totes and boxes between zones."@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty rm:hasSensor ;
+            owl:someValuesFrom rm:LiDAR ],
+        [ a owl:Restriction ;
+            owl:onProperty rm:hasActuator ;
+            owl:someValuesFrom rm:Brake ],
+        rm:MobileRobot .
+
+rm:WetFloor a owl:Class ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:hasValue rm:act_slow_down ;
+            owl:onProperty rm:mitigatedBy ],
+        rm:Hazard .
+
+rm:batteryLevel a owl:DatatypeProperty,
+        owl:FunctionalProperty ;
+    rdfs:domain rm:Robot ;
+    rdfs:range xsd:decimal .
+
+rm:brake_1 a rm:Brake,
+        owl:NamedIndividual .
+
+rm:drive_1 a rm:DriveMotor,
+        owl:NamedIndividual .
+
+rm:fault_lidarfault_0 a rm:LidarFault,
+        owl:NamedIndividual ;
+    rm:recoveredBy rm:act_request_assistance,
+        rm:act_slow_down .
+
+rm:hasActuator a owl:ObjectProperty ;
+    rdfs:domain rm:Robot ;
+    rdfs:range rm:Actuator .
+
+rm:hasFault a owl:ObjectProperty ;
+    rdfs:domain rm:Robot ;
+    rdfs:range rm:Fault .
+
+rm:hasHazard a owl:ObjectProperty ;
+    rdfs:domain rm:Zone ;
+    rdfs:range rm:Hazard .
+
+rm:hasWidth a owl:DatatypeProperty,
+        owl:FunctionalProperty ;
+    rdfs:domain rm:Zone ;
+    rdfs:range xsd:decimal .
+
+rm:hazard_blockedaisle_x1_1 a rm:BlockedAisle,
+        owl:NamedIndividual ;
+    rm:mitigatedBy rm:act_reroute .
+
+rm:hazard_wetfloor_c_main_0 a rm:WetFloor,
+        owl:NamedIndividual ;
+    rm:mitigatedBy rm:act_slow_down .
+
+rm:isFragile a owl:DatatypeProperty,
+        owl:FunctionalProperty ;
+    rdfs:domain rm:Item ;
+    rdfs:range xsd:boolean .
+
+rm:isOperational a owl:DatatypeProperty,
+        owl:FunctionalProperty ;
+    rdfs:domain rm:ChargingStation ;
+    rdfs:range xsd:boolean .
+
+rm:isSensorOf a owl:ObjectProperty ;
+    owl:inverseOf rm:hasSensor .
+
+rm:lift_1 a rm:LiftUnit,
+        owl:NamedIndividual .
+
+rm:locatedIn a owl:ObjectProperty ;
+    owl:propertyChainAxiom ( rm:locatedIn rm:partOf ) .
+
+rm:massKg a owl:DatatypeProperty,
+        owl:FunctionalProperty ;
+    rdfs:domain rm:Item ;
+    rdfs:range xsd:decimal .
+
+rm:pallet_box a rm:Box,
+        rm:HeavyLoadItem,
+        owl:NamedIndividual ;
+    rm:isFragile false ;
+    rm:locatedIn rm:A2,
+        rm:warehouse_1 ;
+    rm:massKg 85.0 .
+
+rm:task_S01_0 a rm:TransportTask ;
+    rm:involvesItem rm:tote_a3 ;
+    rm:targetZone rm:PACK .
+
+rm:task_S02_0 a rm:TransportTask ;
+    rm:involvesItem rm:tote_a3 ;
+    rm:targetZone rm:PACK .
+
+rm:task_S03_0 a rm:TransportTask ;
+    rm:involvesItem rm:tote_a3 ;
+    rm:targetZone rm:PACK .
+
+rm:task_S04_0 a rm:TransportTask ;
+    rm:involvesItem rm:tote_a3 ;
+    rm:targetZone rm:PACK .
+
+rm:task_S05_0 a rm:TransportTask ;
+    rm:involvesItem rm:tote_a3 ;
+    rm:targetZone rm:PACK .
+
+rm:task_S06_0 a rm:TransportTask ;
+    rm:involvesItem rm:tote_a3 ;
+    rm:targetZone rm:PACK .
+
+rm:task_S07_0 a rm:TransportTask ;
+    rm:involvesItem rm:tote_a3 ;
+    rm:targetZone rm:PACK .
+
+rm:task_S08_0 a rm:TransportTask ;
+    rm:involvesItem rm:tote_a3 ;
+    rm:targetZone rm:PACK .
+
+rm:task_S09_0 a rm:TransportTask ;
+    rm:involvesItem rm:tote_a3 ;
+    rm:targetZone rm:PACK .
+
+rm:task_S10_0 a rm:PlaceTask ;
+    rm:involvesItem rm:pallet_box ;
+    rm:targetZone rm:A2 .
+
+rm:A2 a rm:Aisle,
+        rm:NarrowAisle,
+        rm:PedestrianSharedZone,
+        owl:NamedIndividual ;
+    rm:allowsPedestrians true ;
+    rm:connectedTo rm:C_MAIN,
+        rm:C_TOP ;
+    rm:hasWidth 1.2 ;
+    rm:partOf rm:warehouse_1 .
+
+rm:AbandonTask a owl:Class ;
+    rdfs:subClassOf rm:RecoveryAction .
+
+rm:BatteryMonitor a owl:Class ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:hasValue rm:cap_energy_sensing ;
+            owl:onProperty rm:providesCapability ],
+        [ a owl:Restriction ;
+            owl:onProperty rm:providesCapability ;
+            owl:someValuesFrom rm:EnergySensing ],
+        rm:Sensor .
+
+rm:Brake a owl:Class ;
+    rdfs:subClassOf rm:Actuator .
+
+rm:ChargingZone a owl:Class ;
+    rdfs:subClassOf rm:Zone .
+
+rm:Environment a owl:Class ;
+    rdfs:subClassOf owl:Thing .
+
+rm:HandoverStation a owl:Class ;
+    rdfs:subClassOf rm:Zone .
+
+rm:HazardousZone a owl:Class ;
+    rdfs:subClassOf rm:Zone ;
+    owl:equivalentClass [ a owl:Class ;
+            owl:intersectionOf ( rm:Zone [ a owl:Restriction ;
+                        owl:onProperty rm:hasHazard ;
+                        owl:someValuesFrom rm:Hazard ] ) ] .
+
+rm:Intersection a owl:Class ;
+    rdfs:subClassOf rm:Zone .
+
+rm:PedestrianWalkway a owl:Class ;
+    rdfs:subClassOf rm:Zone .
+
+rm:Recharge a owl:Class ;
+    rdfs:subClassOf rm:RecoveryAction .
+
+rm:RequestAssistance a owl:Class ;
+    rdfs:subClassOf rm:RecoveryAction .
+
+rm:Reroute a owl:Class ;
+    rdfs:subClassOf rm:RecoveryAction .
+
+rm:SafetyCriticalFault a owl:Class ;
+    rdfs:comment "A fault that blinds the robot to obstacles or people."@en ;
+    rdfs:subClassOf rm:Fault ;
+    owl:equivalentClass [ a owl:Class ;
+            owl:intersectionOf ( rm:Fault [ a owl:Restriction ;
+                        owl:onProperty rm:disables ;
+                        owl:someValuesFrom [ a owl:Class ;
+                                owl:unionOf ( rm:ObstacleDetection rm:PersonDetection ) ] ] ) ] .
+
+rm:SlowDown a owl:Class ;
+    rdfs:subClassOf rm:RecoveryAction .
+
+rm:Stop a owl:Class ;
+    rdfs:subClassOf rm:RecoveryAction .
+
+rm:Tote a owl:Class ;
+    rdfs:subClassOf rm:Item .
+
+rm:UWBReceiver a owl:Class ;
+    rdfs:comment "Receives forklift beacon positions and intended routes."@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:hasValue rm:cap_vehicle_detection ;
+            owl:onProperty rm:providesCapability ],
+        [ a owl:Restriction ;
+            owl:onProperty rm:providesCapability ;
+            owl:someValuesFrom rm:VehicleDetection ],
+        rm:Sensor .
+
+rm:Vehicle a owl:Class ;
+    rdfs:subClassOf rm:Agent .
+
+rm:WALK a rm:PedestrianSharedZone,
+        rm:PedestrianWalkway,
+        owl:NamedIndividual ;
+    rm:allowsPedestrians true ;
+    rm:hasWidth 3.0 ;
+    rm:partOf rm:warehouse_1 .
+
+rm:Wait a owl:Class ;
+    rdfs:subClassOf rm:RecoveryAction .
+
+rm:Warehouse a owl:Class ;
+    rdfs:subClassOf rm:Environment .
+
+rm:WheelOdometry a owl:Class ;
+    rdfs:subClassOf rm:Sensor .
+
+rm:Worker a owl:Class ;
+    rdfs:subClassOf rm:Human .
+
+rm:allowsPedestrians a owl:DatatypeProperty,
+        owl:FunctionalProperty ;
+    rdfs:domain rm:Zone ;
+    rdfs:range xsd:boolean .
+
+rm:partOf a owl:ObjectProperty,
+        owl:TransitiveProperty .
+
+rm:Agent a owl:Class ;
+    rdfs:comment "Anything that acts in the warehouse."@en ;
+    rdfs:subClassOf owl:Thing .
+
+rm:Camera a owl:Class ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:hasValue rm:cap_person_detection ;
+            owl:onProperty rm:providesCapability ],
+        [ a owl:Restriction ;
+            owl:onProperty rm:providesCapability ;
+            owl:someValuesFrom rm:PersonDetection ],
+        rm:Sensor .
+
+rm:Component a owl:Class ;
+    rdfs:subClassOf owl:Thing .
+
+rm:EnergySensing a owl:Class ;
+    rdfs:subClassOf rm:Capability .
+
+rm:Human a owl:Class ;
+    rdfs:subClassOf rm:Agent .
+
+rm:SensorFault a owl:Class ;
+    rdfs:subClassOf rm:Fault .
+
+rm:VehicleDetection a owl:Class ;
+    rdfs:subClassOf rm:Capability .
+
+rm:WarehouseObject a owl:Class ;
+    rdfs:subClassOf owl:Thing .
+
+rm:X1 a rm:HazardousZone,
+        rm:Intersection,
+        rm:VehicleOnlyZone,
+        owl:NamedIndividual ;
+    rm:allowsPedestrians false ;
+    rm:hasHazard rm:hazard_blockedaisle_x1_1 ;
+    rm:hasWidth 3.0 ;
+    rm:partOf rm:warehouse_1 .
+
+rm:cap_energy_sensing a rm:EnergySensing,
+        owl:NamedIndividual .
+
+rm:cap_obstacle_detection a rm:ObstacleDetection,
+        owl:NamedIndividual .
+
+rm:cap_person_detection a rm:PersonDetection,
+        owl:NamedIndividual .
+
+rm:cap_vehicle_detection a rm:VehicleDetection,
+        owl:NamedIndividual .
+
+rm:ChargingStation a owl:Class ;
+    rdfs:subClassOf rm:WarehouseObject .
+
+rm:Corridor a owl:Class ;
+    rdfs:subClassOf rm:Zone .
+
+rm:LiDAR a owl:Class ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty rm:providesCapability ;
+            owl:someValuesFrom rm:ObstacleDetection ],
+        [ a owl:Restriction ;
+            owl:hasValue rm:cap_obstacle_detection ;
+            owl:onProperty rm:providesCapability ],
+        rm:Sensor .
+
+rm:ObstacleDetection a owl:Class ;
+    rdfs:subClassOf rm:Capability .
+
+rm:PersonDetection a owl:Class ;
+    rdfs:subClassOf rm:Capability .
+
+rm:act_abandon a rm:AbandonTask,
+        owl:NamedIndividual ;
+    rm:actionName "abandon"^^xsd:string .
+
+rm:act_request_assistance a rm:RequestAssistance,
+        owl:NamedIndividual ;
+    rm:actionName "request_assistance"^^xsd:string .
+
+rm:mission_S09 a rm:Mission ;
+    rm:hasTask rm:task_S09_0 ;
+    rm:inScenario "S09" .
+
+rm:mitigatedBy a owl:ObjectProperty ;
+    rdfs:domain rm:Hazard ;
+    rdfs:range rm:RecoveryAction .
+
+rm:Actuator a owl:Class ;
+    rdfs:subClassOf rm:Component .
+
+rm:VehicleOnlyZone a owl:Class ;
+    rdfs:subClassOf rm:Zone ;
+    owl:equivalentClass [ a owl:Class ;
+            owl:intersectionOf ( rm:Zone [ a owl:Restriction ;
+                        owl:hasValue false ;
+                        owl:onProperty rm:allowsPedestrians ] ) ] .
+
+rm:disables a owl:ObjectProperty ;
+    rdfs:domain rm:Fault ;
+    rdfs:range rm:Capability .
+
+rm:hasSensor a owl:ObjectProperty ;
+    rdfs:domain rm:Robot ;
+    rdfs:range rm:Sensor ;
+    owl:inverseOf rm:isSensorOf .
+
+rm:act_recharge a rm:Recharge,
+        owl:NamedIndividual ;
+    rm:actionName "recharge"^^xsd:string .
+
+rm:mission_S04 a rm:Mission ;
+    rm:hasTask rm:task_S04_0 ;
+    rm:inScenario "S04" .
+
+rm:mission_S05 a rm:Mission ;
+    rm:hasTask rm:task_S05_0 ;
+    rm:inScenario "S05" .
+
+rm:recoveredBy a owl:ObjectProperty ;
+    rdfs:domain rm:Fault ;
+    rdfs:range rm:RecoveryAction .
+
+rm:Aisle a owl:Class ;
+    rdfs:subClassOf rm:Zone .
+
+rm:Hazard a owl:Class ;
+    rdfs:subClassOf owl:Thing .
+
+rm:PedestrianSharedZone a owl:Class ;
+    rdfs:subClassOf rm:Zone ;
+    owl:disjointWith rm:VehicleOnlyZone ;
+    owl:equivalentClass [ a owl:Class ;
+            owl:intersectionOf ( rm:Zone [ a owl:Restriction ;
+                        owl:hasValue true ;
+                        owl:onProperty rm:allowsPedestrians ] ) ] .
+
+rm:Sensor a owl:Class ;
+    rdfs:subClassOf rm:Component ;
+    owl:disjointWith rm:Actuator .
+
+rm:act_reroute a rm:Reroute,
+        owl:NamedIndividual ;
+    rm:actionName "reroute"^^xsd:string .
+
+rm:mission_S01 a rm:Mission ;
+    rm:hasTask rm:task_S01_0 ;
+    rm:inScenario "S01" .
+
+rm:mission_S03 a rm:Mission ;
+    rm:hasTask rm:task_S03_0 ;
+    rm:inScenario "S03" .
+
+rm:mission_S06 a rm:Mission ;
+    rm:hasTask rm:task_S06_0 ;
+    rm:inScenario "S06" .
+
+rm:mission_S08 a rm:Mission ;
+    rm:hasTask rm:task_S08_0 ;
+    rm:inScenario "S08" .
+
+rm:mission_S10 a rm:Mission ;
+    rm:hasTask rm:task_S10_0 ;
+    rm:inScenario "S10" .
+
+rm:Capability a owl:Class ;
+    rdfs:subClassOf owl:Thing .
+
+rm:Item a owl:Class ;
+    rdfs:subClassOf rm:WarehouseObject .
+
+rm:Task a owl:Class ;
+    rdfs:subClassOf owl:Thing .
+
+rm:TransportTask a owl:Class ;
+    rdfs:subClassOf rm:Task .
+
+rm:act_stop a rm:Stop,
+        owl:NamedIndividual ;
+    rm:actionName "stop"^^xsd:string .
+
+rm:providesCapability a owl:ObjectProperty ;
+    rdfs:domain rm:Component ;
+    rdfs:range rm:Capability .
+
+rm:tote_a3 a rm:Tote,
+        owl:NamedIndividual ;
+    rm:isFragile false ;
+    rm:locatedIn rm:A3,
+        rm:warehouse_1 ;
+    rm:massKg 25.0 .
+
+rm:Fault a owl:Class ;
+    rdfs:subClassOf owl:Thing .
+
+rm:PACK a rm:HandoverStation,
+        rm:PedestrianSharedZone,
+        owl:NamedIndividual ;
+    rm:allowsPedestrians true ;
+    rm:connectedTo rm:WALK ;
+    rm:hasWidth 3.0 ;
+    rm:partOf rm:warehouse_1 .
+
+rm:RecoveryAction a owl:Class ;
+    rdfs:subClassOf owl:Thing .
+
+rm:mission_S02 a rm:Mission ;
+    rm:hasTask rm:task_S02_0 ;
+    rm:inScenario "S02" .
+
+rm:mission_S07 a rm:Mission ;
+    rm:hasTask rm:task_S07_0 ;
+    rm:inScenario "S07" .
+
+rm:Mission a owl:Class ;
+    rdfs:subClassOf owl:Thing .
+
+rm:act_wait a rm:Wait,
+        owl:NamedIndividual ;
+    rm:actionName "wait"^^xsd:string .
+
+rm:Robot a owl:Class ;
+    rdfs:subClassOf rm:Agent .
+
+rm:warehouse_1 a rm:Warehouse,
+        owl:NamedIndividual .
+
+rm:Zone a owl:Class ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty rm:partOf ;
+            owl:someValuesFrom rm:Warehouse ],
+        rm:Environment .
+
+rm:C_EAST a rm:Corridor,
+        rm:VehicleOnlyZone,
+        owl:NamedIndividual ;
+    rm:allowsPedestrians false ;
+    rm:connectedTo rm:WALK,
+        rm:X1 ;
+    rm:hasWidth 3.0 ;
+    rm:partOf rm:warehouse_1 .
+
+rm:DOCK a rm:ChargingZone,
+        rm:VehicleOnlyZone,
+        owl:NamedIndividual ;
+    rm:allowsPedestrians false ;
+    rm:hasWidth 3.0 ;
+    rm:partOf rm:warehouse_1 .
+
+rm:act_slow_down a rm:SlowDown,
+        owl:NamedIndividual ;
+    rm:actionName "slow_down"^^xsd:string .
+
+rm:C_TOP a rm:Corridor,
+        rm:PedestrianSharedZone,
+        owl:NamedIndividual ;
+    rm:allowsPedestrians true ;
+    rm:hasWidth 2.0 ;
+    rm:partOf rm:warehouse_1 .
+
+rm:amr1 a rm:DegradedRobot,
+        rm:LowBatteryRobot,
+        rm:PerceptionCapableRobot,
+        rm:WarehouseAMR,
+        owl:NamedIndividual ;
+    rm:batteryLevel 19.0 ;
+    rm:currentZone rm:C_MAIN ;
+    rm:hasActuator rm:brake_1,
+        rm:drive_1,
+        rm:lift_1 ;
+    rm:hasCapability rm:cap_energy_sensing,
+        rm:cap_obstacle_detection,
+        rm:cap_person_detection,
+        rm:cap_vehicle_detection ;
+    rm:hasFault rm:fault_lidarfault_0 ;
+    rm:hasSensor rm:bms_1,
+        rm:camera_1,
+        rm:lidar_1,
+        rm:odometry_1,
+        rm:uwb_1 ;
+    rm:maxSpeed 1.5 .
+
+rm:Decision a owl:Class ;
+    rdfs:comment "An advisory decision produced by RoboMind (mission log)."@en ;
+    rdfs:subClassOf owl:Thing .
+
+rm:bms_1 a rm:BatteryMonitor,
+        owl:NamedIndividual ;
+    rm:providesCapability rm:cap_energy_sensing .
+
+rm:camera_1 a rm:Camera,
+        owl:NamedIndividual ;
+    rm:providesCapability rm:cap_person_detection .
+
+rm:lidar_1 a rm:LiDAR,
+        owl:NamedIndividual ;
+    rm:providesCapability rm:cap_obstacle_detection .
+
+rm:odometry_1 a rm:WheelOdometry,
+        owl:NamedIndividual .
+
+rm:uwb_1 a rm:UWBReceiver,
+        owl:NamedIndividual ;
+    rm:providesCapability rm:cap_vehicle_detection .
+
+rm:C_MAIN a rm:Corridor,
+        rm:HazardousZone,
+        rm:VehicleOnlyZone,
+        owl:NamedIndividual ;
+    rm:allowsPedestrians false ;
+    rm:connectedTo rm:DOCK,
+        rm:X1 ;
+    rm:hasHazard rm:hazard_wetfloor_c_main_0 ;
+    rm:hasWidth 3.0 ;
+    rm:partOf rm:warehouse_1 .
+
+rm:Observation a owl:Class ;
+    rdfs:comment "A time-stamped sensor reading (knowledge graph)."@en ;
+    rdfs:subClassOf owl:Thing .
+
+[] a owl:AllDisjointClasses ;
+    owl:members ( rm:Robot rm:Human rm:Vehicle ) .
+
+[] a owl:AllDisjointClasses ;
+    owl:members ( rm:Stop rm:SlowDown rm:Reroute rm:Recharge rm:Wait rm:RequestAssistance rm:AbandonTask ) .
+
+[] a owl:AllDisjointClasses ;
+    owl:members ( rm:LiDAR rm:Camera rm:UWBReceiver rm:BatteryMonitor rm:WheelOdometry ) .
+
+[] a owl:AllDisjointClasses ;
+    owl:members ( rm:Aisle rm:Corridor rm:Intersection rm:ChargingZone rm:PedestrianWalkway rm:HandoverStation ) .
+

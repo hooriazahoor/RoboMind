@@ -1,0 +1,444 @@
+{
+ "d_separation": [
+  {
+   "a": "CameraPerson",
+   "b": "LidarFault",
+   "given": [],
+   "d_separated": true,
+   "why": "collider LidarObstacle unobserved: path blocked"
+  },
+  {
+   "a": "CameraPerson",
+   "b": "LidarFault",
+   "given": [
+    "LidarObstacle"
+   ],
+   "d_separated": false,
+   "why": "observing the collider LidarObstacle opens the path (explaining away)"
+  },
+  {
+   "a": "WheelSlip",
+   "b": "WetReport",
+   "given": [
+    "FloorWet"
+   ],
+   "d_separated": true,
+   "why": "common cause FloorWet observed: path blocked"
+  },
+  {
+   "a": "PersonInPath",
+   "b": "ForkliftNear",
+   "given": [
+    "ZoneTraffic"
+   ],
+   "d_separated": true,
+   "why": "common cause ZoneTraffic observed: path blocked"
+  },
+  {
+   "a": "PersonInPath",
+   "b": "ForkliftNear",
+   "given": [
+    "ZoneTraffic",
+    "CollisionRisk"
+   ],
+   "d_separated": false,
+   "why": "collider CollisionRisk observed: path opens again"
+  }
+ ],
+ "exact_vs_sampling": [
+  {
+   "query": "Q_A",
+   "method": "likelihood_weighting",
+   "n_samples": 100,
+   "exact": 0.61787,
+   "mean_abs_error": 0.2791002944997419,
+   "std_abs_error": 0.2766386134030298,
+   "mean_seconds": 0.20029356000004556
+  },
+  {
+   "query": "Q_A",
+   "method": "likelihood_weighting",
+   "n_samples": 300,
+   "exact": 0.61787,
+   "mean_abs_error": 0.04292833309855111,
+   "std_abs_error": 0.03204003213164673,
+   "mean_seconds": 0.05199733999997989
+  },
+  {
+   "query": "Q_A",
+   "method": "likelihood_weighting",
+   "n_samples": 1000,
+   "exact": 0.61787,
+   "mean_abs_error": 0.051741538619449454,
+   "std_abs_error": 0.02811973163690999,
+   "mean_seconds": 0.038996160000078814
+  },
+  {
+   "query": "Q_A",
+   "method": "likelihood_weighting",
+   "n_samples": 3000,
+   "exact": 0.61787,
+   "mean_abs_error": 0.016980084319256062,
+   "std_abs_error": 0.01993856242789764,
+   "mean_seconds": 0.059594720000131926
+  },
+  {
+   "query": "Q_A",
+   "method": "likelihood_weighting",
+   "n_samples": 10000,
+   "exact": 0.61787,
+   "mean_abs_error": 0.015294494243170198,
+   "std_abs_error": 0.010958940062309071,
+   "mean_seconds": 0.15229258000008486
+  },
+  {
+   "query": "Q_A",
+   "method": "likelihood_weighting",
+   "n_samples": 30000,
+   "exact": 0.61787,
+   "mean_abs_error": 0.012232654983842139,
+   "std_abs_error": 0.0060169814374071385,
+   "mean_seconds": 0.4124573999998574
+  },
+  {
+   "query": "Q_A",
+   "method": "rejection",
+   "n_samples": 100,
+   "exact": 0.61787,
+   "mean_abs_error": 0.030425384342556417,
+   "std_abs_error": 0.02225733508846418,
+   "mean_seconds": 0.2284119400000236
+  },
+  {
+   "query": "Q_A",
+   "method": "rejection",
+   "n_samples": 300,
+   "exact": 0.61787,
+   "mean_abs_error": 0.024793588379448627,
+   "std_abs_error": 0.014817407180595255,
+   "mean_seconds": 0.4652058599999691
+  },
+  {
+   "query": "Q_A",
+   "method": "rejection",
+   "n_samples": 1000,
+   "exact": 0.61787,
+   "mean_abs_error": 0.013225384342556401,
+   "std_abs_error": 0.006790316108495318,
+   "mean_seconds": 1.4766722399999708
+  },
+  {
+   "query": "Q_A",
+   "method": "rejection",
+   "n_samples": 3000,
+   "exact": 0.61787,
+   "mean_abs_error": 0.005558717675889713,
+   "std_abs_error": 0.006005809551610543,
+   "mean_seconds": 5.299277220000022
+  },
+  {
+   "query": "Q_A",
+   "method": "rejection",
+   "n_samples": 10000,
+   "exact": 0.61787,
+   "mean_abs_error": 0.0038961530276691914,
+   "std_abs_error": 0.0015315459872010941,
+   "mean_seconds": 16.934484919999885
+  },
+  {
+   "query": "Q_A",
+   "method": "rejection",
+   "n_samples": 30000,
+   "exact": 0.61787,
+   "mean_abs_error": 0.0011787176758897067,
+   "std_abs_error": 0.0009569178884118461,
+   "mean_seconds": 56.453246839999885
+  },
+  {
+   "query": "Q_B",
+   "method": "likelihood_weighting",
+   "n_samples": 100,
+   "exact": 0.05946,
+   "mean_abs_error": 0.04254465376829819,
+   "std_abs_error": 0.011702214367416334,
+   "mean_seconds": 0.03670860000001994
+  },
+  {
+   "query": "Q_B",
+   "method": "likelihood_weighting",
+   "n_samples": 300,
+   "exact": 0.05946,
+   "mean_abs_error": 0.04208597753837459,
+   "std_abs_error": 0.02176760707285811,
+   "mean_seconds": 0.03940115999994305
+  },
+  {
+   "query": "Q_B",
+   "method": "likelihood_weighting",
+   "n_samples": 1000,
+   "exact": 0.05946,
+   "mean_abs_error": 0.02238674991158307,
+   "std_abs_error": 0.015661046105931737,
+   "mean_seconds": 0.049772299999676764
+  },
+  {
+   "query": "Q_B",
+   "method": "likelihood_weighting",
+   "n_samples": 3000,
+   "exact": 0.05946,
+   "mean_abs_error": 0.007680630584058925,
+   "std_abs_error": 0.005811860456807939,
+   "mean_seconds": 0.07131418000008125
+  },
+  {
+   "query": "Q_B",
+   "method": "likelihood_weighting",
+   "n_samples": 10000,
+   "exact": 0.05946,
+   "mean_abs_error": 0.007336656370563402,
+   "std_abs_error": 0.005745773968690799,
+   "mean_seconds": 0.14464068000015687
+  },
+  {
+   "query": "Q_B",
+   "method": "likelihood_weighting",
+   "n_samples": 30000,
+   "exact": 0.05946,
+   "mean_abs_error": 0.0051245682951087225,
+   "std_abs_error": 0.002440418313318162,
+   "mean_seconds": 0.38980441999992765
+  },
+  {
+   "query": "Q_B",
+   "method": "rejection",
+   "n_samples": 100,
+   "exact": 0.05946,
+   "mean_abs_error": 0.024107165192437614,
+   "std_abs_error": 0.01636169035403397,
+   "mean_seconds": 0.11600175999992643
+  },
+  {
+   "query": "Q_B",
+   "method": "rejection",
+   "n_samples": 300,
+   "exact": 0.05946,
+   "mean_abs_error": 0.01122616814089572,
+   "std_abs_error": 0.008187612215909789,
+   "mean_seconds": 0.2507270599997355
+  },
+  {
+   "query": "Q_B",
+   "method": "rejection",
+   "n_samples": 1000,
+   "exact": 0.05946,
+   "mean_abs_error": 0.004507165192437615,
+   "std_abs_error": 0.0023847881391929533,
+   "mean_seconds": 0.7099400599998262
+  },
+  {
+   "query": "Q_B",
+   "method": "rejection",
+   "n_samples": 3000,
+   "exact": 0.05946,
+   "mean_abs_error": 0.0036261681408957204,
+   "std_abs_error": 0.0014910972458917076,
+   "mean_seconds": 2.1768045000000713
+  },
+  {
+   "query": "Q_B",
+   "method": "rejection",
+   "n_samples": 10000,
+   "exact": 0.05946,
+   "mean_abs_error": 0.0009014955773128386,
+   "std_abs_error": 0.0004356439894023147,
+   "mean_seconds": 7.557481519999965
+  },
+  {
+   "query": "Q_B",
+   "method": "rejection",
+   "n_samples": 30000,
+   "exact": 0.05946,
+   "mean_abs_error": 0.001271837756020494,
+   "std_abs_error": 0.0008636893085492365,
+   "mean_seconds": 28.550436239999907
+  }
+ ],
+ "learning": [
+  {
+   "n_rows": 25,
+   "estimator": "mle",
+   "mean_cpd_error_vs_reference": 0.09685863164428925,
+   "extreme_0_or_1_entries": 31.8,
+   "Q_A_posterior": 0.5,
+   "Q_A_std": 0.5,
+   "Q_A_undefined_runs": 1,
+   "Q_B_posterior": 0.42380656773555997,
+   "Q_B_std": 0.3196507640076438,
+   "Q_B_undefined_runs": 0
+  },
+  {
+   "n_rows": 25,
+   "estimator": "bayes",
+   "mean_cpd_error_vs_reference": 0.14891631507423034,
+   "extreme_0_or_1_entries": 0.0,
+   "Q_A_posterior": 0.8907060797491717,
+   "Q_A_std": 0.02077424917611855,
+   "Q_A_undefined_runs": 0,
+   "Q_B_posterior": 0.27789293853278196,
+   "Q_B_std": 0.03092456839946103,
+   "Q_B_undefined_runs": 0
+  },
+  {
+   "n_rows": 50,
+   "estimator": "mle",
+   "mean_cpd_error_vs_reference": 0.073435166418745,
+   "extreme_0_or_1_entries": 30.6,
+   "Q_A_posterior": 0.4869364754098361,
+   "Q_A_std": 0.48728681742274693,
+   "Q_A_undefined_runs": 1,
+   "Q_B_posterior": 0.3379711624893483,
+   "Q_B_std": 0.33917943812194956,
+   "Q_B_undefined_runs": 0
+  },
+  {
+   "n_rows": 50,
+   "estimator": "bayes",
+   "mean_cpd_error_vs_reference": 0.11111035783004157,
+   "extreme_0_or_1_entries": 0.0,
+   "Q_A_posterior": 0.9265761779390782,
+   "Q_A_std": 0.027990907020168685,
+   "Q_A_undefined_runs": 0,
+   "Q_B_posterior": 0.23158652092537105,
+   "Q_B_std": 0.06231744197982376,
+   "Q_B_undefined_runs": 0
+  },
+  {
+   "n_rows": 100,
+   "estimator": "mle",
+   "mean_cpd_error_vs_reference": 0.05760104673259325,
+   "extreme_0_or_1_entries": 28.8,
+   "Q_A_posterior": 0.3958213725464784,
+   "Q_A_std": 0.48478678045469403,
+   "Q_A_undefined_runs": 0,
+   "Q_B_posterior": 0.4195400175451768,
+   "Q_B_std": 0.2220801279254299,
+   "Q_B_undefined_runs": 0
+  },
+  {
+   "n_rows": 100,
+   "estimator": "bayes",
+   "mean_cpd_error_vs_reference": 0.07757082262008116,
+   "extreme_0_or_1_entries": 0.0,
+   "Q_A_posterior": 0.9606324627362041,
+   "Q_A_std": 0.006499113675768863,
+   "Q_A_undefined_runs": 0,
+   "Q_B_posterior": 0.26781187990620586,
+   "Q_B_std": 0.08507157561141983,
+   "Q_B_undefined_runs": 0
+  },
+  {
+   "n_rows": 250,
+   "estimator": "mle",
+   "mean_cpd_error_vs_reference": 0.03672992898297282,
+   "extreme_0_or_1_entries": 26.6,
+   "Q_A_posterior": 0.9877102038502432,
+   "Q_A_std": 0.0029248769603978115,
+   "Q_A_undefined_runs": 0,
+   "Q_B_posterior": 0.5269709226058448,
+   "Q_B_std": 0.20654539995831242,
+   "Q_B_undefined_runs": 0
+  },
+  {
+   "n_rows": 250,
+   "estimator": "bayes",
+   "mean_cpd_error_vs_reference": 0.04459910013306259,
+   "extreme_0_or_1_entries": 0.0,
+   "Q_A_posterior": 0.9792278391723702,
+   "Q_A_std": 0.0020557437220169263,
+   "Q_A_undefined_runs": 0,
+   "Q_B_posterior": 0.34627621453965496,
+   "Q_B_std": 0.07020666831419063,
+   "Q_B_undefined_runs": 0
+  },
+  {
+   "n_rows": 1000,
+   "estimator": "mle",
+   "mean_cpd_error_vs_reference": 0.02143150636213392,
+   "extreme_0_or_1_entries": 22.8,
+   "Q_A_posterior": 0.9916765331924751,
+   "Q_A_std": 0.0017998221839774012,
+   "Q_A_undefined_runs": 0,
+   "Q_B_posterior": 0.5283211962281122,
+   "Q_B_std": 0.10590590894624902,
+   "Q_B_undefined_runs": 0
+  },
+  {
+   "n_rows": 1000,
+   "estimator": "bayes",
+   "mean_cpd_error_vs_reference": 0.0239802738166354,
+   "extreme_0_or_1_entries": 0.0,
+   "Q_A_posterior": 0.9892762087218996,
+   "Q_A_std": 0.0021107672740034514,
+   "Q_A_undefined_runs": 0,
+   "Q_B_posterior": 0.4599944525216021,
+   "Q_B_std": 0.07903356813149699,
+   "Q_B_undefined_runs": 0
+  },
+  {
+   "n_rows": 5000,
+   "estimator": "mle",
+   "mean_cpd_error_vs_reference": 0.0,
+   "extreme_0_or_1_entries": 20.0,
+   "Q_A_posterior": 0.9908117405666574,
+   "Q_A_std": 0.0,
+   "Q_A_undefined_runs": 0,
+   "Q_B_posterior": 0.4825067653893493,
+   "Q_B_std": 0.0,
+   "Q_B_undefined_runs": 0
+  },
+  {
+   "n_rows": 5000,
+   "estimator": "bayes",
+   "mean_cpd_error_vs_reference": 0.004988469710853427,
+   "extreme_0_or_1_entries": 0.0,
+   "Q_A_posterior": 0.9903046841544928,
+   "Q_A_std": 1.1102230246251565e-16,
+   "Q_A_undefined_runs": 0,
+   "Q_B_posterior": 0.47104330444376946,
+   "Q_B_std": 0.0,
+   "Q_B_undefined_runs": 0
+  }
+ ],
+ "selected_parameters": {
+  "P(CameraPerson=yes | PersonInPath=yes)": [
+   0.9,
+   1.0,
+   0.773,
+   0.919
+  ],
+  "P(PersonInPath=yes | ZoneTraffic=shared)": [
+   0.15,
+   0.167,
+   0.207,
+   0.241
+  ],
+  "P(LidarFault=yes)": [
+   0.02,
+   0.06,
+   0.133,
+   0.053
+  ],
+  "P(WetReport=yes | FloorWet=yes)": [
+   0.7,
+   0.5,
+   0.5,
+   0.755
+  ],
+  "P(LidarObstacle=yes | Person=yes, Forklift=no, LidarFault=yes)": [
+   0.2,
+   0.5,
+   0.5,
+   0.019
+  ]
+ }
+}

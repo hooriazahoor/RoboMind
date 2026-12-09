@@ -1,0 +1,14 @@
+# CQ5: Which sensor readings were missing, in which scenario, zone and tick?
+#      (Evidence for incomplete-knowledge handling; SYNTHETIC simulator logs.)
+PREFIX rm: <http://robomind.local/onto#>
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+SELECT ?scenario ?sensor ?zone (MIN(?tick) AS ?firstTick) (COUNT(?obs) AS ?missingCount) WHERE {
+  ?obs rdf:type rm:Observation ;
+       rm:sensorStatus "missing" ;
+       rm:observedBy ?sensor ;
+       rm:observedIn ?zone ;
+       rm:atTick ?tick ;
+       rm:inScenario ?scenario .
+}
+GROUP BY ?scenario ?sensor ?zone
+ORDER BY ?scenario

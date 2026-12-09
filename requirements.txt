@@ -1,0 +1,26 @@
+# RoboMind - Python dependencies (Python 3.11)
+# Reasoning layers required by the assignment
+owlready2>=0.46          # OWL loading + HermiT/Pellet reasoner (needs Java; Protégé's bundled JRE is used)
+rdflib>=7.0              # RDF knowledge graph + SPARQL 1.1 engine
+# SWI-Prolog is called as a persistent `swipl` subprocess speaking JSON lines (no C build needed)
+pgmpy>=0.1.25            # Bayesian network: variable elimination, sampling, parameter learning
+scikit-fuzzy>=0.5        # Fuzzy inference system
+pyperplan>=2.1           # Pure-Python STRIPS/PDDL planner
+
+# Numerics / plotting / config
+numpy
+pandas
+scipy
+networkx
+matplotlib
+pyyaml
+
+# Backend API
+fastapi>=0.110
+uvicorn>=0.29
+
+# Testing / notebooks
+pytest>=8
+httpx                    # FastAPI TestClient
+jupyter
+nbconvert

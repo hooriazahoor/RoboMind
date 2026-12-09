@@ -1,0 +1,20 @@
+Ahmad\Desktop\RoboMind\ontology\robomind.amr1: {C:\Users\Bilal Ahmad\Desktop\RoboMind\ontology\robomind.WarehouseAMR} => {C:\Users\Bilal Ahmad\Desktop\RoboMind\ontology\robomind.WarehouseAMR, C:\Users\Bilal Ahmad\Desktop\RoboMind\ontology\robomind.DegradedRobot, C:\Users\Bilal Ahmad\Desktop\RoboMind\ontology\robomind.PerceptionCapableRobot, C:\Users\Bilal Ahmad\Desktop\RoboMind\ontology\robomind.LowBatteryRobot}
+* Owlready * Reparenting C:\Users\Bilal Ahmad\Desktop\RoboMind\ontology\robomind.X1: {C:\Users\Bilal Ahmad\Desktop\RoboMind\ontology\robomind.Intersection} => {C:\Users\Bilal Ahmad\Desktop\RoboMind\ontology\robomind.Intersection, C:\Users\Bilal Ahmad\Desktop\RoboMind\ontology\robomind.VehicleOnlyZone, C:\Users\Bilal Ahmad\Desktop\RoboMind\ontology\robomind.HazardousZone}
+* Owlready * Adding relation C:\Users\Bilal Ahmad\Desktop\RoboMind\ontology\robomind.amr1 hasCapability C:\Users\Bilal Ahmad\Desktop\RoboMind\ontology\robomind.cap_person_detection
+* Owlready * Adding relation C:\Users\Bilal Ahmad\Desktop\RoboMind\ontology\robomind.amr1 hasCapability C:\Users\Bilal Ahmad\Desktop\RoboMind\ontology\robomind.cap_vehicle_detection
+* Owlready * Adding relation C:\Users\Bilal Ahmad\Desktop\RoboMind\ontology\robomind.amr1 hasCapability C:\Users\Bilal Ahmad\Desktop\RoboMind\ontology\robomind.cap_energy_sensing
+* Owlready * Adding relation C:\Users\Bilal Ahmad\Desktop\RoboMind\ontology\robomind.amr1 hasCapability C:\Users\Bilal Ahmad\Desktop\RoboMind\ontology\robomind.cap_obstacle_detection
+* Owlready * Adding relation C:\Users\Bilal Ahmad\Desktop\RoboMind\ontology\robomind.camera_1 providesCapability C:\Users\Bilal Ahmad\Desktop\RoboMind\ontology\robomind.cap_person_detection
+* Owlready * Adding relation C:\Users\Bilal Ahmad\Desktop\RoboMind\ontology\robomind.uwb_1 providesCapability C:\Users\Bilal Ahmad\Desktop\RoboMind\ontology\robomind.cap_vehicle_detection
+* Owlready * Adding relation C:\Users\Bilal Ahmad\Desktop\RoboMind\ontology\robomind.bms_1 providesCapability C:\Users\Bilal Ahmad\Desktop\RoboMind\ontology\robomind.cap_energy_sensing
+* Owlready * Adding relation C:\Users\Bilal Ahmad\Desktop\RoboMind\ontology\robomind.lidar_1 providesCapability C:\Users\Bilal Ahmad\Desktop\RoboMind\ontology\robomind.cap_obstacle_detection
+* Owlready * Adding relation C:\Users\Bilal Ahmad\Desktop\RoboMind\ontology\robomind.tote_a3 locatedIn C:\Users\Bilal Ahmad\Desktop\RoboMind\ontology\robomind.warehouse_1
+* Owlready * Adding relation C:\Users\Bilal Ahmad\Desktop\RoboMind\ontology\robomind.w_pack locatedIn C:\Users\Bilal Ahmad\Desktop\RoboMind\ontology\robomind.warehouse_1
+* Owlready * Adding relation C:\Users\Bilal Ahmad\Desktop\RoboMind\ontology\robomind.tote_a1 locatedIn C:\Users\Bilal Ahmad\Desktop\RoboMind\ontology\robomind.warehouse_1
+* Owlready * Adding relation C:\Users\Bilal Ahmad\Desktop\RoboMind\ontology\robomind.pallet_box locatedIn C:\Users\Bilal Ahmad\Desktop\RoboMind\ontology\robomind.warehouse_1
+* Owlready * Adding relation C:\Users\Bilal Ahmad\Desktop\RoboMind\ontology\robomind.charger_1 locatedIn C:\Users\Bilal Ahmad\Desktop\RoboMind\ontology\robomind.warehouse_1
+* Owlready * Adding relation C:\Users\Bilal Ahmad\Desktop\RoboMind\ontology\robomind.fault_lidarfault_0 recoveredBy C:\Users\Bilal Ahmad\Desktop\RoboMind\ontology\robomind.act_request_assistance
+* Owlready * Adding relation C:\Users\Bilal Ahmad\Desktop\RoboMind\ontology\robomind.fault_lidarfault_0 recoveredBy C:\Users\Bilal Ahmad\Desktop\RoboMind\ontology\robomind.act_slow_down
+* Owlready * Adding relation C:\Users\Bilal Ahmad\Desktop\RoboMind\ontology\robomind.hazard_blockedaisle_x1_1 mitigatedBy C:\Users\Bilal Ahmad\Desktop\RoboMind\ontology\robomind.act_reroute
+* Owlready * Adding relation C:\Users\Bilal Ahmad\Desktop\RoboMind\ontology\robomind.hazard_wetfloor_c_main_0 mitigatedBy C:\Users\Bilal Ahmad\Desktop\RoboMind\ontology\robomind.act_slow_down
+* Owlready * (NB: only changes on entities loaded in Python are shown, other changes are done but not listed)

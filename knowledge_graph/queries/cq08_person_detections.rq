@@ -1,0 +1,12 @@
+# CQ8: In each scenario, how many camera person detections were logged, and how close was the
+#      nearest one? (aggregation over the SYNTHETIC observation log)
+PREFIX rm: <http://robomind.local/onto#>
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+SELECT ?scenario (COUNT(?obs) AS ?detections) (MIN(?dist) AS ?nearestM) WHERE {
+  ?obs rdf:type rm:Observation ;
+       rm:observedBy rm:camera_1 ;
+       rm:readingValue ?dist ;
+       rm:inScenario ?scenario .
+}
+GROUP BY ?scenario
+ORDER BY ?scenario

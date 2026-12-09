@@ -1,0 +1,10 @@
+# CQ4: Where can the robot recharge right now - which charging stations are operational and in
+#      which zone are they? (OperationalChargingStation is a defined class.)
+PREFIX rm: <http://robomind.local/onto#>
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+SELECT DISTINCT ?station ?zone WHERE {
+  ?station rdf:type rm:OperationalChargingStation ;
+           rm:locatedIn ?zone .
+  ?zone rdf:type/rdfs:subClassOf* rm:Zone .
+}

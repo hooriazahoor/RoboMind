@@ -1,0 +1,9 @@
+# CQ3: Which zones can the robot enter directly from the main corridor C_MAIN, and is each one
+#      free of hazards? (connectedTo is symmetric: reverse links are entailed.)
+PREFIX rm: <http://robomind.local/onto#>
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+SELECT ?neighbour ?hazardFree WHERE {
+  { rm:C_MAIN rm:connectedTo ?neighbour } UNION { ?neighbour rm:connectedTo rm:C_MAIN }
+  BIND(NOT EXISTS { ?neighbour rm:hasHazard ?h } AS ?hazardFree)
+}
+ORDER BY ?neighbour

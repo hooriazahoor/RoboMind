@@ -1,0 +1,11 @@
+mission,item,target,massKg,heavy,fragile
+mission_S01,tote_a3,PACK,25.0,False,False
+mission_S02,tote_a3,PACK,25.0,False,False
+mission_S03,tote_a3,PACK,25.0,False,False
+mission_S04,tote_a3,PACK,25.0,False,False
+mission_S05,tote_a3,PACK,25.0,False,False
+mission_S06,tote_a3,PACK,25.0,False,False
+mission_S07,tote_a3,PACK,25.0,False,False
+mission_S08,tote_a3,PACK,25.0,False,False
+mission_S09,tote_a3,PACK,25.0,False,False
+mission_S10,pallet_box,A2,85.0,True,False

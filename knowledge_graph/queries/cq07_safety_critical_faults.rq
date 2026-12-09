@@ -1,0 +1,11 @@
+# CQ7: Which fault types are safety-critical, which capability do they disable, and how are they
+#      recovered? (SafetyCriticalFault subsumption is a TBox inference by HermiT.)
+PREFIX rm: <http://robomind.local/onto#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX owl: <http://www.w3.org/2002/07/owl#>
+SELECT ?fault ?disabledCapability (GROUP_CONCAT(DISTINCT STRAFTER(STR(?act), "#"); separator=", ") AS ?recoveries) WHERE {
+  ?fault rdfs:subClassOf rm:SafetyCriticalFault .
+  ?fault rdfs:subClassOf [ owl:onProperty rm:disables ; owl:someValuesFrom ?disabledCapability ] .
+  OPTIONAL { ?fault rdfs:subClassOf [ owl:onProperty rm:recoveredBy ; owl:hasValue ?act ] }
+}
+GROUP BY ?fault ?disabledCapability

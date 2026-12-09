@@ -1,0 +1,5 @@
+Deliberate test: individual 'impostor' asserted as WarehouseAMR AND Worker
+(Robot and Human are declared disjoint).
+
+consistent = False
+error = OwlReadyInconsistentOntologyError: HermiT found the ontology inconsistent

@@ -1,0 +1,53 @@
+# RoboMind global settings.
+# Every number below is either a cited value or a STATED EXPERT ASSUMPTION;
+# docs/knowledge_allocation.md and docs/assumptions.md explain each one.
+
+seed: 42                      # fixed random seed used by simulator, sampling and data generation
+
+robot:
+  id: amr1
+  max_speed_mps: 1.5          # assumption: typical indoor AMR top speed (vendor datasheets range 1-2 m/s)
+  nominal_speed_mps: 1.2      # assumption: default cruise speed in robot-only areas
+  max_decel_mps2: 0.8         # assumption: comfortable braking deceleration with payload
+  reaction_time_s: 0.3        # assumption: sensing + control latency
+  max_payload_kg: 100         # assumption: small tote/cart AMR class
+  low_battery_pct: 20         # assumption: reserve threshold before mandatory recharge
+  critical_battery_pct: 10    # assumption: below this the robot must stop task work
+
+# Assignment extension. The roll-number-digit -> extension mapping has NOT been confirmed yet
+# (see docs/extension.md, blocker B2). 'hmm' adds the person-presence HMM layer (rule r59);
+# set to 'none' to run the core system only.
+extension:
+  selected: hmm
+
+# Speed ceilings used by the Prolog speed modes (m/s). Assumption, see docs/assumptions.md.
+speed_ceiling:
+  nominal: 1.5
+  reduced: 0.8
+  creep: 0.3
+  stop: 0.0
+
+# Probability thresholds used when Bayesian posteriors are turned into Prolog facts.
+bn_thresholds:
+  person_in_path: 0.5         # P(PersonInPath=yes) above this -> treat as person present
+  person_possible: 0.2        # above this -> treat as "possible person" (precautionary slow)
+  lidar_fault: 0.5
+  floor_wet: 0.5
+  collision_risk_high: 0.4
+
+simulation:
+  dt_s: 0.5                   # simulator tick length
+  cell_size_m: 1.0
+  battery_drain_pct_per_m: 0.25   # SYNTHETIC simulator parameter
+  battery_idle_pct_per_tick: 0.01
+  charge_pct_per_tick: 20
+
+# SYNTHETIC sensor model of the simulator ("ground truth" generator). These are NOT the
+# Bayesian-network CPTs: the BN uses separately stated expert assumptions, and Phase 5 shows how
+# far parameters learned from simulator logs move from those assumptions.
+sensor_model:
+  lidar:    {range_m: 10.0, noise_sd_m: 0.05, miss_prob: 0.02, ghost_prob: 0.01}
+  camera:   {range_m: 8.0, tpr: 0.93, fpr: 0.03}
+  beacon:   {range_m: 12.0, detect_prob: 0.97}
+  battery:  {noise_sd_pct: 0.3}
+  odometry: {slip_prob_wet: 0.7, slip_prob_dry: 0.03}

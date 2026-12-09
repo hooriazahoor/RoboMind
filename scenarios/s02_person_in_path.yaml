@@ -1,0 +1,20 @@
+id: S02
+title: Person steps out of aisle A2 into the robot's path
+description: >
+  A picker walks out of narrow aisle A2 into the main corridor and stops directly in the AMR's
+  travel path, then walks away again.
+robot: {cell: [4, 10], battery_pct: 85, payload_kg: 0}
+mission:
+  - {type: deliver, item: tote_a3, to: PACK, handover_to: w_pack}
+actors:
+  - id: picker_1
+    type: Person
+    start_tick: 0
+    path: [[10, 7], [10, 8], [10, 9], [9, 10], [8, 10], [7, 10], [7, 10], [7, 10], [7, 10], [8, 10], [9, 9], [10, 8]]
+ticks: 10
+expected:
+  - tick: 5
+    action_in: [stop]
+    speed_max: 0.0
+    guideline: G1
+    rationale: The person stands in the travel path closer than 2 m - the robot must stop.

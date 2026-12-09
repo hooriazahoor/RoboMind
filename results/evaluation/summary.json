@@ -1,0 +1,263 @@
+{
+ "full_system": {
+  "configuration": "full system",
+  "scenarios_passed": 10,
+  "criteria_passed": "23/23",
+  "unsafe_ticks": 0,
+  "near_miss_ticks": 0,
+  "mean_speed_mps": 0.744,
+  "mean_tick_ms": 208.9,
+  "p95_tick_ms": 360.4,
+  "failed": "-",
+  "ticks_changed_vs_full": "-"
+ },
+ "ablation": [
+  {
+   "configuration": "full system",
+   "scenarios_passed": 10,
+   "criteria_passed": "23/23",
+   "unsafe_ticks": 0,
+   "near_miss_ticks": 0,
+   "mean_speed_mps": 0.744,
+   "mean_tick_ms": 208.9,
+   "p95_tick_ms": 360.4,
+   "failed": "-",
+   "ticks_changed_vs_full": "-"
+  },
+  {
+   "configuration": "- ontology classes",
+   "scenarios_passed": 8,
+   "criteria_passed": "19/23",
+   "unsafe_ticks": 0,
+   "near_miss_ticks": 0,
+   "mean_speed_mps": 0.859,
+   "mean_tick_ms": 208.5,
+   "p95_tick_ms": 395.6,
+   "failed": "S07,S10",
+   "ticks_changed_vs_full": "15"
+  },
+  {
+   "configuration": "- Bayesian network",
+   "scenarios_passed": 10,
+   "criteria_passed": "23/23",
+   "unsafe_ticks": 0,
+   "near_miss_ticks": 0,
+   "mean_speed_mps": 0.744,
+   "mean_tick_ms": 413.8,
+   "p95_tick_ms": 751.0,
+   "failed": "-",
+   "ticks_changed_vs_full": "0"
+  },
+  {
+   "configuration": "- HMM extension",
+   "scenarios_passed": 10,
+   "criteria_passed": "23/23",
+   "unsafe_ticks": 0,
+   "near_miss_ticks": 0,
+   "mean_speed_mps": 0.744,
+   "mean_tick_ms": 495.6,
+   "p95_tick_ms": 826.1,
+   "failed": "-",
+   "ticks_changed_vs_full": "0"
+  },
+  {
+   "configuration": "- fuzzy controller",
+   "scenarios_passed": 10,
+   "criteria_passed": "23/23",
+   "unsafe_ticks": 0,
+   "near_miss_ticks": 0,
+   "mean_speed_mps": 0.774,
+   "mean_tick_ms": 459.3,
+   "p95_tick_ms": 769.6,
+   "failed": "-",
+   "ticks_changed_vs_full": "31"
+  },
+  {
+   "configuration": "- planner status",
+   "scenarios_passed": 8,
+   "criteria_passed": "20/23",
+   "unsafe_ticks": 0,
+   "near_miss_ticks": 0,
+   "mean_speed_mps": 0.819,
+   "mean_tick_ms": 391.6,
+   "p95_tick_ms": 737.6,
+   "failed": "S04,S09",
+   "ticks_changed_vs_full": "10"
+  },
+  {
+   "configuration": "- short-term memory (r56, r60)",
+   "scenarios_passed": 10,
+   "criteria_passed": "23/23",
+   "unsafe_ticks": 0,
+   "near_miss_ticks": 0,
+   "mean_speed_mps": 0.746,
+   "mean_tick_ms": 485.3,
+   "p95_tick_ms": 781.2,
+   "failed": "-",
+   "ticks_changed_vs_full": "1"
+  },
+  {
+   "configuration": "- HMM and short-term memory",
+   "scenarios_passed": 10,
+   "criteria_passed": "23/23",
+   "unsafe_ticks": 0,
+   "near_miss_ticks": 1,
+   "mean_speed_mps": 0.754,
+   "mean_tick_ms": 482.8,
+   "p95_tick_ms": 925.8,
+   "failed": "-",
+   "ticks_changed_vs_full": "1"
+  }
+ ],
+ "robustness": [
+  {
+   "seed": 1,
+   "scenarios_passed": 10,
+   "criteria_passed": "23/23",
+   "unsafe_ticks": 0,
+   "near_miss_ticks": 0,
+   "mean_speed_mps": 0.741,
+   "mean_tick_ms": 477.0,
+   "p95_tick_ms": 874.0,
+   "failed": "-"
+  },
+  {
+   "seed": 2,
+   "scenarios_passed": 10,
+   "criteria_passed": "23/23",
+   "unsafe_ticks": 0,
+   "near_miss_ticks": 0,
+   "mean_speed_mps": 0.745,
+   "mean_tick_ms": 453.5,
+   "p95_tick_ms": 787.7,
+   "failed": "-"
+  },
+  {
+   "seed": 3,
+   "scenarios_passed": 10,
+   "criteria_passed": "23/23",
+   "unsafe_ticks": 0,
+   "near_miss_ticks": 0,
+   "mean_speed_mps": 0.744,
+   "mean_tick_ms": 463.2,
+   "p95_tick_ms": 777.5,
+   "failed": "-"
+  },
+  {
+   "seed": 4,
+   "scenarios_passed": 10,
+   "criteria_passed": "23/23",
+   "unsafe_ticks": 0,
+   "near_miss_ticks": 0,
+   "mean_speed_mps": 0.735,
+   "mean_tick_ms": 470.6,
+   "p95_tick_ms": 981.9,
+   "failed": "-"
+  },
+  {
+   "seed": 5,
+   "scenarios_passed": 9,
+   "criteria_passed": "22/23",
+   "unsafe_ticks": 0,
+   "near_miss_ticks": 0,
+   "mean_speed_mps": 0.735,
+   "mean_tick_ms": 466.5,
+   "p95_tick_ms": 890.1,
+   "failed": "S08"
+  }
+ ],
+ "explanation_rubric": [
+  {
+   "criterion": "E1 names the deciding rule and its wording",
+   "satisfied": 76,
+   "decisions": 76,
+   "rate": 1.0
+  },
+  {
+   "criterion": "E2 faithful: cited rules are exactly the proof's rules",
+   "satisfied": 76,
+   "decisions": 76,
+   "rate": 1.0
+  },
+  {
+   "criterion": "E3 cites ontology knowledge (axiom, inferred/asserted)",
+   "satisfied": 76,
+   "decisions": 76,
+   "rate": 1.0
+  },
+  {
+   "criterion": "E4 cites probabilities with their thresholds",
+   "satisfied": 76,
+   "decisions": 76,
+   "rate": 1.0
+  },
+  {
+   "criterion": "E5 cites the fired fuzzy rules when the robot moves",
+   "satisfied": 76,
+   "decisions": 76,
+   "rate": 1.0
+  },
+  {
+   "criterion": "E6 states the plan status",
+   "satisfied": 76,
+   "decisions": 76,
+   "rate": 1.0
+  },
+  {
+   "criterion": "E7 reports missing information when a reading is missing",
+   "satisfied": 76,
+   "decisions": 76,
+   "rate": 1.0
+  },
+  {
+   "criterion": "E8 every conflict comes with its resolution",
+   "satisfied": 76,
+   "decisions": 76,
+   "rate": 1.0
+  },
+  {
+   "criterion": "E9 says why not nominal speed when slower",
+   "satisfied": 76,
+   "decisions": 76,
+   "rate": 1.0
+  },
+  {
+   "criterion": "E10 carries the advisory notice",
+   "satisfied": 76,
+   "decisions": 76,
+   "rate": 1.0
+  }
+ ],
+ "probe_unreported_wet_floor": [
+  {
+   "configuration": "full system",
+   "ticks on wet floor": 5,
+   "of which advised nominal (proceed)": 2,
+   "mean speed on wet floor": 1.052,
+   "max P(FloorWet)": 0.161,
+   "actions": "proceed@1.4 proceed@1.4 proceed@1.4 proceed@1.4 slow@0.8 slow@0.8 slow@0.8 proceed@1.4"
+  },
+  {
+   "configuration": "- Bayesian network",
+   "ticks on wet floor": 5,
+   "of which advised nominal (proceed)": 2,
+   "mean speed on wet floor": 1.052,
+   "max P(FloorWet)": 0.05,
+   "actions": "proceed@1.4 proceed@1.4 proceed@1.4 proceed@1.4 slow@0.8 slow@0.8 slow@0.8 proceed@1.4"
+  },
+  {
+   "configuration": "- short-term memory (r56, r60)",
+   "ticks on wet floor": 5,
+   "of which advised nominal (proceed)": 5,
+   "mean speed on wet floor": 1.429,
+   "max P(FloorWet)": 0.161,
+   "actions": "proceed@1.4 proceed@1.4 proceed@1.4 proceed@1.4 proceed@1.4 proceed@1.4 proceed@1.4 proceed@1.4"
+  }
+ ],
+ "robustness_total": {
+  "runs": 50,
+  "scenarios_passed": 49,
+  "unsafe_ticks": 0
+ },
+ "seconds": 578.6
+}

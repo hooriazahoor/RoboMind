@@ -1,0 +1,10 @@
+# CQ9: Mission log - how often did RoboMind recommend each action across all scenarios, and
+#      in which scenarios? (decision nodes are written by the integrated pipeline)
+PREFIX rm: <http://robomind.local/onto#>
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+SELECT ?action (COUNT(?d) AS ?count) (GROUP_CONCAT(DISTINCT ?scenario; separator=" ") AS ?scenarios) WHERE {
+  ?d rdf:type rm:Decision ; rm:actionName ?action ; rm:inMission ?m .
+  ?m rm:inScenario ?scenario .
+}
+GROUP BY ?action
+ORDER BY DESC(?count)

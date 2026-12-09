@@ -1,0 +1,13 @@
+# CQ1: Which zones are hazardous, what hazard does each hold, and which recovery action mitigates it?
+# Uses two HermiT inferences: HazardousZone membership and mitigatedBy (from hasValue restrictions).
+PREFIX rm: <http://robomind.local/onto#>
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX owl: <http://www.w3.org/2002/07/owl#>
+SELECT ?zone ?hazardType ?mitigation WHERE {
+  ?zone rdf:type rm:HazardousZone ;
+        rm:hasHazard ?h .
+  ?h rdf:type ?hazardType .
+  FILTER(?hazardType != owl:NamedIndividual)
+  OPTIONAL { ?h rm:mitigatedBy ?mitigation }
+}
+ORDER BY ?zone

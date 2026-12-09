@@ -1,0 +1,15 @@
+id: S05
+title: Battery drops below reserve mid-mission
+description: >
+  The AMR is in the main corridor heading for aisle A3 with 19 % battery, below the 20 % reserve.
+  The full delivery route needs more energy than remains.
+robot: {cell: [6, 10], battery_pct: 19, payload_kg: 0}
+mission:
+  - {type: deliver, item: tote_a3, to: PACK, handover_to: w_pack}
+ticks: 6
+expected:
+  - tick: 0
+    action_in: [recharge]
+    plan_contains: [charge]
+    guideline: G5
+    rationale: Battery is below the reserve threshold - the robot must recharge before continuing.

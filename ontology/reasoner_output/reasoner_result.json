@@ -1,0 +1,348 @@
+{
+ "consistent": true,
+ "reasoner": "HermiT (via owlready2)",
+ "seconds": 5.59,
+ "inferred_types": {
+  "C_TOP": [
+   "PedestrianSharedZone"
+  ],
+  "A1": [
+   "PedestrianSharedZone"
+  ],
+  "C_MAIN": [
+   "HazardousZone",
+   "VehicleOnlyZone"
+  ],
+  "A2": [
+   "NarrowAisle",
+   "PedestrianSharedZone"
+  ],
+  "A3": [
+   "PedestrianSharedZone"
+  ],
+  "X1": [
+   "HazardousZone",
+   "VehicleOnlyZone"
+  ],
+  "A4": [
+   "PedestrianSharedZone"
+  ],
+  "C_EAST": [
+   "VehicleOnlyZone"
+  ],
+  "DOCK": [
+   "VehicleOnlyZone"
+  ],
+  "WALK": [
+   "PedestrianSharedZone"
+  ],
+  "PACK": [
+   "PedestrianSharedZone"
+  ],
+  "amr1": [
+   "DegradedRobot",
+   "LowBatteryRobot",
+   "PerceptionCapableRobot"
+  ],
+  "charger_1": [
+   "OperationalChargingStation"
+  ],
+  "tote_a1": [
+   "FragileItem"
+  ],
+  "pallet_box": [
+   "HeavyLoadItem"
+  ]
+ },
+ "inferred_subclasses": {
+  "LidarFault": [
+   "SafetyCriticalFault"
+  ],
+  "CameraFault": [
+   "SafetyCriticalFault"
+  ]
+ },
+ "inferred_triples": [
+  [
+   "amr1",
+   "hasCapability",
+   "cap_energy_sensing"
+  ],
+  [
+   "amr1",
+   "hasCapability",
+   "cap_obstacle_detection"
+  ],
+  [
+   "amr1",
+   "hasCapability",
+   "cap_person_detection"
+  ],
+  [
+   "amr1",
+   "hasCapability",
+   "cap_vehicle_detection"
+  ],
+  [
+   "charger_1",
+   "locatedIn",
+   "warehouse_1"
+  ],
+  [
+   "fault_lidarfault_0",
+   "recoveredBy",
+   "act_request_assistance"
+  ],
+  [
+   "fault_lidarfault_0",
+   "recoveredBy",
+   "act_slow_down"
+  ],
+  [
+   "hazard_blockedaisle_x1_1",
+   "mitigatedBy",
+   "act_reroute"
+  ],
+  [
+   "hazard_wetfloor_c_main_0",
+   "mitigatedBy",
+   "act_slow_down"
+  ],
+  [
+   "pallet_box",
+   "locatedIn",
+   "warehouse_1"
+  ],
+  [
+   "tote_a1",
+   "locatedIn",
+   "warehouse_1"
+  ],
+  [
+   "tote_a3",
+   "locatedIn",
+   "warehouse_1"
+  ],
+  [
+   "w_pack",
+   "locatedIn",
+   "warehouse_1"
+  ]
+ ],
+ "types": {
+  "cap_obstacle_detection": [
+   "Capability",
+   "ObstacleDetection"
+  ],
+  "cap_person_detection": [
+   "Capability",
+   "PersonDetection"
+  ],
+  "cap_vehicle_detection": [
+   "Capability",
+   "VehicleDetection"
+  ],
+  "cap_energy_sensing": [
+   "Capability",
+   "EnergySensing"
+  ],
+  "act_slow_down": [
+   "RecoveryAction",
+   "SlowDown"
+  ],
+  "act_reroute": [
+   "RecoveryAction",
+   "Reroute"
+  ],
+  "act_wait": [
+   "RecoveryAction",
+   "Wait"
+  ],
+  "act_stop": [
+   "RecoveryAction",
+   "Stop"
+  ],
+  "act_request_assistance": [
+   "RecoveryAction",
+   "RequestAssistance"
+  ],
+  "act_recharge": [
+   "Recharge",
+   "RecoveryAction"
+  ],
+  "act_abandon": [
+   "AbandonTask",
+   "RecoveryAction"
+  ],
+  "warehouse_1": [
+   "Environment",
+   "Warehouse"
+  ],
+  "C_TOP": [
+   "Corridor",
+   "Environment",
+   "PedestrianSharedZone",
+   "Zone"
+  ],
+  "A1": [
+   "Aisle",
+   "Environment",
+   "PedestrianSharedZone",
+   "Zone"
+  ],
+  "C_MAIN": [
+   "Corridor",
+   "Environment",
+   "HazardousZone",
+   "VehicleOnlyZone",
+   "Zone"
+  ],
+  "A2": [
+   "Aisle",
+   "Environment",
+   "NarrowAisle",
+   "PedestrianSharedZone",
+   "Zone"
+  ],
+  "A3": [
+   "Aisle",
+   "Environment",
+   "PedestrianSharedZone",
+   "Zone"
+  ],
+  "X1": [
+   "Environment",
+   "HazardousZone",
+   "Intersection",
+   "VehicleOnlyZone",
+   "Zone"
+  ],
+  "A4": [
+   "Aisle",
+   "Environment",
+   "PedestrianSharedZone",
+   "Zone"
+  ],
+  "C_EAST": [
+   "Corridor",
+   "Environment",
+   "VehicleOnlyZone",
+   "Zone"
+  ],
+  "DOCK": [
+   "ChargingZone",
+   "Environment",
+   "VehicleOnlyZone",
+   "Zone"
+  ],
+  "WALK": [
+   "Environment",
+   "PedestrianSharedZone",
+   "PedestrianWalkway",
+   "Zone"
+  ],
+  "PACK": [
+   "Environment",
+   "HandoverStation",
+   "PedestrianSharedZone",
+   "Zone"
+  ],
+  "amr1": [
+   "Agent",
+   "DegradedRobot",
+   "LowBatteryRobot",
+   "MobileRobot",
+   "PerceptionCapableRobot",
+   "Robot",
+   "WarehouseAMR"
+  ],
+  "lidar_1": [
+   "Component",
+   "LiDAR",
+   "Sensor"
+  ],
+  "camera_1": [
+   "Camera",
+   "Component",
+   "Sensor"
+  ],
+  "uwb_1": [
+   "Component",
+   "Sensor",
+   "UWBReceiver"
+  ],
+  "bms_1": [
+   "BatteryMonitor",
+   "Component",
+   "Sensor"
+  ],
+  "odometry_1": [
+   "Component",
+   "Sensor",
+   "WheelOdometry"
+  ],
+  "drive_1": [
+   "Actuator",
+   "Component",
+   "DriveMotor"
+  ],
+  "brake_1": [
+   "Actuator",
+   "Brake",
+   "Component"
+  ],
+  "lift_1": [
+   "Actuator",
+   "Component",
+   "LiftUnit"
+  ],
+  "charger_1": [
+   "ChargingStation",
+   "OperationalChargingStation",
+   "WarehouseObject"
+  ],
+  "tote_a3": [
+   "Item",
+   "Tote",
+   "WarehouseObject"
+  ],
+  "tote_a1": [
+   "FragileItem",
+   "Item",
+   "Tote",
+   "WarehouseObject"
+  ],
+  "pallet_box": [
+   "Box",
+   "HeavyLoadItem",
+   "Item",
+   "WarehouseObject"
+  ],
+  "w_pack": [
+   "Agent",
+   "Human",
+   "Worker"
+  ],
+  "supervisor_1": [
+   "Agent",
+   "Human",
+   "Supervisor"
+  ],
+  "hazard_wetfloor_c_main_0": [
+   "Hazard",
+   "WetFloor"
+  ],
+  "hazard_blockedaisle_x1_1": [
+   "BlockedAisle",
+   "Hazard"
+  ],
+  "fault_lidarfault_0": [
+   "Fault",
+   "LidarFault",
+   "SafetyCriticalFault",
+   "SensorFault"
+  ]
+ },
+ "log": "Ahmad\\Desktop\\RoboMind\\ontology\\robomind.amr1: {C:\\Users\\Bilal Ahmad\\Desktop\\RoboMind\\ontology\\robomind.WarehouseAMR} => {C:\\Users\\Bilal Ahmad\\Desktop\\RoboMind\\ontology\\robomind.WarehouseAMR, C:\\Users\\Bilal Ahmad\\Desktop\\RoboMind\\ontology\\robomind.DegradedRobot, C:\\Users\\Bilal Ahmad\\Desktop\\RoboMind\\ontology\\robomind.PerceptionCapableRobot, C:\\Users\\Bilal Ahmad\\Desktop\\RoboMind\\ontology\\robomind.LowBatteryRobot}\n* Owlready * Reparenting C:\\Users\\Bilal Ahmad\\Desktop\\RoboMind\\ontology\\robomind.X1: {C:\\Users\\Bilal Ahmad\\Desktop\\RoboMind\\ontology\\robomind.Intersection} => {C:\\Users\\Bilal Ahmad\\Desktop\\RoboMind\\ontology\\robomind.Intersection, C:\\Users\\Bilal Ahmad\\Desktop\\RoboMind\\ontology\\robomind.VehicleOnlyZone, C:\\Users\\Bilal Ahmad\\Desktop\\RoboMind\\ontology\\robomind.HazardousZone}\n* Owlready * Adding relation C:\\Users\\Bilal Ahmad\\Desktop\\RoboMind\\ontology\\robomind.amr1 hasCapability C:\\Users\\Bilal Ahmad\\Desktop\\RoboMind\\ontology\\robomind.cap_person_detection\n* Owlready * Adding relation C:\\Users\\Bilal Ahmad\\Desktop\\RoboMind\\ontology\\robomind.amr1 hasCapability C:\\Users\\Bilal Ahmad\\Desktop\\RoboMind\\ontology\\robomind.cap_vehicle_detection\n* Owlready * Adding relation C:\\Users\\Bilal Ahmad\\Desktop\\RoboMind\\ontology\\robomind.amr1 hasCapability C:\\Users\\Bilal Ahmad\\Desktop\\RoboMind\\ontology\\robomind.cap_energy_sensing\n* Owlready * Adding relation C:\\Users\\Bilal Ahmad\\Desktop\\RoboMind\\ontology\\robomind.amr1 hasCapability C:\\Users\\Bilal Ahmad\\Desktop\\RoboMind\\ontology\\robomind.cap_obstacle_detection\n* Owlready * Adding relation C:\\Users\\Bilal Ahmad\\Desktop\\RoboMind\\ontology\\robomind.camera_1 providesCapability C:\\Users\\Bilal Ahmad\\Desktop\\RoboMind\\ontology\\robomind.cap_person_detection\n* Owlready * Adding relation C:\\Users\\Bilal Ahmad\\Desktop\\RoboMind\\ontology\\robomind.uwb_1 providesCapability C:\\Users\\Bilal Ahmad\\Desktop\\RoboMind\\ontology\\robomind.cap_vehicle_detection\n* Owlready * Adding relation C:\\Users\\Bilal Ahmad\\Desktop\\RoboMind\\ontology\\robomind.bms_1 providesCapability C:\\Users\\Bilal Ahmad\\Desktop\\RoboMind\\ontology\\robomind.cap_energy_sensing\n* Owlready * Adding relation C:\\Users\\Bilal Ahmad\\Desktop\\RoboMind\\ontology\\robomind.lidar_1 providesCapability C:\\Users\\Bilal Ahmad\\Desktop\\RoboMind\\ontology\\robomind.cap_obstacle_detection\n* Owlready * Adding relation C:\\Users\\Bilal Ahmad\\Desktop\\RoboMind\\ontology\\robomind.tote_a3 locatedIn C:\\Users\\Bilal Ahmad\\Desktop\\RoboMind\\ontology\\robomind.warehouse_1\n* Owlready * Adding relation C:\\Users\\Bilal Ahmad\\Desktop\\RoboMind\\ontology\\robomind.w_pack locatedIn C:\\Users\\Bilal Ahmad\\Desktop\\RoboMind\\ontology\\robomind.warehouse_1\n* Owlready * Adding relation C:\\Users\\Bilal Ahmad\\Desktop\\RoboMind\\ontology\\robomind.tote_a1 locatedIn C:\\Users\\Bilal Ahmad\\Desktop\\RoboMind\\ontology\\robomind.warehouse_1\n* Owlready * Adding relation C:\\Users\\Bilal Ahmad\\Desktop\\RoboMind\\ontology\\robomind.pallet_box locatedIn C:\\Users\\Bilal Ahmad\\Desktop\\RoboMind\\ontology\\robomind.warehouse_1\n* Owlready * Adding relation C:\\Users\\Bilal Ahmad\\Desktop\\RoboMind\\ontology\\robomind.charger_1 locatedIn C:\\Users\\Bilal Ahmad\\Desktop\\RoboMind\\ontology\\robomind.warehouse_1\n* Owlready * Adding relation C:\\Users\\Bilal Ahmad\\Desktop\\RoboMind\\ontology\\robomind.fault_lidarfault_0 recoveredBy C:\\Users\\Bilal Ahmad\\Desktop\\RoboMind\\ontology\\robomind.act_request_assistance\n* Owlready * Adding relation C:\\Users\\Bilal Ahmad\\Desktop\\RoboMind\\ontology\\robomind.fault_lidarfault_0 recoveredBy C:\\Users\\Bilal Ahmad\\Desktop\\RoboMind\\ontology\\robomind.act_slow_down\n* Owlready * Adding relation C:\\Users\\Bilal Ahmad\\Desktop\\RoboMind\\ontology\\robomind.hazard_blockedaisle_x1_1 mitigatedBy C:\\Users\\Bilal Ahmad\\Desktop\\RoboMind\\ontology\\robomind.act_reroute\n* Owlready * Adding relation C:\\Users\\Bilal Ahmad\\Desktop\\RoboMind\\ontology\\robomind.hazard_wetfloor_c_main_0 mitigatedBy C:\\Users\\Bilal Ahmad\\Desktop\\RoboMind\\ontology\\robomind.act_slow_down\n* Owlready * (NB: only changes on entities loaded in Python are shown, other changes are done but not listed)",
+ "error": ""
+}

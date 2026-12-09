@@ -1,0 +1,4 @@
+configuration,ticks on wet floor,of which advised nominal (proceed),mean speed on wet floor,max P(FloorWet),actions
+full system,5,2,1.052,0.161,proceed@1.4 proceed@1.4 proceed@1.4 proceed@1.4 slow@0.8 slow@0.8 slow@0.8 proceed@1.4
+- Bayesian network,5,2,1.052,0.05,proceed@1.4 proceed@1.4 proceed@1.4 proceed@1.4 slow@0.8 slow@0.8 slow@0.8 proceed@1.4
+"- short-term memory (r56, r60)",5,5,1.429,0.161,proceed@1.4 proceed@1.4 proceed@1.4 proceed@1.4 proceed@1.4 proceed@1.4 proceed@1.4 proceed@1.4

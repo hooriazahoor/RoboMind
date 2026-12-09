@@ -1,0 +1,23 @@
+== how(action(amr1, slow))
+action(amr1,slow)  <= rule r46: An exception applies: proceed at reduced or creep speed.
+  speed_mode(amr1,reduced)  <= rule r29: Any exception lowers the speed mode to at least reduced.
+    abnormal(amr1,speed)  <= rule r23: EXCEPTION: a wet floor overrides nominal speed.
+      wet_floor(amr1)  <= rule r16: The knowledge graph records a WetFloor hazard in the current zone.
+        in_zone(amr1,'C_MAIN')  (fact)
+        zone_hazard('C_MAIN','WetFloor')  (fact)
+  memberchk(reduced,[reduced,creep])  (test)
+
+== why_not(speed_mode(amr1, nominal))
+speed_mode(amr1,nominal) is not provable.
+  rule r21 (DEFAULT: travel at nominal speed unless an exception (abnormality) applies.) is blocked because abnormal(amr1,speed) holds:
+    abnormal(amr1,speed)  <= rule r23: EXCEPTION: a wet floor overrides nominal speed.
+      wet_floor(amr1)  <= rule r16: The knowledge graph records a WetFloor hazard in the current zone.
+        in_zone(amr1,'C_MAIN')  (fact)
+        zone_hazard('C_MAIN','WetFloor')  (fact)
+
+== why(zone_hazard(C_MAIN, WetFloor))
+zone_hazard('C_MAIN','WetFloor') is needed because:
+  it supports action(amr1,slow) (rule r46: An exception applies: proceed at reduced or creep speed.)
+  it supports speed_mode(amr1,reduced) (rule r29: Any exception lowers the speed mode to at least reduced.)
+  it supports abnormal(amr1,speed) (rule r23: EXCEPTION: a wet floor overrides nominal speed.)
+  it supports wet_floor(amr1) (rule r16: The knowledge graph records a WetFloor hazard in the current zone.)

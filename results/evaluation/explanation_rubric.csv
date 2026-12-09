@@ -1,0 +1,11 @@
+criterion,satisfied,decisions,rate
+E1 names the deciding rule and its wording,76,76,1.0
+E2 faithful: cited rules are exactly the proof's rules,76,76,1.0
+"E3 cites ontology knowledge (axiom, inferred/asserted)",76,76,1.0
+E4 cites probabilities with their thresholds,76,76,1.0
+E5 cites the fired fuzzy rules when the robot moves,76,76,1.0
+E6 states the plan status,76,76,1.0
+E7 reports missing information when a reading is missing,76,76,1.0
+E8 every conflict comes with its resolution,76,76,1.0
+E9 says why not nominal speed when slower,76,76,1.0
+E10 carries the advisory notice,76,76,1.0

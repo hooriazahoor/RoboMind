@@ -1,0 +1,2 @@
+scenario,sensor,zone,firstTick,missingCount
+S06,lidar_1,C_MAIN,2,6
