@@ -79,6 +79,7 @@ class RoboMindPipeline:
         self.overrides = {s["tick"]: s["override"] for s in scenario.supervisor}
         self.person_memory: dict | None = None    # last on-path person sighting (for persistence rule r56)
         self.pet_memory: dict | None = None       # last pet-tag reading (for persistence rule r62)
+        self.stopped_for_person = False           # last tick ended in a stop for a person (hysteresis rule r63)
         self._pet_fact: list | None = None
         self.prev_xy = tuple(scenario.robot["cell"])
         self.travelled = 0.0
@@ -238,6 +239,8 @@ class RoboMindPipeline:
             f.append(self._pet_fact)
         if obs["odometry_status"] == "ok" and "memory" not in self.ablate:
             f.append(["recent_slips", sum(self.slips)])
+        if self.stopped_for_person and "memory" not in self.ablate:
+            f.append(["previous_stop", "person"])
         if self.mdp:
             f.append(["prob", "mission_success", self.mdp["p_direct"]])
             f.append(["mdp_policy", self.mdp["advice"]])
@@ -273,7 +276,7 @@ class RoboMindPipeline:
             zone_ctx = self.kg.zone_context(zone)
             next_ctx = self.kg.zone_context(obs["next_zone"]) if obs["next_zone"] else None
 
-        # short-term memory: last on-path person sighting (r56) and wheel slips (r60)
+        # short-term memory: last on-path person sighting (r56), wheel slips (r60); r62 and r63 below
         self._memory_fact = self._update_person_memory(obs) if "memory" not in self.ablate else None
         self._pet_fact = self._update_pet_memory(obs) if "memory" not in self.ablate else None
         if obs["odometry_status"] == "ok":
@@ -303,6 +306,7 @@ class RoboMindPipeline:
 
         # 6. arbiter + 7. explanation
         dec = arbiter.arbitrate(pro, fuzzy, post, self.plan, obs, zone_ctx, self.thresholds, self.mdp).to_dict()
+        self.stopped_for_person = dec["action"] == "stop" and bool({"r32", "r63"} & set(pro["speed_rules"]))
         expl = explanation.build(dec, pro, post, missing, fuzzy, self.plan, zone_ctx, next_ctx,
                                  self.onto.inferred_types, self.thresholds, self.mdp)
         self.kg.add_decision(self.sc.id, obs["tick"], dec["action"], expl["summary"])

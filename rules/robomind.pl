@@ -23,7 +23,7 @@
            sensor_status/2, obstacle_ahead/1, camera_person/2, pet_detected/3,
            battery/1, payload/1, prob/2, fuzzy_speed/1, plan_status/1, plan_reason/1,
            supervisor_override/1, threshold/2, recent_person/2, recent_slips/1, mdp_policy/1,
-           recent_pet/4.
+           recent_pet/4, previous_stop/1.
 
 situation_predicate(robot/1).          situation_predicate(in_zone/2).
 situation_predicate(next_zone/2).      situation_predicate(zone_class/2).
@@ -36,6 +36,7 @@ situation_predicate(plan_status/1).    situation_predicate(plan_reason/1).
 situation_predicate(supervisor_override/1). situation_predicate(threshold/2).
 situation_predicate(recent_person/2). situation_predicate(recent_slips/1).
 situation_predicate(mdp_policy/1).    situation_predicate(recent_pet/4).
+situation_predicate(previous_stop/1).
 
 rid(_).
 
@@ -46,6 +47,7 @@ heavy_threshold_kg(5).               % assumption A6
 low_battery_pct(20).                 % assumption A7
 stop_distance_person_m(1.5).         % guideline G1 (stopping distance 0.93 m + margin)
 stop_distance_obstacle_m(1.0).
+stop_release_margin_m(0.5).          % assumption A12: 2.5 x the camera's 0.2 m distance noise (hysteresis, r63)
 caution_distance_m(3.0).             % guideline G2
 narrow_lookahead_m(4.0).
 pet_yield_distance_m(6.0).           % assumption A2
@@ -156,6 +158,10 @@ speed_mode(R, creep) :- rid(r31), narrow_passage(R), heavy_load(R).
 
 rule_text(r32, 'A person on the path within the stopping distance (1.5 m) requires a stop.').
 speed_mode(R, stop) :- rid(r32), robot(R), stop_distance_person_m(S), person_within(S).
+
+rule_text(r63, 'HYSTERESIS: a robot that stopped for a person on the last tick holds the stop while a person is still on the path within 1.5 m plus the 0.5 m release margin, so a noisy reading just above 1.5 m does not restart it.').
+speed_mode(R, stop) :- rid(r63), robot(R), previous_stop(person), stop_distance_person_m(S),
+    stop_release_margin_m(M), Max is S + M, person_within(Max).
 
 rule_text(r33, 'Any obstacle on the path within 1.0 m requires a stop.').
 speed_mode(R, stop) :- rid(r33), robot(R), stop_distance_obstacle_m(S), obstacle_within(S).

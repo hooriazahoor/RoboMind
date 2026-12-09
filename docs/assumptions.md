@@ -20,6 +20,7 @@ domestic service robot. They are not values taken from a standard; see the hones
 | A9 | Narrow-passage threshold. | < 1.2 m | A robot about 0.5 m wide and a person about 0.6 m wide cannot pass each other with safe clearance in less than 1.2 m. Typical interior doorways are 0.7–0.9 m. |
 | A10 | The stair landing is a drop-off hazard, and the robot never enters it. | `config/home.yaml` (`hazards`) | A fall down stairs is a severe, irreversible harm. The robot is not designed to detect the stair edge reliably from every angle. |
 | A11 | In the planning model, one zone-to-zone move uses one battery level of 3 %. | 3 % | A conservative upper bound: moving between adjacent rooms in this home covers at most about 10 m at the simulator's 0.3 %/m. |
+| A12 | Release margin of the person stop (hysteresis, rule r63): once stopped for a person within 1.5 m, the robot stays stopped until no person is seen on the path within 2.0 m. | 0.5 m | 2.5 times the camera's 0.2 m distance noise in the simulator. Added after the ground-truth G1 check found the robot restarting with a person 1.42 m away, when a noisy reading landed just above 1.5 m (report §14.2). |
 
 ## Derived quantity (physics, not an assumption)
 

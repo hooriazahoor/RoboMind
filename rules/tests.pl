@@ -110,6 +110,13 @@ test(old_pet_memory_expires, [setup(base)]) :-
 test(remembered_person_keeps_robot_slow, [setup(base)]) :-
     add(recent_person(2.0, 1)), mode_of(reduced),
     once(prove(person_in_path(_), P)), P = by(_, r56, _).
+test(person_stop_is_held_just_above_threshold, [setup(base)]) :-
+    add(previous_stop(person)), add(camera_person(1.6, true)), action_of(stop),
+    once(prove(speed_mode(dsr1, stop), P)), P = by(_, r63, _).
+test(without_previous_stop_no_hold, [setup(base)]) :-
+    add(camera_person(1.6, true)), mode_of(reduced).
+test(person_stop_released_beyond_margin, [setup(base)]) :-
+    add(previous_stop(person)), add(camera_person(2.3, true)), mode_of(reduced).
 :- end_tests(traction_memory).
 
 :- begin_tests(explanations).

@@ -115,6 +115,13 @@ def test_pet_persistence_bridges_a_missed_tag_reading(runs):
     assert bridged and all("r62" in r["prolog"]["action_rules"] for r in bridged)
 
 
+def test_person_stop_is_held_against_a_noisy_reading(runs):
+    """S08 tick 7: the camera reads the toddler at 1.53 m (true 1.42 m); r63 holds the stop (G1)."""
+    rec = runs["S08"]["ticks"][7]
+    assert rec["ground_truth"]["person_path_m"] < 1.5 and rec["observation"]["camera_person_m"] > 1.5
+    assert rec["decision"]["action"] == "stop" and "r63" in rec["prolog"]["speed_rules"]
+
+
 def test_supervisor_override_is_vetoed_by_safety_rule():
     p = RoboMindPipeline(SCENARIOS["S10"])
     rec = p.step(override="proceed")

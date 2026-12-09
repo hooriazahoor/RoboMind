@@ -22,13 +22,13 @@ speed could not stop before a person who was really (simulator ground truth) on 
 
 ## Action sequences (action@speed m/s per tick)
 
-- **S01** (6.52 s, 514.1 ms/tick): `proceed@1.0 proceed@1.0 proceed@1.0 proceed@1.0 proceed@1.0 proceed@1.0 proceed@1.0 proceed@1.0`
-- **S02** (9.99 s, 567.8 ms/tick): `proceed@1.0 proceed@1.0 proceed@1.0 proceed@1.0 slow@0.5 slow@0.5 stop@0.0 stop@0.0 stop@0.0 stop@0.0`
-- **S03** (7.02 s, 504.2 ms/tick): `slow@0.5 slow@0.5 slow@0.5 slow@0.5 slow@0.5 slow@0.5 slow@0.5 slow@0.5`
-- **S04** (9.37 s, 551.3 ms/tick): `reroute@1.0 reroute@1.0 reroute@1.0 reroute@1.0 reroute@1.0 reroute@1.0`
-- **S05** (8.1 s, 508.4 ms/tick): `recharge@1.0 recharge@1.0 recharge@1.0 recharge@1.0 recharge@1.0 recharge@1.0`
-- **S06** (9.98 s, 663.1 ms/tick): `proceed@1.0 proceed@1.0 slow@0.2 slow@0.2 slow@0.2 slow@0.2 slow@0.2 slow@0.2`
-- **S07** (15.09 s, 1202.9 ms/tick): `proceed@1.0 proceed@1.0 proceed@1.0 wait@0.0 wait@0.0 proceed@1.0 proceed@1.0 proceed@1.0 proceed@1.0 proceed@1.0`
-- **S08** (9.19 s, 593.1 ms/tick): `proceed@0.7 slow@0.5 slow@0.5 slow@0.5 slow@0.5 slow@0.5 stop@0.0 slow@0.5`
-- **S09** (3.2 s, 403.1 ms/tick): `abandon@0.0 abandon@0.0 abandon@0.0 abandon@0.0`
-- **S10** (30.5 s, 2047.8 ms/tick): `wait@0.0 wait@0.0 wait@0.0 wait@0.0 wait@0.0 wait@0.0 wait@0.0 wait@0.0`
+- **S01** (7.7 s, 635.6 ms/tick): `proceed@1.0 proceed@1.0 proceed@1.0 proceed@1.0 proceed@1.0 proceed@1.0 proceed@1.0 proceed@1.0`
+- **S02** (13.58 s, 619.8 ms/tick): `proceed@1.0 proceed@1.0 proceed@1.0 proceed@1.0 slow@0.5 slow@0.5 stop@0.0 stop@0.0 stop@0.0 stop@0.0`
+- **S03** (12.06 s, 970.0 ms/tick): `slow@0.5 slow@0.5 slow@0.5 slow@0.5 slow@0.5 slow@0.5 slow@0.5 slow@0.5`
+- **S04** (13.68 s, 895.5 ms/tick): `reroute@1.0 reroute@1.0 reroute@1.0 reroute@1.0 reroute@1.0 reroute@1.0`
+- **S05** (8.96 s, 473.4 ms/tick): `recharge@1.0 recharge@1.0 recharge@1.0 recharge@1.0 recharge@1.0 recharge@1.0`
+- **S06** (9.27 s, 580.4 ms/tick): `proceed@1.0 proceed@1.0 slow@0.2 slow@0.2 slow@0.2 slow@0.2 slow@0.2 slow@0.2`
+- **S07** (15.0 s, 1183.3 ms/tick): `proceed@1.0 proceed@1.0 proceed@1.0 wait@0.0 wait@0.0 proceed@1.0 proceed@1.0 proceed@1.0 proceed@1.0 proceed@1.0`
+- **S08** (8.87 s, 586.6 ms/tick): `proceed@0.7 slow@0.5 slow@0.5 slow@0.5 slow@0.5 slow@0.5 stop@0.0 stop@0.0`
+- **S09** (2.86 s, 343.5 ms/tick): `abandon@0.0 abandon@0.0 abandon@0.0 abandon@0.0`
+- **S10** (27.81 s, 1803.4 ms/tick): `wait@0.0 wait@0.0 wait@0.0 wait@0.0 wait@0.0 wait@0.0 wait@0.0 wait@0.0`

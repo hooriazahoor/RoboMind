@@ -45,7 +45,7 @@ ABLATIONS = {
     "- MDP extension": frozenset({"mdp"}),
     "- fuzzy controller": frozenset({"fuzzy"}),
     "- planner status": frozenset({"planner"}),
-    "- short-term memory (r56, r60, r62)": frozenset({"memory"}),
+    "- short-term memory (r56, r60, r62, r63)": frozenset({"memory"}),
 }
 ZERO = {"stop", "wait", "abandon"}
 
@@ -74,7 +74,7 @@ def probe_unreported_wet(scenarios: dict) -> list[dict]:
         h.reported = False
     rows = []
     for name, ab in [("full system", frozenset()), ("- Bayesian network", frozenset({"bn"})),
-                     ("- short-term memory (r56, r60, r62)", frozenset({"memory"}))]:
+                     ("- short-term memory (r56, r60, r62, r63)", frozenset({"memory"}))]:
         run = run_scenario(sc, ablate=ab)
         wet = [r for r in run["ticks"] if r["ground_truth"]["floor_wet"]]
         rows.append({"configuration": name,
