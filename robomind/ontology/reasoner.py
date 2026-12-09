@@ -29,7 +29,7 @@ class Situation:
     """Scenario facts added to the base ABox before reasoning."""
     battery_pct: float | None = None
     robot_zone: str | None = None
-    hazards: list[dict] = field(default_factory=list)   # [{"type": "WetFloor", "zone": "C_MAIN"}]
+    hazards: list[dict] = field(default_factory=list)   # [{"type": "WetFloor", "zone": "HALL_W"}]
     faults: list[str] = field(default_factory=list)     # ["LidarFault", ...]
     charger_available: bool = True
 
@@ -108,12 +108,13 @@ def reason(situation: Situation | None = None, use_cache: bool = True, save_infe
     inferred_sub, triples = {}, []
     if consistent:
         for i in individuals:
-            now = _named(i.is_a)
-            new = sorted(now - asserted_types[i.name] - asserted_ancestors[i.name] - {"Thing"})
+            # every named class the individual now belongs to (inferred types and their ancestors,
+            # e.g. STAIRS: NoGoZone and, through the inferred NoGoZone ⊑ HazardousZone, HazardousZone)
+            entailed = {a.name for c in i.is_a if isinstance(c, owlready2.ThingClass) for a in c.ancestors()}
+            new = sorted(entailed - asserted_types[i.name] - asserted_ancestors[i.name] - {"Thing"})
             if new:
                 inferred_types[i.name] = new
-            types[i.name] = sorted({a.name for c in i.is_a if isinstance(c, owlready2.ThingClass)
-                                    for a in c.ancestors()} - {"Thing"})
+            types[i.name] = sorted(entailed - {"Thing"})
         for c in onto.classes():
             new = sorted(_named(c.is_a) - asserted_super[c.name] - {"Thing"})
             if new:
@@ -136,16 +137,16 @@ def reason(situation: Situation | None = None, use_cache: bool = True, save_infe
 
 
 def _add_situation(onto, s: Situation) -> None:
-    amr = onto[config.load_settings()["robot"]["id"]]
+    robot = onto[config.load_settings()["robot"]["id"]]
     if s.battery_pct is not None:
-        amr.batteryLevel = float(s.battery_pct)
+        robot.batteryLevel = float(s.battery_pct)
     if s.robot_zone:
-        amr.currentZone = onto[s.robot_zone]
+        robot.currentZone = onto[s.robot_zone]
     for k, h in enumerate(s.hazards):
         hz = onto[h["type"]](f"hazard_{h['type'].lower()}_{h['zone'].lower()}_{k}")
         onto[h["zone"]].hasHazard.append(hz)
     for k, f in enumerate(s.faults):
-        amr.hasFault.append(onto[f](f"fault_{f.lower()}_{k}"))
+        robot.hasFault.append(onto[f](f"fault_{f.lower()}_{k}"))
     onto["charger_1"].isOperational = bool(s.charger_available)
 
 
@@ -159,8 +160,8 @@ def check_inconsistency_detection() -> ReasonerResult:
     world = World()
     onto = world.get_ontology(str(config.ONTOLOGY_DIR / "robomind.owl")).load()
     with onto:
-        bad = onto["WarehouseAMR"]("impostor")
-        bad.is_a.append(onto["Worker"])
+        bad = onto["DomesticServiceRobot"]("impostor")
+        bad.is_a.append(onto["Resident"])
     buf = io.StringIO()
     try:
         with redirect_stdout(buf), redirect_stderr(buf):

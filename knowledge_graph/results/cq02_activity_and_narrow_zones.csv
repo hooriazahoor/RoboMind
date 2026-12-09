@@ -1,0 +1,12 @@
+zone,width,activityZone,narrowPassage
+BATH,2.0,True,False
+BEDROOM,2.5,True,False
+KITCHEN,3.0,True,False
+LIVING,3.0,True,False
+D_BATH,0.8,False,True
+STAIRS,1.2,False,False
+HALL_E,1.5,False,False
+HALL_W,1.5,False,False
+J1,1.5,False,False
+DOCK,2.0,False,False
+UTILITY,2.0,False,False

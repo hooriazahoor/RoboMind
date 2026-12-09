@@ -1,3 +1,3 @@
 fault,disabledCapability,recoveries
 CameraFault,PersonDetection,"act_request_assistance, act_slow_down"
-LidarFault,ObstacleDetection,"act_request_assistance, act_slow_down"
+LidarFault,ObstacleDetection,"act_slow_down, act_request_assistance"

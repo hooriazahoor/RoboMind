@@ -7,8 +7,10 @@ Modelling notes
 ---------------
 * The model is the team's own; its top-level split (agents, robot parts, environment,
   capabilities) is inspired by IEEE 1872-2015 CORA, which is cited but not imported.
+* Domain: a domestic service robot in a single-storey home (rooms, passages, residents, pets,
+  household objects, a stair landing).
 * Defined classes (owl:equivalentClass) are what let the reasoner *infer* classifications that
-  were never asserted: NarrowAisle, HazardousZone, PedestrianSharedZone, VehicleOnlyZone,
+  were never asserted: NarrowPassage, HazardousZone, NoGoZone, ResidentActivityZone, TransitZone,
   LowBatteryRobot, DegradedRobot, PerceptionCapableRobot, HeavyLoadItem, FragileItem,
   SafetyCriticalFault, OperationalChargingStation.
 
@@ -25,7 +27,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import yaml  # noqa: E402
 from owlready2 import (  # noqa: E402
     AllDisjoint, ConstrainedDatatype, DataProperty, FunctionalProperty, ObjectProperty,
-    PropertyChain, SymmetricProperty, Thing, TransitiveProperty, get_ontology, locstr,
+    PropertyChain, SymmetricProperty, Thing, TransitiveProperty, locstr,
 )
 from owlready2 import default_world  # noqa: E402
 
@@ -40,62 +42,75 @@ def build(world=None):
     onto = world.get_ontology(IRI)
     with onto:
         # =========================================================== TBox: classes
-        class Agent(Thing): comment = [locstr("Anything that acts in the warehouse.", "en")]
+        class Agent(Thing): comment = [locstr("Anything that acts in the home.", "en")]
         class Robot(Agent): pass
         class MobileRobot(Robot): pass
-        class WarehouseAMR(MobileRobot):
-            comment = [locstr("Autonomous mobile robot moving totes and boxes between zones.", "en")]
+        class ServiceRobot(MobileRobot): pass
+        class DomesticServiceRobot(ServiceRobot):
+            comment = [locstr("Mobile servant robot that fetches and carries household objects for residents.", "en")]
         class Human(Agent): pass
-        class Worker(Human): pass
-        class Picker(Worker): pass
+        class Resident(Human): pass
+        class Child(Resident): comment = [locstr("A resident who may be below the LiDAR scan plane (crawling).", "en")]
+        class OlderAdult(Resident): pass
         class Supervisor(Human):
-            comment = [locstr("Human who receives RoboMind's advisory decisions and may override them.", "en")]
-        class Vehicle(Agent): pass
-        class Forklift(Vehicle): pass
-        AllDisjoint([Robot, Human, Vehicle])
+            comment = [locstr("Resident or remote caregiver who receives RoboMind's advisory decisions and may override them.", "en")]
+        class Animal(Agent): pass
+        class Pet(Animal): pass
+        class Dog(Pet): pass
+        class Cat(Pet): pass
+        AllDisjoint([Robot, Human, Animal])
 
         class Component(Thing): pass
         class Sensor(Component): pass
         class LiDAR(Sensor): pass
         class Camera(Sensor): pass
-        class UWBReceiver(Sensor): comment = [locstr("Receives forklift beacon positions and intended routes.", "en")]
+        class PetTagReceiver(Sensor): comment = [locstr("Receives pet collar-tag (BLE) positions and headings from the home hub.", "en")]
         class BatteryMonitor(Sensor): pass
         class WheelOdometry(Sensor): pass
         class Actuator(Component): pass
         class DriveMotor(Actuator): pass
         class Brake(Actuator): pass
-        class LiftUnit(Actuator): pass
+        class Manipulator(Actuator): comment = [locstr("Arm and gripper used to pick, place and hand over objects.", "en")]
         AllDisjoint([Sensor, Actuator])
-        AllDisjoint([LiDAR, Camera, UWBReceiver, BatteryMonitor, WheelOdometry])
+        AllDisjoint([LiDAR, Camera, PetTagReceiver, BatteryMonitor, WheelOdometry])
 
         class Capability(Thing): pass
         class ObstacleDetection(Capability): pass
         class PersonDetection(Capability): pass
-        class VehicleDetection(Capability): pass
+        class PetDetection(Capability): pass
         class EnergySensing(Capability): pass
         class Navigation(Capability): pass
-        class LoadHandling(Capability): pass
+        class ObjectHandling(Capability): pass
 
         class Environment(Thing): pass
-        class Warehouse(Environment): pass
+        class Home(Environment): pass
         class Zone(Environment): pass
-        class Aisle(Zone): pass
-        class Corridor(Zone): pass
-        class Intersection(Zone): pass
+        class Room(Zone): pass
+        class Kitchen(Room): pass
+        class LivingRoom(Room): pass
+        class Bedroom(Room): pass
+        class Bathroom(Room): pass
+        class UtilityRoom(Room): pass
+        class Passage(Zone): pass
+        class Hallway(Passage): pass
+        class Junction(Passage): pass
+        class Doorway(Passage): pass
         class ChargingZone(Zone): pass
-        class PedestrianWalkway(Zone): pass
-        class HandoverStation(Zone): pass
-        AllDisjoint([Aisle, Corridor, Intersection, ChargingZone, PedestrianWalkway, HandoverStation])
+        class StairLanding(Zone): pass
+        AllDisjoint([Room, Passage, ChargingZone, StairLanding])
+        AllDisjoint([Kitchen, LivingRoom, Bedroom, Bathroom, UtilityRoom])
+        AllDisjoint([Hallway, Junction, Doorway])
 
-        class WarehouseObject(Thing): pass
-        class Item(WarehouseObject): pass
-        class Tote(Item): pass
-        class Box(Item): pass
-        class Shelf(WarehouseObject): pass
-        class ChargingStation(WarehouseObject): pass
+        class HouseholdObject(Thing): pass
+        class Item(HouseholdObject): pass
+        class Drinkware(Item): pass
+        class MedicineContainer(Item): pass
+        class LaundryContainer(Item): pass
+        class Furniture(HouseholdObject): pass
+        class ChargingStation(HouseholdObject): pass
 
         class Task(Thing): pass
-        class TransportTask(Task): pass
+        class FetchTask(Task): pass
         class PickTask(Task): pass
         class PlaceTask(Task): pass
         class HandoverTask(Task): pass
@@ -104,15 +119,16 @@ def build(world=None):
 
         class Hazard(Thing): pass
         class WetFloor(Hazard): pass
-        class BlockedAisle(Hazard): pass
-        class ForkliftTraffic(Hazard): pass
+        class BlockedPassage(Hazard): pass
+        class PetCrossing(Hazard): pass
         class PersonInPath(Hazard): pass
+        class DropOff(Hazard): comment = [locstr("A fall hazard such as the top of a staircase.", "en")]
 
         class Fault(Thing): pass
         class SensorFault(Fault): pass
         class LidarFault(SensorFault): pass
         class CameraFault(SensorFault): pass
-        class BeaconFault(SensorFault): pass
+        class PetTagFault(SensorFault): pass
         class LocalisationFault(Fault): pass
         class BatteryFault(Fault): pass
         class TractionFault(Fault): comment = [locstr("Wheel slip / loss of traction.", "en")]
@@ -121,11 +137,12 @@ def build(world=None):
         class Stop(RecoveryAction): pass
         class SlowDown(RecoveryAction): pass
         class Reroute(RecoveryAction): pass
+        class KeepOut(RecoveryAction): comment = [locstr("Never enter the zone.", "en")]
         class Recharge(RecoveryAction): pass
         class Wait(RecoveryAction): pass
         class RequestAssistance(RecoveryAction): pass
         class AbandonTask(RecoveryAction): pass
-        AllDisjoint([Stop, SlowDown, Reroute, Recharge, Wait, RequestAssistance, AbandonTask])
+        AllDisjoint([Stop, SlowDown, Reroute, KeepOut, Recharge, Wait, RequestAssistance, AbandonTask])
 
         class Observation(Thing): comment = [locstr("A time-stamped sensor reading (knowledge graph).", "en")]
         class Decision(Thing): comment = [locstr("An advisory decision produced by RoboMind (mission log).", "en")]
@@ -152,6 +169,7 @@ def build(world=None):
         class hasTask(Mission >> Task, ObjectProperty): pass
         class involvesItem(Task >> Item, ObjectProperty): pass
         class targetZone(Task >> Zone, ObjectProperty): pass
+        class recipient(Task >> Resident, ObjectProperty): pass
         class observedBy(Observation >> Sensor, ObjectProperty): pass
         class observedIn(Observation >> Zone, ObjectProperty): pass
         class aboutRobot(ObjectProperty): pass
@@ -162,7 +180,7 @@ def build(world=None):
         class inScenario(DataProperty): range = [str]
 
         class hasWidth(Zone >> float, DataProperty, FunctionalProperty): pass
-        class allowsPedestrians(Zone >> bool, DataProperty, FunctionalProperty): pass
+        class residentActivity(Zone >> bool, DataProperty, FunctionalProperty): pass
         class batteryLevel(Robot >> float, DataProperty, FunctionalProperty): pass
         class maxSpeed(Robot >> float, DataProperty, FunctionalProperty): pass
         class massKg(Item >> float, DataProperty, FunctionalProperty): pass
@@ -177,26 +195,33 @@ def build(world=None):
         # =========================================================== TBox: restrictions
         LiDAR.is_a.append(providesCapability.some(ObstacleDetection))
         Camera.is_a.append(providesCapability.some(PersonDetection))
-        UWBReceiver.is_a.append(providesCapability.some(VehicleDetection))
+        PetTagReceiver.is_a.append(providesCapability.some(PetDetection))
         BatteryMonitor.is_a.append(providesCapability.some(EnergySensing))
-        WarehouseAMR.is_a.append(hasSensor.some(LiDAR))
-        WarehouseAMR.is_a.append(hasActuator.some(Brake))
+        Manipulator.is_a.append(providesCapability.some(ObjectHandling))
+        DomesticServiceRobot.is_a.append(hasSensor.some(LiDAR))
+        DomesticServiceRobot.is_a.append(hasActuator.some(Brake))
+        DomesticServiceRobot.is_a.append(hasActuator.some(Manipulator))
         LidarFault.is_a.append(disables.some(ObstacleDetection))
         CameraFault.is_a.append(disables.some(PersonDetection))
-        BeaconFault.is_a.append(disables.some(VehicleDetection))
+        PetTagFault.is_a.append(disables.some(PetDetection))
         BatteryFault.is_a.append(disables.some(EnergySensing))
-        Zone.is_a.append(partOf.some(Warehouse))
+        Zone.is_a.append(partOf.some(Home))
 
         # =========================================================== TBox: defined classes
-        class NarrowAisle(Aisle):
-            equivalent_to = [Aisle & hasWidth.some(ConstrainedDatatype(float, max_exclusive=1.5))]
-            comment = [locstr("Aisle narrower than 1.5 m: a robot cannot pass a person (assumption A9).", "en")]
+        class NarrowPassage(Zone):
+            equivalent_to = [Zone & hasWidth.some(ConstrainedDatatype(float, max_exclusive=1.2))]
+            comment = [locstr("Zone narrower than 1.2 m: the robot cannot pass a person (assumption A9).", "en")]
         class HazardousZone(Zone):
             equivalent_to = [Zone & hasHazard.some(Hazard)]
-        class PedestrianSharedZone(Zone):
-            equivalent_to = [Zone & allowsPedestrians.value(True)]
-        class VehicleOnlyZone(Zone):
-            equivalent_to = [Zone & allowsPedestrians.value(False)]
+        class NoGoZone(Zone):
+            equivalent_to = [Zone & hasHazard.some(DropOff)]
+            comment = [locstr("Zone with a fall hazard; the robot never enters it (assumption A10).", "en")]
+        class ResidentActivityZone(Zone):
+            equivalent_to = [Zone & residentActivity.value(True)]
+            comment = [locstr("Zone where residents usually spend time (household profile, assumption A1).", "en")]
+        class TransitZone(Zone):
+            equivalent_to = [Zone & residentActivity.value(False)]
+            comment = [locstr("Zone residents pass through but are not expected to stay in.", "en")]
         class LowBatteryRobot(Robot):
             equivalent_to = [Robot & batteryLevel.some(ConstrainedDatatype(float, max_exclusive=20.0))]
             comment = [locstr("Battery below the 20 % reserve (assumption A7).", "en")]
@@ -205,8 +230,8 @@ def build(world=None):
         class PerceptionCapableRobot(Robot):
             equivalent_to = [Robot & hasSensor.some(LiDAR) & hasSensor.some(Camera)]
         class HeavyLoadItem(Item):
-            equivalent_to = [Item & massKg.some(ConstrainedDatatype(float, min_inclusive=70.0))]
-            comment = [locstr("Payload of 70 kg or more (assumption A6).", "en")]
+            equivalent_to = [Item & massKg.some(ConstrainedDatatype(float, min_inclusive=5.0))]
+            comment = [locstr("Payload of 5 kg or more (assumption A6).", "en")]
         class FragileItem(Item):
             equivalent_to = [Item & isFragile.value(True)]
         class SafetyCriticalFault(Fault):
@@ -214,72 +239,82 @@ def build(world=None):
             comment = [locstr("A fault that blinds the robot to obstacles or people.", "en")]
         class OperationalChargingStation(ChargingStation):
             equivalent_to = [ChargingStation & isOperational.value(True)]
-        AllDisjoint([PedestrianSharedZone, VehicleOnlyZone])
+        AllDisjoint([ResidentActivityZone, TransitZone])
 
         # =========================================================== base ABox
         # Recovery-action individuals, linked to faults/hazards by hasValue restrictions, so the
-        # reasoner infers e.g. "lidar_fault_1 recoveredBy act_stop" for every LidarFault.
+        # reasoner infers e.g. "lidar_fault_1 recoveredBy act_slow_down" for every LidarFault.
         acts = {n: c(f"act_{n}") for n, c in [
-            ("stop", Stop), ("slow_down", SlowDown), ("reroute", Reroute), ("recharge", Recharge),
-            ("wait", Wait), ("request_assistance", RequestAssistance), ("abandon", AbandonTask)]}
+            ("stop", Stop), ("slow_down", SlowDown), ("reroute", Reroute), ("keep_out", KeepOut),
+            ("recharge", Recharge), ("wait", Wait), ("request_assistance", RequestAssistance),
+            ("abandon", AbandonTask)]}
         for a in acts.values():
             a.actionName = [a.name.removeprefix("act_")]
         LidarFault.is_a += [recoveredBy.value(acts["slow_down"]), recoveredBy.value(acts["request_assistance"])]
         CameraFault.is_a += [recoveredBy.value(acts["slow_down"]), recoveredBy.value(acts["request_assistance"])]
+        PetTagFault.is_a.append(recoveredBy.value(acts["slow_down"]))
         BatteryFault.is_a.append(recoveredBy.value(acts["request_assistance"]))
         TractionFault.is_a.append(recoveredBy.value(acts["slow_down"]))
         WetFloor.is_a.append(mitigatedBy.value(acts["slow_down"]))
-        BlockedAisle.is_a.append(mitigatedBy.value(acts["reroute"]))
-        ForkliftTraffic.is_a.append(mitigatedBy.value(acts["wait"]))
+        BlockedPassage.is_a.append(mitigatedBy.value(acts["reroute"]))
+        PetCrossing.is_a.append(mitigatedBy.value(acts["wait"]))
         PersonInPath.is_a.append(mitigatedBy.value(acts["stop"]))
+        DropOff.is_a.append(mitigatedBy.value(acts["keep_out"]))
 
         caps = {"obstacle": ObstacleDetection("cap_obstacle_detection"),
                 "person": PersonDetection("cap_person_detection"),
-                "vehicle": VehicleDetection("cap_vehicle_detection"),
-                "energy": EnergySensing("cap_energy_sensing")}
+                "pet": PetDetection("cap_pet_detection"),
+                "energy": EnergySensing("cap_energy_sensing"),
+                "handling": ObjectHandling("cap_object_handling")}
         LiDAR.is_a.append(providesCapability.value(caps["obstacle"]))
         Camera.is_a.append(providesCapability.value(caps["person"]))
-        UWBReceiver.is_a.append(providesCapability.value(caps["vehicle"]))
+        PetTagReceiver.is_a.append(providesCapability.value(caps["pet"]))
         BatteryMonitor.is_a.append(providesCapability.value(caps["energy"]))
+        Manipulator.is_a.append(providesCapability.value(caps["handling"]))
 
-        spec = yaml.safe_load(open(config.CONFIG_DIR / "warehouse.yaml", encoding="utf-8"))
+        spec = yaml.safe_load(open(config.CONFIG_DIR / "home.yaml", encoding="utf-8"))
         settings = config.load_settings()
-        wh = Warehouse("warehouse_1")
-        kinds = {"Aisle": Aisle, "Corridor": Corridor, "Intersection": Intersection,
-                 "ChargingZone": ChargingZone, "PedestrianWalkway": PedestrianWalkway,
-                 "HandoverStation": HandoverStation}
+        home = Home("home_1")
+        kinds = {"Kitchen": Kitchen, "LivingRoom": LivingRoom, "Bedroom": Bedroom, "Bathroom": Bathroom,
+                 "UtilityRoom": UtilityRoom, "Hallway": Hallway, "Junction": Junction, "Doorway": Doorway,
+                 "ChargingZone": ChargingZone, "StairLanding": StairLanding}
         zones = {}
         for zid, z in spec["zones"].items():
-            ind = kinds[z["kind"]](zid)  # asserted ONLY as its kind; Narrow/Shared/VehicleOnly are inferred
+            # asserted ONLY as its kind; Narrow/Activity/Transit/Hazardous/NoGo are inferred
+            ind = kinds[z["kind"]](zid)
             ind.hasWidth = float(z["width_m"])
-            ind.allowsPedestrians = bool(z["allows_pedestrians"])
-            ind.partOf = [wh]
+            ind.residentActivity = bool(z["resident_activity"])
+            ind.partOf = [home]
             zones[zid] = ind
+        for k, h in enumerate(spec.get("static_hazards", [])):
+            hz = onto[h["type"]](f"static_{h['type'].lower()}_{h['zone'].lower()}")
+            zones[h["zone"]].hasHazard.append(hz)
 
-        from robomind.sim.world import Warehouse as Grid
+        from robomind.sim.world import Home as Grid
         adjacency = Grid().adjacency()
         for a, ns in adjacency.items():
             for b in ns:
                 if a < b:  # assert each link once; symmetry gives the reverse direction
                     zones[a].connectedTo.append(zones[b])
 
-        amr = WarehouseAMR(settings["robot"]["id"])
-        amr.maxSpeed = float(settings["robot"]["max_speed_mps"])
-        amr.hasSensor = [LiDAR("lidar_1"), Camera("camera_1"), UWBReceiver("uwb_1"),
-                         BatteryMonitor("bms_1"), WheelOdometry("odometry_1")]
-        amr.hasActuator = [DriveMotor("drive_1"), Brake("brake_1"), LiftUnit("lift_1")]
+        robot = DomesticServiceRobot(settings["robot"]["id"])
+        robot.maxSpeed = float(settings["robot"]["max_speed_mps"])
+        robot.hasSensor = [LiDAR("lidar_1"), Camera("camera_1"), PetTagReceiver("pet_tag_1"),
+                           BatteryMonitor("bms_1"), WheelOdometry("odometry_1")]
+        robot.hasActuator = [DriveMotor("drive_1"), Brake("brake_1"), Manipulator("arm_1")]
 
         charger = ChargingStation("charger_1")
         charger.locatedIn = [zones[spec["charger"]["zone"]]]
+        item_class = {"mug_tea": Drinkware, "medicine_box": MedicineContainer, "laundry_basket": LaundryContainer}
         for iid, it in spec["items"].items():
-            cls = Box if it["mass_kg"] >= 50 else Tote
-            item = cls(iid)
+            item = item_class.get(iid, Item)(iid)
             item.massKg = float(it["mass_kg"])
             item.isFragile = bool(it["fragile"])
             item.locatedIn = [zones[it["zone"]]]
-        for wid, w in spec["workers"].items():
-            worker = Worker(wid)
-            worker.locatedIn = [zones[w["zone"]]]
+        for rid_, r in spec["residents"].items():
+            res = OlderAdult(rid_)
+            res.locatedIn = [zones[r["zone"]]]
+        Dog("dog_rex")
         Supervisor("supervisor_1")
     return onto
 

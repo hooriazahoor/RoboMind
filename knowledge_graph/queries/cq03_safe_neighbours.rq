@@ -1,9 +1,11 @@
-# CQ3: Which zones can the robot enter directly from the main corridor C_MAIN, and is each one
-#      free of hazards? (connectedTo is symmetric: reverse links are entailed.)
+# CQ3: Which zones can the robot enter directly from the west hallway HALL_W, is each one free of
+#      hazards, and is it a no-go zone? (connectedTo is symmetric: reverse links are entailed;
+#      NoGoZone is inferred from the DropOff hazard.)
 PREFIX rm: <http://robomind.local/onto#>
 PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
-SELECT ?neighbour ?hazardFree WHERE {
-  { rm:C_MAIN rm:connectedTo ?neighbour } UNION { ?neighbour rm:connectedTo rm:C_MAIN }
+SELECT ?neighbour ?hazardFree ?noGo WHERE {
+  { rm:HALL_W rm:connectedTo ?neighbour } UNION { ?neighbour rm:connectedTo rm:HALL_W }
   BIND(NOT EXISTS { ?neighbour rm:hasHazard ?h } AS ?hazardFree)
+  BIND(EXISTS { ?neighbour rdf:type rm:NoGoZone } AS ?noGo)
 }
 ORDER BY ?neighbour

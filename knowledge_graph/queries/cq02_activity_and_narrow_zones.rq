@@ -1,0 +1,13 @@
+# CQ2: Which zones are resident activity zones (where residents usually are), how wide is each zone,
+#      and which are narrow passages (where the robot cannot pass a person)? ResidentActivityZone,
+#      TransitZone and NarrowPassage are all inferred by HermiT.
+PREFIX rm: <http://robomind.local/onto#>
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+SELECT DISTINCT ?zone ?width ?activityZone ?narrowPassage WHERE {
+  ?zone rdf:type/rdfs:subClassOf* rm:Zone ;
+        rm:hasWidth ?width .
+  BIND(EXISTS { ?zone rdf:type rm:ResidentActivityZone } AS ?activityZone)
+  BIND(EXISTS { ?zone rdf:type rm:NarrowPassage } AS ?narrowPassage)
+}
+ORDER BY DESC(?activityZone) ?width ?zone

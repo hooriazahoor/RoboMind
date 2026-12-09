@@ -1,2 +1,2 @@
 scenario,sensor,zone,firstTick,missingCount
-S06,lidar_1,C_MAIN,2,6
+S06,lidar_1,HALL_W,2,6

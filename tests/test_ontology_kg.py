@@ -23,7 +23,7 @@ def asserted():
 
 @pytest.fixture(scope="module")
 def low_battery_wet():
-    return reason(Situation(battery_pct=19.0, hazards=[{"type": "WetFloor", "zone": "C_MAIN"}],
+    return reason(Situation(battery_pct=19.0, hazards=[{"type": "WetFloor", "zone": "HALL_W"}],
                             faults=["LidarFault"]))
 
 
@@ -37,25 +37,29 @@ def test_ontology_is_consistent(low_battery_wet):
 
 
 @pytest.mark.parametrize("individual, cls", [
-    ("A2", "NarrowAisle"),            # data restriction hasWidth < 1.5
-    ("C_MAIN", "HazardousZone"),      # existential restriction hasHazard some Hazard
-    ("amr1", "LowBatteryRobot"),      # data restriction batteryLevel < 20
-    ("amr1", "DegradedRobot"),        # hasFault some Fault
-    ("pallet_box", "HeavyLoadItem"),  # massKg >= 70
-    ("WALK", "PedestrianSharedZone"), # hasValue restriction
+    ("D_BATH", "NarrowPassage"),              # data restriction hasWidth < 1.2
+    ("HALL_W", "HazardousZone"),              # existential restriction hasHazard some Hazard
+    ("STAIRS", "NoGoZone"),                   # hasHazard some DropOff
+    ("dsr1", "LowBatteryRobot"),              # data restriction batteryLevel < 20
+    ("dsr1", "DegradedRobot"),                # hasFault some Fault
+    ("laundry_basket", "HeavyLoadItem"),      # massKg >= 5
+    ("KITCHEN", "ResidentActivityZone"),      # hasValue restriction
+    ("HALL_E", "TransitZone"),                # hasValue restriction
 ])
 def test_inferred_classification_was_not_asserted(asserted, low_battery_wet, individual, cls):
     assert cls in low_battery_wet.inferred_types.get(individual, [])
     assert (URIRef(RM + individual), RDF.type, URIRef(RM + cls)) not in asserted
 
 
-def test_tbox_classification_lidar_fault_is_safety_critical(low_battery_wet):
+def test_tbox_classification(low_battery_wet):
     assert "SafetyCriticalFault" in low_battery_wet.inferred_subclasses["LidarFault"]
+    assert "HazardousZone" in low_battery_wet.inferred_subclasses["NoGoZone"]
 
 
-def test_no_low_battery_inference_when_battery_is_fine():
+def test_hallway_is_not_narrow():
     res = reason(Situation(battery_pct=60.0))
-    assert "LowBatteryRobot" not in res.types["amr1"]
+    assert "NarrowPassage" not in res.types["HALL_W"]
+    assert "LowBatteryRobot" not in res.types["dsr1"]
 
 
 def test_reasoner_detects_inconsistency():
@@ -64,11 +68,14 @@ def test_reasoner_detects_inconsistency():
 
 def test_kg_runtime_queries_use_inferences(low_battery_wet):
     kg = KnowledgeGraph(low_battery_wet.inferred_owl)
-    ctx = kg.zone_context("C_MAIN")
+    ctx = kg.zone_context("HALL_W")
     assert "HazardousZone" in ctx["classes"] and ctx["mitigations"] == ["act_slow_down"]
-    assert "NarrowAisle" in kg.zone_context("A2")["classes"]
+    assert ctx["resident_activity"] is False
+    assert "NarrowPassage" in kg.zone_context("D_BATH")["classes"]
+    assert kg.nogo_zones() == ["STAIRS"]
+    assert "KITCHEN" in kg.activity_zones() and "HALL_W" not in kg.activity_zones()
     adj = kg.adjacency()
-    assert "C_MAIN" in adj["DOCK"] and "DOCK" in adj["C_MAIN"]   # symmetric
+    assert "HALL_W" in adj["DOCK"] and "DOCK" in adj["HALL_W"]   # symmetric
     assert kg.recovery_actions("LidarFault") == ["act_request_assistance", "act_slow_down"]
 
 

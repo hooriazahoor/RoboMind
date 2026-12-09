@@ -1,5 +1,6 @@
-neighbour,hazardFree
-A1,True
-A2,True
-DOCK,True
-X1,False
+neighbour,hazardFree,noGo
+BEDROOM,True,False
+DOCK,True,False
+J1,False,False
+KITCHEN,True,False
+STAIRS,False,True

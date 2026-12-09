@@ -1,10 +1,11 @@
-# CQ6: For each mission, which items must be moved, to which zone, how heavy are they, and are
-#      they heavy or fragile loads? (HeavyLoadItem / FragileItem are inferred.)
+# CQ6: For each mission, which household object must be moved, to which zone and for which resident,
+#      how heavy is it, and is it a heavy or fragile load? (HeavyLoadItem / FragileItem are inferred.)
 PREFIX rm: <http://robomind.local/onto#>
 PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
-SELECT ?mission ?item ?target ?massKg ?heavy ?fragile WHERE {
+SELECT ?mission ?item ?target ?recipient ?massKg ?heavy ?fragile WHERE {
   ?mission rdf:type rm:Mission ; rm:hasTask ?task .
   ?task rm:involvesItem ?item ; rm:targetZone ?target .
+  OPTIONAL { ?task rm:recipient ?recipient }
   ?item rm:massKg ?massKg .
   BIND(EXISTS { ?item rdf:type rm:HeavyLoadItem } AS ?heavy)
   BIND(EXISTS { ?item rdf:type rm:FragileItem } AS ?fragile)

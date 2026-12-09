@@ -1,8 +1,0 @@
-zone,width,isNarrowAisle
-A2,1.2,True
-C_TOP,2.0,False
-A1,2.4,False
-A3,2.4,False
-A4,2.4,False
-PACK,3.0,False
-WALK,3.0,False

@@ -1,12 +1,13 @@
 """RDF knowledge graph (rdflib) built on HermiT's *inferred* ontology.
 
 Contents:
-  * TBox + warehouse ABox + everything HermiT inferred (zone classes, recoveries, ...)
-  * zones, objects, observations (one node per sensor reading) and mission logs
+  * TBox + home ABox + everything HermiT inferred (zone classes, recoveries, ...)
+  * zones, household objects, observations (one node per sensor reading) and mission logs
 
-The decision pipeline uses the `zone_context`, `adjacency`, `charger_operational` and
-`recovery_actions` SPARQL queries at run time, so the knowledge graph directly feeds the
-rules and the planner. The competency questions for the report live in knowledge_graph/queries.
+The decision pipeline uses the `zone_context`, `adjacency`, `blocked_zones`, `nogo_zones`,
+`charger_operational` and `recovery_actions` SPARQL queries at run time, so the knowledge graph
+directly feeds the rules, the planner and the MDP. The competency questions for the report live
+in knowledge_graph/queries.
 """
 
 from __future__ import annotations
@@ -17,6 +18,8 @@ from pathlib import Path
 from rdflib import RDF, Graph, Literal, Namespace, URIRef
 from rdflib.namespace import XSD
 
+from robomind import config
+
 RM = Namespace("http://robomind.local/onto#")
 PREFIXES = """PREFIX rm: <http://robomind.local/onto#>
 PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
@@ -25,7 +28,8 @@ PREFIX owl: <http://www.w3.org/2002/07/owl#>
 PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
 """
 
-SENSOR_IRIS = {"lidar": "lidar_1", "camera": "camera_1", "beacon": "uwb_1", "battery": "bms_1", "odometry": "odometry_1"}
+SENSOR_IRIS = {"lidar": "lidar_1", "camera": "camera_1", "pet_tag": "pet_tag_1", "battery": "bms_1",
+               "odometry": "odometry_1"}
 
 
 class KnowledgeGraph:
@@ -53,18 +57,20 @@ class KnowledgeGraph:
         self._add((m, RM.inScenario, Literal(scenario_id)))
         for k, task in enumerate(mission):
             t = RM[f"task_{scenario_id}_{k}"]
-            cls = RM.TransportTask if task["type"] == "deliver" else RM.PlaceTask
+            cls = RM.FetchTask if task["type"] == "deliver" else RM.PlaceTask
             self._add((t, RDF.type, cls))
             self._add((m, RM.hasTask, t))
             self._add((t, RM.involvesItem, RM[task["item"]]))
             self._add((t, RM.targetZone, RM[task["to"]]))
+            if task.get("handover_to"):
+                self._add((t, RM.recipient, RM[task["handover_to"]]))
 
     def add_observation(self, scenario_id: str, obs: dict) -> None:
         """One Observation node per sensor reading, including *missing* readings."""
         readings = {
             "lidar": (obs["lidar_status"], obs["lidar_path_obstacle_m"], None),
             "camera": (obs["camera_status"], obs["camera_person_m"] if obs["camera_person"] else None, obs["camera_conf"]),
-            "beacon": (obs["beacon_status"], obs["forklift_m"], None),
+            "pet_tag": (obs["pet_tag_status"], obs["pet_m"], None),
             "battery": (obs["battery_status"], obs["battery_pct"], None),
             "odometry": (obs["odometry_status"], None if obs["wheel_slip"] is None else float(obs["wheel_slip"]), None),
         }
@@ -96,7 +102,7 @@ class KnowledgeGraph:
         d = RM[f"decision_{scenario_id}_{tick}"]
         self._add((d, RDF.type, RM.Decision))
         self._add((d, RM.inMission, RM[f"mission_{scenario_id}"]))
-        self._add((d, RM.aboutRobot, RM.amr1))
+        self._add((d, RM.aboutRobot, RM[config.load_settings()["robot"]["id"]]))
         self._add((d, RM.atTick, Literal(tick, datatype=XSD.integer)))
         self._add((d, RM.actionName, Literal(action)))
         self._add((d, RM.justification, Literal(justification)))
@@ -113,12 +119,12 @@ class KnowledgeGraph:
         return [{str(k): _py(v) for k, v in row.asdict().items()} for row in res]
 
     def zone_context(self, zone: str) -> dict:
-        """Classes (asserted + inferred), width, pedestrian access and hazards of one zone."""
+        """Classes (asserted + inferred), width, resident activity and hazards of one zone."""
         rows = self.query(f"""
-            SELECT ?cls WHERE {{ rm:{zone} rdf:type ?cls . FILTER(STRSTARTS(STR(?cls), STR(rm:))) }}""")
+            SELECT ?cls WHERE {{ rm:{zone} rdf:type/rdfs:subClassOf* ?cls . FILTER(STRSTARTS(STR(?cls), STR(rm:))) }}""")
         classes = sorted({r["cls"] for r in rows})
         props = self.query(f"""
-            SELECT ?w ?ped WHERE {{ rm:{zone} rm:hasWidth ?w ; rm:allowsPedestrians ?ped . }}""")
+            SELECT ?w ?act WHERE {{ rm:{zone} rm:hasWidth ?w ; rm:residentActivity ?act . }}""")
         hazards = self.query(f"""
             SELECT ?h ?type ?act WHERE {{
               rm:{zone} rm:hasHazard ?h . ?h rdf:type ?type . FILTER(?type != owl:NamedIndividual)
@@ -127,7 +133,7 @@ class KnowledgeGraph:
             "zone": zone,
             "classes": classes,
             "width_m": props[0]["w"] if props else None,
-            "allows_pedestrians": props[0]["ped"] if props else None,
+            "resident_activity": props[0]["act"] if props else None,
             "hazards": sorted({h["type"] for h in hazards}),
             "mitigations": sorted({h["act"] for h in hazards if h.get("act")}),
         }
@@ -141,8 +147,27 @@ class KnowledgeGraph:
         return {k: sorted(v) for k, v in adj.items()}
 
     def blocked_zones(self) -> list[str]:
-        rows = self.query("SELECT DISTINCT ?z WHERE { ?z rm:hasHazard ?h . ?h rdf:type rm:BlockedAisle }")
+        rows = self.query("SELECT DISTINCT ?z WHERE { ?z rm:hasHazard ?h . ?h rdf:type rm:BlockedPassage }")
         return sorted(r["z"] for r in rows)
+
+    def nogo_zones(self) -> list[str]:
+        """Zones HermiT classifies as NoGoZone (a DropOff hazard): never entered."""
+        rows = self.query("SELECT DISTINCT ?z WHERE { ?z rdf:type/rdfs:subClassOf* rm:NoGoZone }")
+        return sorted(r["z"] for r in rows)
+
+    def activity_zones(self) -> list[str]:
+        rows = self.query("SELECT DISTINCT ?z WHERE { ?z rdf:type/rdfs:subClassOf* rm:ResidentActivityZone }")
+        return sorted(r["z"] for r in rows)
+
+    def zone_classes(self) -> dict[str, list[str]]:
+        """Named classes of every zone (asserted and inferred), for the MDP's detour model."""
+        rows = self.query("""SELECT DISTINCT ?z ?cls WHERE { ?z rdf:type/rdfs:subClassOf* rm:Zone ;
+                                                                rdf:type/rdfs:subClassOf* ?cls .
+                                                             FILTER(STRSTARTS(STR(?cls), STR(rm:))) }""")
+        out: dict[str, set[str]] = {}
+        for r in rows:
+            out.setdefault(r["z"], set()).add(r["cls"])
+        return {k: sorted(v) for k, v in out.items()}
 
     def charger_operational(self) -> tuple[bool, str | None]:
         rows = self.query("""SELECT ?c ?z WHERE { ?c rdf:type rm:OperationalChargingStation ; rm:locatedIn ?z .

@@ -1,4 +1,4 @@
-Deliberate test: individual 'impostor' asserted as WarehouseAMR AND Worker
+Deliberate test: individual 'impostor' asserted as DomesticServiceRobot AND Resident
 (Robot and Human are declared disjoint).
 
 consistent = False

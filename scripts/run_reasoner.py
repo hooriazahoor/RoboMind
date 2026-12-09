@@ -25,10 +25,11 @@ sys.stdout.reconfigure(encoding="utf-8")  # Windows consoles default to cp1252
 
 OUT = config.ONTOLOGY_DIR / "reasoner_output"
 
-# Showcase situation: combines scenario S03 (wet floor in C_MAIN), S05 (battery 19 %) and
-# S06 (LiDAR fault) so that every defined class has a chance to fire.
-SHOWCASE = Situation(battery_pct=19.0, robot_zone="C_MAIN",
-                     hazards=[{"type": "WetFloor", "zone": "C_MAIN"}, {"type": "BlockedAisle", "zone": "X1"}],
+# Showcase situation: combines scenario S03 (wet floor in HALL_W), S04 (toy box blocking J1),
+# S09 (battery below the reserve) and S06 (LiDAR fault) so that every defined class has a chance
+# to fire.
+SHOWCASE = Situation(battery_pct=19.0, robot_zone="HALL_W",
+                     hazards=[{"type": "WetFloor", "zone": "HALL_W"}, {"type": "BlockedPassage", "zone": "J1"}],
                      faults=["LidarFault"], charger_available=True)
 
 
@@ -40,7 +41,7 @@ def main() -> None:
     (OUT / "reasoner_result.json").write_text(json.dumps(res.to_dict(), indent=1), encoding="utf-8")
     (OUT / "hermit_log.txt").write_text(res.log, encoding="utf-8")
     (OUT / "inconsistency_demo.txt").write_text(
-        "Deliberate test: individual 'impostor' asserted as WarehouseAMR AND Worker\n"
+        "Deliberate test: individual 'impostor' asserted as DomesticServiceRobot AND Resident\n"
         "(Robot and Human are declared disjoint).\n\n"
         f"consistent = {bad.consistent}\nerror = {bad.error}\n", encoding="utf-8")
 

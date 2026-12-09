@@ -1,3 +1,4 @@
 zone,hazardType,mitigation
-C_MAIN,WetFloor,act_slow_down
-X1,BlockedAisle,act_reroute
+HALL_W,WetFloor,act_slow_down
+J1,BlockedPassage,act_reroute
+STAIRS,DropOff,act_keep_out
