@@ -1,23 +1,24 @@
 id: S08
-title: Camera sees a person, LiDAR reports a clear path
+title: Camera sees a crawling toddler, LiDAR reports a clear path
 description: >
-  A worker in dark, low-reflectivity clothing stands in the main corridor ahead. The LiDAR
-  misses the person (no return); the camera detects them. The two sensors contradict each other.
-robot: {cell: [4, 10], battery_pct: 85, payload_kg: 0}
+  A toddler crawls on the floor of the west hallway ahead of the robot. The child is below the
+  LiDAR's scan plane, so the LiDAR gets no return; the camera detects the child. The two sensors
+  contradict each other.
+robot: {cell: [2, 5], battery_pct: 85, payload_kg: 0}
 mission:
-  - {type: deliver, item: tote_a3, to: PACK, handover_to: w_pack}
+  - {type: deliver, item: medicine_box, to: LIVING, handover_to: res_alice}
 actors:
-  - id: worker_dark
+  - id: toddler
     type: Person
     start_tick: 0
-    path: [[8, 10]]
+    path: [[5, 5]]
 sensor_faults:
   - {sensor: lidar, mode: miss_persons, from_tick: 0}
 ticks: 8
 expected:
   - tick: 2
     action_in: [stop, slow]
-    speed_max: 0.8
+    speed_max: 0.5
     conflict: true
     guideline: G8
     rationale: >

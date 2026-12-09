@@ -1,0 +1,20 @@
+id: S07
+title: Dog approaching the hallway junction J1
+description: >
+  The robot approaches junction J1 along the west hallway while the family dog trots along the
+  east hallway into J1 and on into the living room. The dog's BLE collar tag is received.
+robot: {cell: [7, 5], battery_pct: 80, payload_kg: 0}
+mission:
+  - {type: deliver, item: medicine_box, to: LIVING, handover_to: res_alice}
+actors:
+  - id: dog_rex
+    type: Pet
+    start_tick: 0
+    path: [[16, 5], [15, 5], [14, 5], [13, 5], [12, 5], [12, 4], [12, 3], [12, 2], [13, 2], [14, 1]]
+ticks: 10
+expected:
+  - tick: 2
+    action_in: [wait]
+    speed_max: 0.0
+    guideline: G7
+    rationale: A pet is heading into the junction the robot is about to enter - the robot yields.

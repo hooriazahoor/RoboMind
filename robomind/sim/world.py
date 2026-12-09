@@ -1,6 +1,7 @@
-"""Static warehouse world: grid, zones, connectivity and path finding.
+"""Static home world: grid, zones, connectivity, no-go zones and path finding.
 
-Grid cells are 1 m squares. A cell belongs to exactly one zone (or is a wall/shelf).
+Grid cells are 1 m squares. A cell belongs to exactly one zone (or is a wall).
+Zones with a permanent DropOff hazard (the stair landing) are never entered by the robot.
 """
 
 from __future__ import annotations
@@ -14,7 +15,8 @@ import yaml
 from robomind import config
 
 Cell = tuple[int, int]  # (x, y)
-IMPASSABLE = {"#", "S"}
+IMPASSABLE = {"#"}
+NO_GO_HAZARDS = {"DropOff"}
 
 
 @dataclass
@@ -23,7 +25,7 @@ class Zone:
     symbol: str
     kind: str
     width_m: float
-    allows_pedestrians: bool
+    resident_activity: bool
     cells: list[Cell] = field(default_factory=list)
 
     @property
@@ -34,11 +36,11 @@ class Zone:
         return min(self.cells, key=lambda c: (c[0] - cx) ** 2 + (c[1] - cy) ** 2)
 
 
-class Warehouse:
-    """Loads config/warehouse.yaml and answers spatial questions."""
+class Home:
+    """Loads config/home.yaml and answers spatial questions."""
 
     def __init__(self, path: Path | None = None):
-        path = path or config.CONFIG_DIR / "warehouse.yaml"
+        path = path or config.CONFIG_DIR / "home.yaml"
         with open(path, encoding="utf-8") as fh:
             spec = yaml.safe_load(fh)
         self.spec = spec
@@ -46,12 +48,12 @@ class Warehouse:
         self.height = len(self.grid)
         self.width = len(self.grid[0])
         if any(len(row) != self.width for row in self.grid):
-            raise ValueError("warehouse grid rows must all have the same length")
+            raise ValueError("home grid rows must all have the same length")
 
         symbol_to_zone = {}
         self.zones: dict[str, Zone] = {}
         for zid, z in spec["zones"].items():
-            zone = Zone(zid, str(z["symbol"]), z["kind"], float(z["width_m"]), bool(z["allows_pedestrians"]))
+            zone = Zone(zid, str(z["symbol"]), z["kind"], float(z["width_m"]), bool(z["resident_activity"]))
             self.zones[zid] = zone
             symbol_to_zone[zone.symbol] = zid
 
@@ -67,8 +69,10 @@ class Warehouse:
                 self.zones[zid].cells.append((x, y))
 
         self.items: dict[str, dict] = spec.get("items", {})
-        self.workers: dict[str, dict] = spec.get("workers", {})
+        self.residents: dict[str, dict] = spec.get("residents", {})
         self.charger = spec["charger"]
+        self.static_hazards: list[dict] = spec.get("static_hazards", [])
+        self.nogo_zones: set[str] = {h["zone"] for h in self.static_hazards if h["type"] in NO_GO_HAZARDS}
 
     # ------------------------------------------------------------------ queries
     def zone_of(self, cell: Cell) -> str | None:
@@ -92,11 +96,16 @@ class Warehouse:
                     adj[zid].add(other)
         return adj
 
+    def free_cells(self) -> list[Cell]:
+        """Cells the robot may occupy (every zone except the no-go zones)."""
+        return [c for c, z in self.cell_zone.items() if z not in self.nogo_zones]
+
     def path(self, start: Cell, goal: Cell, allowed_zones: set[str] | None = None,
              blocked: set[Cell] | None = None) -> list[Cell]:
         """Shortest 4-connected cell path (BFS). Returns [] if unreachable.
 
         allowed_zones restricts travel to those zones (used to follow a planner's zone route).
+        No-go zones (stair landing) are never entered.
         """
         blocked = blocked or set()
         if start == goal:
@@ -106,7 +115,7 @@ class Warehouse:
         while frontier:
             cur = frontier.popleft()
             for n in self.neighbours(cur):
-                if n in parent or n in blocked:
+                if n in parent or n in blocked or self.cell_zone[n] in self.nogo_zones:
                     continue
                 if allowed_zones is not None and self.cell_zone[n] not in allowed_zones:
                     continue

@@ -1,17 +1,21 @@
 id: S03
-title: Reported wet floor in the main corridor
+title: Reported spill in the west hallway
 description: >
-  Cleaning staff have reported a wet patch across the main corridor. The AMR must cross it on
-  the way to aisle A3.
-robot: {cell: [4, 10], battery_pct: 80, payload_kg: 0}
+  A resident spilled water in the west hallway and reported it through the home app. The report
+  is recorded in the knowledge graph as a WetFloor hazard. The robot must cross the hallway.
+robot: {cell: [3, 5], battery_pct: 80, payload_kg: 0}
 mission:
-  - {type: deliver, item: tote_a3, to: PACK, handover_to: w_pack}
+  - {type: deliver, item: medicine_box, to: LIVING, handover_to: res_alice}
 hazards:
-  - {type: WetFloor, zone: C_MAIN, cells: [[6, 9], [7, 9], [8, 9], [9, 9], [10, 9], [6, 10], [7, 10], [8, 10], [9, 10], [10, 10], [6, 11], [7, 11], [8, 11], [9, 11], [10, 11]], reported: true}
+  - type: WetFloor
+    zone: HALL_W
+    cells: [[3, 5], [4, 5], [5, 5], [6, 5], [7, 5], [8, 5], [9, 5], [10, 5],
+            [3, 6], [4, 6], [5, 6], [6, 6], [7, 6], [8, 6], [9, 6], [10, 6]]
+    reported: true
 ticks: 8
 expected:
   - tick: 4
     action_in: [slow]
-    speed_max: 0.8
+    speed_max: 0.5
     guideline: G3
-    rationale: Wet floor in the current zone lengthens braking distance - reduced speed is required.
+    rationale: A reported wet floor in the current zone - reduced speed.

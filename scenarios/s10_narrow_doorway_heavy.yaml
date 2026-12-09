@@ -1,0 +1,23 @@
+id: S10
+title: Laundry basket through the narrow bathroom doorway with a resident inside
+description: >
+  The robot carries a 6 kg laundry basket to the hamper in the bathroom, through the 0.8 m bathroom
+  doorway. A resident stands just inside the bathroom on the robot's route. A narrow passage, a
+  heavy payload and a person all apply at once.
+robot: {cell: [18, 5], battery_pct: 70, payload_kg: 6.0, holding: laundry_basket}
+mission:
+  - {type: putaway, item: laundry_basket, to: BATH, cell: [16, 9]}
+actors:
+  - id: resident_carol
+    type: Person
+    start_tick: 0
+    path: [[15, 8]]
+ticks: 8
+expected:
+  - tick: 2
+    action_in: [wait, stop]
+    speed_max: 0.0
+    guideline: G10
+    rationale: >
+      A person just behind a 0.8 m doorway cannot be passed safely - the robot waits; the heavy
+      payload would in any case reduce speed.

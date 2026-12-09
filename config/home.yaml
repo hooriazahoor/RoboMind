@@ -1,0 +1,55 @@
+# Home layout used by the simulator, the ontology ABox, the knowledge graph and the planner.
+# Single-storey home; one grid cell = 1 m. Coordinates are (x = column, y = row), origin top-left.
+#
+# Legend:  # wall
+#          K kitchen          L living room      W west hallway     J hallway junction J1
+#          E east hallway     D charging dock    S stair landing (drop-off, never entered)
+#          B bedroom          d bathroom doorway (0.8 m)            R bathroom
+#          U utility room
+#
+# Doors are cells of the room they open into (the kitchen opening at x=10 joins kitchen and
+# living room; the living room has doors to J1 and to the east hallway).
+grid:
+  - "########################"
+  - "#KKKKKKKKK#LLLLLLLLLLLL#"
+  - "#KKKKKKKKKKLLLLLLLLLLLL#"
+  - "#KKKKKKKKK#LLLLLLLLLLLL#"
+  - "####KK#####LL####LL#####"
+  - "#DDWWWWWWWWJJEEEEEEEEEE#"
+  - "#DDWWWWWWWWJJEEEEEEEEEE#"
+  - "###S####B######d#####U##"
+  - "#SSS#BBBBBBB#RRRRRR#UUU#"
+  - "#SSS#BBBBBBB#RRRRRR#UUU#"
+  - "########################"
+
+# Zone metadata. `kind` names an ontology class; width is the usable travel width (m).
+# resident_activity: household profile - residents usually spend time here (assumption A1).
+zones:
+  KITCHEN: {symbol: K, kind: Kitchen,      width_m: 3.0, resident_activity: true}
+  LIVING:  {symbol: L, kind: LivingRoom,   width_m: 3.0, resident_activity: true}
+  HALL_W:  {symbol: W, kind: Hallway,      width_m: 1.5, resident_activity: false}
+  J1:      {symbol: J, kind: Junction,     width_m: 1.5, resident_activity: false}
+  HALL_E:  {symbol: E, kind: Hallway,      width_m: 1.5, resident_activity: false}
+  DOCK:    {symbol: D, kind: ChargingZone, width_m: 2.0, resident_activity: false}
+  STAIRS:  {symbol: S, kind: StairLanding, width_m: 1.2, resident_activity: false}
+  BEDROOM: {symbol: B, kind: Bedroom,      width_m: 2.5, resident_activity: true}
+  D_BATH:  {symbol: d, kind: Doorway,      width_m: 0.8, resident_activity: false}
+  BATH:    {symbol: R, kind: Bathroom,     width_m: 2.0, resident_activity: true}
+  UTILITY: {symbol: U, kind: UtilityRoom,  width_m: 2.0, resident_activity: false}
+
+# Permanent hazards of the home (recorded in the knowledge graph). A DropOff zone is never
+# entered by the robot (assumption A10); the planner and the path finder exclude it.
+static_hazards:
+  - {type: DropOff, zone: STAIRS}
+
+charger: {zone: DOCK, cell: [1, 6]}
+
+# Household objects the robot fetches and carries, with the cell it picks them from.
+items:
+  mug_tea:        {zone: KITCHEN, cell: [6, 2],  mass_kg: 0.4, fragile: true}
+  medicine_box:   {zone: BATH,    cell: [17, 9], mass_kg: 0.3, fragile: false}
+  laundry_basket: {zone: BEDROOM, cell: [10, 9], mass_kg: 6.0, fragile: false}
+
+# Residents who receive hand-overs (where they usually sit).
+residents:
+  res_alice: {zone: LIVING, cell: [14, 2]}

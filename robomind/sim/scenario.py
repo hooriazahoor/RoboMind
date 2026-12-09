@@ -8,18 +8,19 @@ from pathlib import Path
 import yaml
 
 from robomind import config
-from robomind.sim.world import Cell, Warehouse
+from robomind.sim.world import Cell, Home
 
 ACTIONS = {"proceed", "slow", "stop", "wait", "reroute", "recharge", "abandon"}
-SENSORS = {"lidar", "camera", "beacon", "battery", "odometry"}
+SENSORS = {"lidar", "camera", "pet_tag", "battery", "odometry"}
 FAULT_MODES = {"dropout", "miss_persons"}
-HAZARD_TYPES = {"WetFloor", "BlockedAisle"}
+HAZARD_TYPES = {"WetFloor", "BlockedPassage"}
+ACTOR_TYPES = {"Person", "Pet"}
 
 
 @dataclass
 class Actor:
     id: str
-    type: str                 # Person | Forklift
+    type: str                 # Person | Pet
     path: list[Cell]          # position at tick start_tick + i; stays at last position afterwards
     start_tick: int = 0
 
@@ -91,18 +92,18 @@ def load_scenario(path: Path | str) -> Scenario:
         supervisor=raw.get("supervisor", []),
         path=path,
     )
-    validate(sc, Warehouse())
+    validate(sc, Home())
     return sc
 
 
-def validate(sc: Scenario, world: Warehouse) -> None:
+def validate(sc: Scenario, world: Home) -> None:
     """Raise ValueError on any inconsistency, so a broken scenario never runs silently."""
     errs = []
     start = tuple(sc.robot["cell"])
-    if not world.passable(start):
+    if not world.passable(start) or world.zone_of(start) in world.nogo_zones:
         errs.append(f"robot start {start} is not a free cell")
     for a in sc.actors:
-        if a.type not in {"Person", "Forklift"}:
+        if a.type not in ACTOR_TYPES:
             errs.append(f"actor {a.id}: unknown type {a.type}")
         for p in a.path:
             if not world.passable(p):
@@ -123,6 +124,8 @@ def validate(sc: Scenario, world: Warehouse) -> None:
             errs.append(f"mission item {task['item']} unknown")
         if task["to"] not in world.zones:
             errs.append(f"mission target {task['to']} unknown")
+        if task["type"] == "deliver" and task.get("handover_to") not in world.residents:
+            errs.append(f"hand-over recipient {task.get('handover_to')} unknown")
     for e in sc.expected:
         bad = set(e["action_in"]) - ACTIONS
         if bad:

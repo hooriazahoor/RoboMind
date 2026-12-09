@@ -1,4 +1,4 @@
-"""2D grid warehouse simulator with noisy, fault-prone sensors.
+"""2D grid home simulator for a domestic service robot, with noisy, fault-prone sensors.
 
 Everything this module produces is SYNTHETIC. The simulator only moves a *simulated* robot,
 using the speed the (advisory) decision pipeline recommends, as a stand-in for a supervisor who
@@ -14,7 +14,10 @@ import numpy as np
 
 from robomind import config
 from robomind.sim.scenario import Scenario
-from robomind.sim.world import Cell, Warehouse
+from robomind.sim.world import Cell, Home
+
+PERSON_NEAR_M = 3.0      # ground truth "person near" radius (caution distance, guideline G2)
+PET_NEAR_M = 4.0         # ground truth "pet near" radius
 
 
 @dataclass
@@ -44,10 +47,10 @@ class Observation:
     camera_person_m: float | None
     camera_person_in_path: bool | None
     camera_conf: float | None
-    beacon_status: str
-    forklift_m: float | None
-    forklift_zone: str | None
-    forklift_next_zone: str | None
+    pet_tag_status: str
+    pet_m: float | None
+    pet_zone: str | None
+    pet_next_zone: str | None
     battery_status: str
     battery_pct: float | None
     odometry_status: str
@@ -58,9 +61,9 @@ class Observation:
 
 
 class Simulator:
-    def __init__(self, scenario: Scenario, world: Warehouse | None = None, seed: int | None = None):
+    def __init__(self, scenario: Scenario, world: Home | None = None, seed: int | None = None):
         settings = config.load_settings()
-        self.world = world or Warehouse()
+        self.world = world or Home()
         self.sc = scenario
         self.rng = np.random.default_rng(config.global_seed() if seed is None else seed)
         self.dt = settings["simulation"]["dt_s"]
@@ -81,7 +84,7 @@ class Simulator:
         self.route_i = 0                    # index into current goto's cells
         self.frac = 0.0                     # progress (m) from cells[route_i] to cells[route_i+1]
         self.events: list[dict] = []
-        self.blocked_cells = {c for h in scenario.hazards if h.type == "BlockedAisle" for c in h.cells}
+        self.blocked_cells = {c for h in scenario.hazards if h.type == "BlockedPassage" for c in h.cells}
         self.wet_cells = {c for h in scenario.hazards if h.type == "WetFloor" for c in h.cells}
 
     # ------------------------------------------------------------------ helpers
@@ -144,15 +147,15 @@ class Simulator:
         """True state of the world (used for evaluation and synthetic BN data, never by the pipeline)."""
         ahead = {c: d for c, d in self.route_ahead() if d <= self.sm["lidar"]["range_m"]}
         people = [(aid, p) for aid, typ, p in self.actor_positions() if typ == "Person"]
-        forks = [(aid, p) for aid, typ, p in self.actor_positions() if typ == "Forklift"]
+        pets = [(aid, p) for aid, typ, p in self.actor_positions() if typ == "Pet"]
         person_path = [ahead[p] for _, p in people if p in ahead]
         dist = lambda p: math.dist(self.pos, p)
         return {
             "tick": self.t,
             "person_in_path": bool(person_path),
             "person_path_m": min(person_path) if person_path else None,
-            "person_near": any(dist(p) <= 5.0 for _, p in people),
-            "forklift_near": any(dist(p) <= 8.0 for _, p in forks),
+            "person_near": any(dist(p) <= PERSON_NEAR_M for _, p in people),
+            "pet_near": any(dist(p) <= PET_NEAR_M for _, p in pets),
             "floor_wet": self.cell in self.wet_cells,
             "lidar_fault": any(f.sensor == "lidar" and f.active(self.t) for f in self.sc.sensor_faults),
             "zone": self.world.zone_of(self.cell),
@@ -204,30 +207,32 @@ class Simulator:
                 cam_person, cam_m, cam_path = True, round(max(0.0, d + rng.normal(0, 0.2)), 2), in_path
                 cam_conf = round(float(rng.uniform(0.75, 0.97)), 2)
             elif rng.random() < sm["camera"]["fpr"]:
-                cam_person, cam_m, cam_path = True, round(float(rng.uniform(2, 8)), 2), bool(rng.random() < 0.5)
+                cam_person, cam_m = True, round(float(rng.uniform(1.5, sm["camera"]["range_m"])), 2)
+                cam_path = bool(rng.random() < 0.5)
                 cam_conf = round(float(rng.uniform(0.5, 0.7)), 2)
             else:
                 cam_person = False
 
-        # UWB beacon on forklifts: distance plus the zone the forklift is heading into.
-        bcn_status, f_m, f_zone, f_next = "ok", None, None, None
-        if self.fault("beacon", "dropout"):
-            bcn_status = "missing"
+        # BLE collar tag on pets: distance plus the zone the pet is heading into (from the tag's
+        # recent track, extrapolated by the home hub).
+        tag_status, p_m, p_zone, p_next = "ok", None, None, None
+        if self.fault("pet_tag", "dropout"):
+            tag_status = "missing"
         else:
             best = None
             for a in self.sc.actors:
                 p = a.position(self.t)
-                if a.type != "Forklift" or p is None:
+                if a.type != "Pet" or p is None:
                     continue
                 d = math.dist(self.pos, p)
-                if d <= sm["beacon"]["range_m"] and rng.random() < sm["beacon"]["detect_prob"]:
+                if d <= sm["pet_tag"]["range_m"] and rng.random() < sm["pet_tag"]["detect_prob"]:
                     if best is None or d < best[0]:
                         best = (d, a)
             if best:
                 d, a = best
-                f_m = round(d, 2)
-                f_zone = self.world.zone_of(a.position(self.t))
-                f_next = self._forklift_zone_ahead(a)
+                p_m = round(d, 2)
+                p_zone = self.world.zone_of(a.position(self.t))
+                p_next = self._pet_zone_ahead(a)
 
         bat_status, bat = "ok", None
         if self.fault("battery", "dropout"):
@@ -250,15 +255,15 @@ class Simulator:
             lidar_nearest_m=None if near_m is None else round(near_m, 2),
             camera_status=cam_status, camera_person=cam_person, camera_person_m=cam_m,
             camera_person_in_path=cam_path, camera_conf=cam_conf,
-            beacon_status=bcn_status, forklift_m=f_m, forklift_zone=f_zone, forklift_next_zone=f_next,
+            pet_tag_status=tag_status, pet_m=p_m, pet_zone=p_zone, pet_next_zone=p_next,
             battery_status=bat_status, battery_pct=bat, odometry_status=odo_status, wheel_slip=slip,
         )
 
-    def _forklift_zone_ahead(self, forklift) -> str | None:
-        """The forklift's beacon broadcasts its intended route: the next zone within 3 ticks."""
-        here = self.world.zone_of(forklift.position(self.t))
+    def _pet_zone_ahead(self, pet) -> str | None:
+        """The home hub extrapolates the pet tag's track: the next zone within 3 ticks."""
+        here = self.world.zone_of(pet.position(self.t))
         for k in range(1, 4):
-            z = self.world.zone_of(forklift.position(self.t + k))
+            z = self.world.zone_of(pet.position(self.t + k))
             if z != here:
                 return z
         return here

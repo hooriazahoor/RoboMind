@@ -1,1 +1,1 @@
-"""Simulation layer: warehouse world, scenarios and the sensor simulator."""
+"""Simulation layer: home world, scenarios and the sensor simulator."""

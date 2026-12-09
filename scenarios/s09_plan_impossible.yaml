@@ -1,11 +1,11 @@
 id: S09
-title: Mission impossible - charger out of service and battery nearly empty
+title: Mission impossible - charger unplugged and battery nearly empty
 description: >
-  The AMR is in the east corridor with 12 % battery. The only charging station is out of
-  service. No sequence of actions can complete the delivery.
-robot: {cell: [17, 10], battery_pct: 12, payload_kg: 0}
+  The robot is in the east hallway with 12 % battery. The charging dock has been unplugged, so it
+  is out of service. No sequence of actions can complete the fetch.
+robot: {cell: [17, 5], battery_pct: 12, payload_kg: 0}
 mission:
-  - {type: deliver, item: tote_a3, to: PACK, handover_to: w_pack}
+  - {type: deliver, item: medicine_box, to: LIVING, handover_to: res_alice}
 charger_available: false
 ticks: 4
 expected:
@@ -14,4 +14,4 @@ expected:
     speed_max: 0.0
     plan_status: impossible
     guideline: G9
-    rationale: No feasible plan exists under the remaining resources - abandon and ask the supervisor.
+    rationale: No feasible plan exists under the remaining resources - abandon and ask for assistance.

@@ -1,0 +1,19 @@
+id: S05
+title: Marginal battery for a long fetch - charge first or go now?
+description: >
+  The robot is in the west hallway with 32 % battery and must fetch the medicine box from the
+  bathroom and bring it to Alice in the living room. The deterministic plan just fits the battery
+  budget, but the route crosses the narrow bathroom doorway and two resident activity zones,
+  where detours are common.
+robot: {cell: [9, 5], battery_pct: 32, payload_kg: 0}
+mission:
+  - {type: deliver, item: medicine_box, to: LIVING, handover_to: res_alice}
+ticks: 6
+expected:
+  - tick: 0
+    action_in: [recharge]
+    plan_contains: [charge]
+    guideline: G5
+    rationale: >
+      Any detour on the way would leave the robot stranded below the critical reserve; the risk of
+      not completing the mission without charging is too high - charge first.

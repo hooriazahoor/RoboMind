@@ -1,0 +1,17 @@
+id: S04
+title: Hallway junction J1 blocked by a toy box
+description: >
+  A child left a toy box at the hallway junction J1, which lies on the shortest route from the
+  dock to the bathroom. The blockage is recorded in the knowledge graph. The robot starts at the dock.
+robot: {cell: [2, 5], battery_pct: 95, payload_kg: 0}
+mission:
+  - {type: deliver, item: medicine_box, to: LIVING, handover_to: res_alice}
+hazards:
+  - {type: BlockedPassage, zone: J1, cells: [[11, 5], [12, 5], [11, 6], [12, 6]], reported: true}
+ticks: 6
+expected:
+  - tick: 0
+    action_in: [reroute]
+    plan_avoids: [J1]
+    guideline: G4
+    rationale: The blocked junction lies on the default route - re-route through the kitchen and living room.

@@ -1,15 +1,15 @@
 id: S01
-title: Nominal delivery through robot-only corridor
+title: Nominal fetch - bring the tea mug from the kitchen to the resident
 description: >
-  The AMR leaves the main corridor to collect tote_a3 and hand it over at the packing station.
-  No people, forklifts or hazards are near; all sensors work.
-robot: {cell: [4, 10], battery_pct: 90, payload_kg: 0}
+  The robot starts in the east hallway, fetches the tea mug from the kitchen and hands it to
+  Alice on the living-room sofa. Nobody is in the hallway, the floor is dry and every sensor works.
+robot: {cell: [22, 5], battery_pct: 85, payload_kg: 0}
 mission:
-  - {type: deliver, item: tote_a3, to: PACK, handover_to: w_pack}
+  - {type: deliver, item: mug_tea, to: LIVING, handover_to: res_alice}
 ticks: 8
 expected:
   - tick: 3
     action_in: [proceed]
-    speed_min: 1.0
-    guideline: none (default behaviour)
-    rationale: Robot-only corridor, clear path, healthy sensors and battery - nominal travel is expected.
+    speed_min: 0.8
+    guideline: G2
+    rationale: An empty, dry transit hallway with working sensors - nominal speed is appropriate.
