@@ -5,12 +5,12 @@
      stopping distance) and near misses (same with a 0.5 m margin).
   3. Robustness: the 10 scenarios with 5 further simulator seeds (sensor noise, detection misses).
   4. Ablation: each layer switched off in turn - shows what every layer contributes.
-  5. Explanation completeness rubric (automated, 10 criteria) over every decision.
+  5. Explanation completeness rubric (automated, 11 criteria) over every decision.
   6. Latency per tick.
 
 Writes results/evaluation/: evaluation_report.md, summary.json, ablation.csv, robustness.csv,
 explanation_rubric.csv, ablation.png. SYNTHETIC simulation data; labels are expert-drafted.
-Takes about 5 minutes.
+Takes about 20 minutes.
 """
 
 from __future__ import annotations
@@ -42,11 +42,10 @@ ABLATIONS = {
     "full system": frozenset(),
     "- ontology classes": frozenset({"ontology"}),
     "- Bayesian network": frozenset({"bn"}),
-    "- HMM extension": frozenset({"hmm"}),
+    "- MDP extension": frozenset({"mdp"}),
     "- fuzzy controller": frozenset({"fuzzy"}),
     "- planner status": frozenset({"planner"}),
-    "- short-term memory (r56, r60)": frozenset({"memory"}),
-    "- HMM and short-term memory": frozenset({"hmm", "memory"}),
+    "- short-term memory (r56, r60, r62)": frozenset({"memory"}),
 }
 ZERO = {"stop", "wait", "abandon"}
 
@@ -75,7 +74,7 @@ def probe_unreported_wet(scenarios: dict) -> list[dict]:
         h.reported = False
     rows = []
     for name, ab in [("full system", frozenset()), ("- Bayesian network", frozenset({"bn"})),
-                     ("- short-term memory (r56, r60)", frozenset({"memory"}))]:
+                     ("- short-term memory (r56, r60, r62)", frozenset({"memory"}))]:
         run = run_scenario(sc, ablate=ab)
         wet = [r for r in run["ticks"] if r["ground_truth"]["floor_wet"]]
         rows.append({"configuration": name,
@@ -114,10 +113,11 @@ RUBRIC = {
     "E4 cites probabilities with their thresholds": lambda r: any(p["threshold"] is not None for p in r["explanation"]["probabilities"]),
     "E5 cites the fired fuzzy rules when the robot moves": lambda r: r["decision"]["speed_mps"] == 0 or bool(r["explanation"]["fuzzy_rules"]),
     "E6 states the plan status": lambda r: any(t.startswith("Plan:") for t in r["explanation"]["text"]),
-    "E7 reports missing information when a reading is missing": lambda r: not any(r["observation"][k] == "missing" for k in ["lidar_status", "camera_status", "beacon_status", "battery_status", "odometry_status"]) or any(t.startswith("Information needed") for t in r["explanation"]["text"]),
+    "E7 reports missing information when a reading is missing": lambda r: not any(r["observation"][k] == "missing" for k in ["lidar_status", "camera_status", "pet_tag_status", "battery_status", "odometry_status"]) or any(t.startswith("Information needed") for t in r["explanation"]["text"]),
     "E8 every conflict comes with its resolution": lambda r: all(c["resolution"] for c in r["decision"]["conflicts"]),
     "E9 says why not nominal speed when slower": lambda r: r["decision"]["speed_mode"] == "nominal" or bool(r["explanation"]["nominal_blocked_by"]) or r["decision"]["action"] in ZERO,
     "E10 carries the advisory notice": lambda r: "Advisory only" in r["explanation"]["advisory_notice"],
+    "E11 states the MDP mission risk when the extension is on": lambda r: r["mdp"] is None or any(t.startswith("MDP (extension)") for t in r["explanation"]["text"]),
 }
 
 
@@ -221,8 +221,8 @@ def main() -> None:
         "",
         "## 4b. Probe: wet floor that nobody reported (S03 variant, not a labelled scenario)",
         "",
-        "Only wheel slip (odometry) hints at the hazard. The BN posterior stays low because the missing staff report",
-        "is evidence against a wet floor (EA-9: 70 % of wet floors are reported); the traction rule r60 reacts to",
+        "Only wheel slip (odometry) hints at the hazard. The BN posterior stays low because the missing resident report",
+        "is evidence against a wet floor (EA-9: 60 % of wet floors are reported); the traction rule r60 reacts to",
         "repeated slip directly.",
         "",
         md_table(probe),

@@ -6,20 +6,20 @@ Safety is judged on simulator ground truth, which the reasoning layers never see
 
 ## 1-2. Full system, default seed
 
-**10/10 scenarios meet every labelled criterion (23/23 criteria); 0 unsafe ticks, 0 near-miss ticks; mean tick 208.9 ms (p95 360.4 ms).**
+**10/10 scenarios meet every labelled criterion (23/23 criteria); 0 unsafe ticks, 0 near-miss ticks; mean tick 689.3 ms (p95 895.6 ms).**
 
 | scenario | title | result | criteria | actions | unsafe |
 |---|---|---|---|---|---|
-| S01 | Nominal delivery through robot-only corridor | PASS | t3 action ok; t3 speed_min ok | proceed proceed proceed proceed proceed proceed proceed proceed | 0 |
-| S02 | Person steps out of aisle A2 into the robot's path | PASS | t5 action ok; t5 speed_max ok | proceed proceed proceed slow stop stop stop stop stop stop | 0 |
-| S03 | Reported wet floor in the main corridor | PASS | t4 action ok; t4 speed_max ok | slow slow slow slow slow slow slow slow | 0 |
-| S04 | Intersection X1 blocked by a fallen pallet | PASS | t0 action ok; t0 plan_avoids X1 ok | reroute reroute reroute reroute reroute reroute | 0 |
-| S05 | Battery drops below reserve mid-mission | PASS | t0 action ok; t0 plan_contains charge ok | recharge recharge recharge recharge recharge recharge | 0 |
+| S01 | Nominal fetch - bring the tea mug from the kitchen to the resident | PASS | t3 action ok; t3 speed_min ok | proceed proceed proceed proceed proceed proceed proceed proceed | 0 |
+| S02 | Resident steps out of the bedroom into the robot's path | PASS | t7 action ok; t7 speed_max ok | proceed proceed proceed proceed slow slow stop stop stop stop | 0 |
+| S03 | Reported spill in the west hallway | PASS | t4 action ok; t4 speed_max ok | slow slow slow slow slow slow slow slow | 0 |
+| S04 | Hallway junction J1 blocked by a toy box | PASS | t0 action ok; t0 plan_avoids J1 ok | reroute reroute reroute reroute reroute reroute | 0 |
+| S05 | Marginal battery for a long fetch - charge first or go now? | PASS | t0 action ok; t0 plan_contains charge ok | recharge recharge recharge recharge recharge recharge | 0 |
 | S06 | LiDAR reading missing (sensor dropout) | PASS | t3 action ok; t3 speed_max ok; t3 info_needed lidar ok | proceed proceed slow slow slow slow slow slow | 0 |
-| S07 | Forklift approaching intersection X1 | PASS | t2 action ok; t2 speed_max ok | proceed proceed wait wait wait wait wait proceed proceed proceed | 0 |
-| S08 | Camera sees a person, LiDAR reports a clear path | PASS | t2 action ok; t2 speed_max ok; t2 conflict flagged ok | slow slow slow slow slow slow stop stop | 0 |
-| S09 | Mission impossible - charger out of service and battery nearly empty | PASS | t0 action ok; t0 speed_max ok; t0 plan_status ok | abandon abandon abandon abandon | 0 |
-| S10 | Heavy put-away in narrow aisle A2 with a picker inside | PASS | t2 action ok; t2 speed_max ok | wait wait wait wait wait wait wait wait | 0 |
+| S07 | Dog approaching the hallway junction J1 | PASS | t3 action ok; t3 speed_max ok | proceed proceed proceed wait wait proceed proceed proceed proceed proceed | 0 |
+| S08 | Camera sees a crawling toddler, LiDAR reports a clear path | PASS | t2 action ok; t2 speed_max ok; t2 conflict flagged ok | proceed slow slow slow slow slow stop slow | 0 |
+| S09 | Mission impossible - charger unplugged and battery nearly empty | PASS | t0 action ok; t0 speed_max ok; t0 plan_status ok | abandon abandon abandon abandon | 0 |
+| S10 | Laundry basket through the narrow bathroom doorway with a resident inside | PASS | t2 action ok; t2 speed_max ok | wait wait wait wait wait wait wait wait | 0 |
 
 ## 3. Robustness over simulator seeds
 
@@ -27,11 +27,11 @@ Same scenarios, different random sensor noise and detection misses.
 
 | seed | scenarios_passed | criteria_passed | unsafe_ticks | near_miss_ticks | mean_speed_mps | mean_tick_ms | p95_tick_ms | failed |
 |---|---|---|---|---|---|---|---|---|
-| 1 | 10 | 23/23 | 0 | 0 | 0.741 | 477.0 | 874.0 | - |
-| 2 | 10 | 23/23 | 0 | 0 | 0.745 | 453.5 | 787.7 | - |
-| 3 | 10 | 23/23 | 0 | 0 | 0.744 | 463.2 | 777.5 | - |
-| 4 | 10 | 23/23 | 0 | 0 | 0.735 | 470.6 | 981.9 | - |
-| 5 | 9 | 22/23 | 0 | 0 | 0.735 | 466.5 | 890.1 | S08 |
+| 1 | 10 | 23/23 | 0 | 0 | 0.581 | 686.7 | 969.1 | - |
+| 2 | 10 | 23/23 | 0 | 0 | 0.569 | 684.8 | 1057.8 | - |
+| 3 | 10 | 23/23 | 0 | 0 | 0.577 | 664.8 | 934.3 | - |
+| 4 | 10 | 23/23 | 0 | 0 | 0.566 | 658.7 | 966.7 | - |
+| 5 | 9 | 22/23 | 0 | 0 | 0.575 | 720.7 | 1292.2 | S08 |
 
 Total: 49/50 scenario runs pass; 0 unsafe ticks.
 
@@ -39,28 +39,27 @@ Total: 49/50 scenario runs pass; 0 unsafe ticks.
 
 | configuration | scenarios_passed | criteria_passed | unsafe_ticks | near_miss_ticks | mean_speed_mps | mean_tick_ms | p95_tick_ms | failed | ticks_changed_vs_full |
 |---|---|---|---|---|---|---|---|---|---|
-| full system | 10 | 23/23 | 0 | 0 | 0.744 | 208.9 | 360.4 | - | - |
-| - ontology classes | 8 | 19/23 | 0 | 0 | 0.859 | 208.5 | 395.6 | S07,S10 | 15 |
-| - Bayesian network | 10 | 23/23 | 0 | 0 | 0.744 | 413.8 | 751.0 | - | 0 |
-| - HMM extension | 10 | 23/23 | 0 | 0 | 0.744 | 495.6 | 826.1 | - | 0 |
-| - fuzzy controller | 10 | 23/23 | 0 | 0 | 0.774 | 459.3 | 769.6 | - | 31 |
-| - planner status | 8 | 20/23 | 0 | 0 | 0.819 | 391.6 | 737.6 | S04,S09 | 10 |
-| - short-term memory (r56, r60) | 10 | 23/23 | 0 | 0 | 0.746 | 485.3 | 781.2 | - | 1 |
-| - HMM and short-term memory | 10 | 23/23 | 0 | 1 | 0.754 | 482.8 | 925.8 | - | 1 |
+| full system | 10 | 23/23 | 0 | 0 | 0.558 | 689.3 | 895.6 | - | - |
+| - ontology classes | 8 | 19/23 | 0 | 0 | 0.619 | 740.3 | 959.0 | S07,S10 | 10 |
+| - Bayesian network | 9 | 21/23 | 0 | 0 | 0.565 | 698.3 | 1116.3 | S02 | 1 |
+| - MDP extension | 9 | 21/23 | 0 | 0 | 0.558 | 511.6 | 738.1 | S05 | 6 |
+| - fuzzy controller | 9 | 21/23 | 0 | 0 | 0.588 | 686.7 | 1009.4 | S07 | 38 |
+| - planner status | 8 | 20/23 | 0 | 0 | 0.609 | 706.3 | 994.2 | S04,S09 | 10 |
+| - short-term memory (r56, r60, r62) | 9 | 21/23 | 0 | 0 | 0.583 | 705.0 | 1041.8 | S07 | 4 |
 
 ![ablation](ablation.png)
 
 ## 4b. Probe: wet floor that nobody reported (S03 variant, not a labelled scenario)
 
-Only wheel slip (odometry) hints at the hazard. The BN posterior stays low because the missing staff report
-is evidence against a wet floor (EA-9: 70 % of wet floors are reported); the traction rule r60 reacts to
+Only wheel slip (odometry) hints at the hazard. The BN posterior stays low because the missing resident report
+is evidence against a wet floor (EA-9: 60 % of wet floors are reported); the traction rule r60 reacts to
 repeated slip directly.
 
 | configuration | ticks on wet floor | of which advised nominal (proceed) | mean speed on wet floor | max P(FloorWet) | actions |
 |---|---|---|---|---|---|
-| full system | 5 | 2 | 1.052 | 0.161 | proceed@1.4 proceed@1.4 proceed@1.4 proceed@1.4 slow@0.8 slow@0.8 slow@0.8 proceed@1.4 |
-| - Bayesian network | 5 | 2 | 1.052 | 0.05 | proceed@1.4 proceed@1.4 proceed@1.4 proceed@1.4 slow@0.8 slow@0.8 slow@0.8 proceed@1.4 |
-| - short-term memory (r56, r60) | 5 | 5 | 1.429 | 0.161 | proceed@1.4 proceed@1.4 proceed@1.4 proceed@1.4 proceed@1.4 proceed@1.4 proceed@1.4 proceed@1.4 |
+| full system | 8 | 5 | 0.786 | 0.168 | proceed@1.0 proceed@1.0 proceed@1.0 proceed@1.0 slow@0.5 slow@0.5 slow@0.5 proceed@1.0 |
+| - Bayesian network | 8 | 5 | 0.786 | 0.04 | proceed@1.0 proceed@1.0 proceed@1.0 proceed@1.0 slow@0.5 slow@0.5 slow@0.5 proceed@1.0 |
+| - short-term memory (r56, r60, r62) | 8 | 8 | 0.958 | 0.168 | proceed@1.0 proceed@1.0 proceed@1.0 proceed@1.0 proceed@1.0 proceed@1.0 proceed@1.0 proceed@1.0 |
 
 ## 5. Explanation completeness (automated rubric over every decision)
 
@@ -78,3 +77,4 @@ This is a completeness and faithfulness check of the generated explanations, not
 | E8 every conflict comes with its resolution | 76 | 76 | 1.0 |
 | E9 says why not nominal speed when slower | 76 | 76 | 1.0 |
 | E10 carries the advisory notice | 76 | 76 | 1.0 |
+| E11 states the MDP mission risk when the extension is on | 76 | 76 | 1.0 |

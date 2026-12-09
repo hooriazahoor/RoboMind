@@ -20,7 +20,7 @@ AXIOMS = {
 }
 
 ACTION_WORDS = {
-    "proceed": "PROCEED at nominal speed", "slow": "SLOW DOWN", "stop": "STOP", "wait": "WAIT (yield)",
+    "proceed": "PROCEED", "slow": "SLOW DOWN", "stop": "STOP", "wait": "WAIT (yield)",
     "reroute": "RE-ROUTE", "recharge": "RECHARGE", "abandon": "ABANDON task and call the supervisor",
 }
 

@@ -431,7 +431,7 @@
    "pddl_status": "impossible",
    "P_direct": 0.0,
    "P_pi_star": 0.0,
-   "mdp_advice": "continue",
+   "mdp_advice": "infeasible",
    "charge_first_requested": false
   },
   {

@@ -13,8 +13,13 @@ actors:
     path: [[8, 8], [8, 7], [8, 6], [7, 6], [6, 5], [6, 5], [6, 5], [6, 5], [6, 5], [7, 6], [8, 7], [8, 8]]
 ticks: 10
 expected:
-  - tick: 6
+  - tick: 7
     action_in: [stop]
     speed_max: 0.0
     guideline: G1
-    rationale: The person stands in the travel path closer than 1.5 m - the robot must stop.
+    rationale: >
+      The resident stands in the travel path from tick 4. At tick 6 the ground-truth distance is
+      1.58 m; a robot that kept moving at the reduced speed (0.25 m per tick) would be 1.33 m away at
+      tick 7, inside the 1.5 m of G1. So any G1-compliant robot is stopped at tick 7, whether it
+      stopped at tick 6 or at tick 7. (The label was first drafted for tick 6, where the ground-truth
+      distance of 1.58 m is outside G1; see report section 14.)

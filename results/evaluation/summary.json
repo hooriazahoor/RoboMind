@@ -5,9 +5,9 @@
   "criteria_passed": "23/23",
   "unsafe_ticks": 0,
   "near_miss_ticks": 0,
-  "mean_speed_mps": 0.744,
-  "mean_tick_ms": 208.9,
-  "p95_tick_ms": 360.4,
+  "mean_speed_mps": 0.558,
+  "mean_tick_ms": 689.3,
+  "p95_tick_ms": 895.6,
   "failed": "-",
   "ticks_changed_vs_full": "-"
  },
@@ -18,9 +18,9 @@
    "criteria_passed": "23/23",
    "unsafe_ticks": 0,
    "near_miss_ticks": 0,
-   "mean_speed_mps": 0.744,
-   "mean_tick_ms": 208.9,
-   "p95_tick_ms": 360.4,
+   "mean_speed_mps": 0.558,
+   "mean_tick_ms": 689.3,
+   "p95_tick_ms": 895.6,
    "failed": "-",
    "ticks_changed_vs_full": "-"
   },
@@ -30,47 +30,47 @@
    "criteria_passed": "19/23",
    "unsafe_ticks": 0,
    "near_miss_ticks": 0,
-   "mean_speed_mps": 0.859,
-   "mean_tick_ms": 208.5,
-   "p95_tick_ms": 395.6,
+   "mean_speed_mps": 0.619,
+   "mean_tick_ms": 740.3,
+   "p95_tick_ms": 959.0,
    "failed": "S07,S10",
-   "ticks_changed_vs_full": "15"
+   "ticks_changed_vs_full": "10"
   },
   {
    "configuration": "- Bayesian network",
-   "scenarios_passed": 10,
-   "criteria_passed": "23/23",
+   "scenarios_passed": 9,
+   "criteria_passed": "21/23",
    "unsafe_ticks": 0,
    "near_miss_ticks": 0,
-   "mean_speed_mps": 0.744,
-   "mean_tick_ms": 413.8,
-   "p95_tick_ms": 751.0,
-   "failed": "-",
-   "ticks_changed_vs_full": "0"
+   "mean_speed_mps": 0.565,
+   "mean_tick_ms": 698.3,
+   "p95_tick_ms": 1116.3,
+   "failed": "S02",
+   "ticks_changed_vs_full": "1"
   },
   {
-   "configuration": "- HMM extension",
-   "scenarios_passed": 10,
-   "criteria_passed": "23/23",
+   "configuration": "- MDP extension",
+   "scenarios_passed": 9,
+   "criteria_passed": "21/23",
    "unsafe_ticks": 0,
    "near_miss_ticks": 0,
-   "mean_speed_mps": 0.744,
-   "mean_tick_ms": 495.6,
-   "p95_tick_ms": 826.1,
-   "failed": "-",
-   "ticks_changed_vs_full": "0"
+   "mean_speed_mps": 0.558,
+   "mean_tick_ms": 511.6,
+   "p95_tick_ms": 738.1,
+   "failed": "S05",
+   "ticks_changed_vs_full": "6"
   },
   {
    "configuration": "- fuzzy controller",
-   "scenarios_passed": 10,
-   "criteria_passed": "23/23",
+   "scenarios_passed": 9,
+   "criteria_passed": "21/23",
    "unsafe_ticks": 0,
    "near_miss_ticks": 0,
-   "mean_speed_mps": 0.774,
-   "mean_tick_ms": 459.3,
-   "p95_tick_ms": 769.6,
-   "failed": "-",
-   "ticks_changed_vs_full": "31"
+   "mean_speed_mps": 0.588,
+   "mean_tick_ms": 686.7,
+   "p95_tick_ms": 1009.4,
+   "failed": "S07",
+   "ticks_changed_vs_full": "38"
   },
   {
    "configuration": "- planner status",
@@ -78,35 +78,23 @@
    "criteria_passed": "20/23",
    "unsafe_ticks": 0,
    "near_miss_ticks": 0,
-   "mean_speed_mps": 0.819,
-   "mean_tick_ms": 391.6,
-   "p95_tick_ms": 737.6,
+   "mean_speed_mps": 0.609,
+   "mean_tick_ms": 706.3,
+   "p95_tick_ms": 994.2,
    "failed": "S04,S09",
    "ticks_changed_vs_full": "10"
   },
   {
-   "configuration": "- short-term memory (r56, r60)",
-   "scenarios_passed": 10,
-   "criteria_passed": "23/23",
+   "configuration": "- short-term memory (r56, r60, r62)",
+   "scenarios_passed": 9,
+   "criteria_passed": "21/23",
    "unsafe_ticks": 0,
    "near_miss_ticks": 0,
-   "mean_speed_mps": 0.746,
-   "mean_tick_ms": 485.3,
-   "p95_tick_ms": 781.2,
-   "failed": "-",
-   "ticks_changed_vs_full": "1"
-  },
-  {
-   "configuration": "- HMM and short-term memory",
-   "scenarios_passed": 10,
-   "criteria_passed": "23/23",
-   "unsafe_ticks": 0,
-   "near_miss_ticks": 1,
-   "mean_speed_mps": 0.754,
-   "mean_tick_ms": 482.8,
-   "p95_tick_ms": 925.8,
-   "failed": "-",
-   "ticks_changed_vs_full": "1"
+   "mean_speed_mps": 0.583,
+   "mean_tick_ms": 705.0,
+   "p95_tick_ms": 1041.8,
+   "failed": "S07",
+   "ticks_changed_vs_full": "4"
   }
  ],
  "robustness": [
@@ -116,9 +104,9 @@
    "criteria_passed": "23/23",
    "unsafe_ticks": 0,
    "near_miss_ticks": 0,
-   "mean_speed_mps": 0.741,
-   "mean_tick_ms": 477.0,
-   "p95_tick_ms": 874.0,
+   "mean_speed_mps": 0.581,
+   "mean_tick_ms": 686.7,
+   "p95_tick_ms": 969.1,
    "failed": "-"
   },
   {
@@ -127,9 +115,9 @@
    "criteria_passed": "23/23",
    "unsafe_ticks": 0,
    "near_miss_ticks": 0,
-   "mean_speed_mps": 0.745,
-   "mean_tick_ms": 453.5,
-   "p95_tick_ms": 787.7,
+   "mean_speed_mps": 0.569,
+   "mean_tick_ms": 684.8,
+   "p95_tick_ms": 1057.8,
    "failed": "-"
   },
   {
@@ -138,9 +126,9 @@
    "criteria_passed": "23/23",
    "unsafe_ticks": 0,
    "near_miss_ticks": 0,
-   "mean_speed_mps": 0.744,
-   "mean_tick_ms": 463.2,
-   "p95_tick_ms": 777.5,
+   "mean_speed_mps": 0.577,
+   "mean_tick_ms": 664.8,
+   "p95_tick_ms": 934.3,
    "failed": "-"
   },
   {
@@ -149,9 +137,9 @@
    "criteria_passed": "23/23",
    "unsafe_ticks": 0,
    "near_miss_ticks": 0,
-   "mean_speed_mps": 0.735,
-   "mean_tick_ms": 470.6,
-   "p95_tick_ms": 981.9,
+   "mean_speed_mps": 0.566,
+   "mean_tick_ms": 658.7,
+   "p95_tick_ms": 966.7,
    "failed": "-"
   },
   {
@@ -160,9 +148,9 @@
    "criteria_passed": "22/23",
    "unsafe_ticks": 0,
    "near_miss_ticks": 0,
-   "mean_speed_mps": 0.735,
-   "mean_tick_ms": 466.5,
-   "p95_tick_ms": 890.1,
+   "mean_speed_mps": 0.575,
+   "mean_tick_ms": 720.7,
+   "p95_tick_ms": 1292.2,
    "failed": "S08"
   }
  ],
@@ -226,32 +214,38 @@
    "satisfied": 76,
    "decisions": 76,
    "rate": 1.0
+  },
+  {
+   "criterion": "E11 states the MDP mission risk when the extension is on",
+   "satisfied": 76,
+   "decisions": 76,
+   "rate": 1.0
   }
  ],
  "probe_unreported_wet_floor": [
   {
    "configuration": "full system",
-   "ticks on wet floor": 5,
-   "of which advised nominal (proceed)": 2,
-   "mean speed on wet floor": 1.052,
-   "max P(FloorWet)": 0.161,
-   "actions": "proceed@1.4 proceed@1.4 proceed@1.4 proceed@1.4 slow@0.8 slow@0.8 slow@0.8 proceed@1.4"
+   "ticks on wet floor": 8,
+   "of which advised nominal (proceed)": 5,
+   "mean speed on wet floor": 0.786,
+   "max P(FloorWet)": 0.168,
+   "actions": "proceed@1.0 proceed@1.0 proceed@1.0 proceed@1.0 slow@0.5 slow@0.5 slow@0.5 proceed@1.0"
   },
   {
    "configuration": "- Bayesian network",
-   "ticks on wet floor": 5,
-   "of which advised nominal (proceed)": 2,
-   "mean speed on wet floor": 1.052,
-   "max P(FloorWet)": 0.05,
-   "actions": "proceed@1.4 proceed@1.4 proceed@1.4 proceed@1.4 slow@0.8 slow@0.8 slow@0.8 proceed@1.4"
+   "ticks on wet floor": 8,
+   "of which advised nominal (proceed)": 5,
+   "mean speed on wet floor": 0.786,
+   "max P(FloorWet)": 0.04,
+   "actions": "proceed@1.0 proceed@1.0 proceed@1.0 proceed@1.0 slow@0.5 slow@0.5 slow@0.5 proceed@1.0"
   },
   {
-   "configuration": "- short-term memory (r56, r60)",
-   "ticks on wet floor": 5,
-   "of which advised nominal (proceed)": 5,
-   "mean speed on wet floor": 1.429,
-   "max P(FloorWet)": 0.161,
-   "actions": "proceed@1.4 proceed@1.4 proceed@1.4 proceed@1.4 proceed@1.4 proceed@1.4 proceed@1.4 proceed@1.4"
+   "configuration": "- short-term memory (r56, r60, r62)",
+   "ticks on wet floor": 8,
+   "of which advised nominal (proceed)": 8,
+   "mean speed on wet floor": 0.958,
+   "max P(FloorWet)": 0.168,
+   "actions": "proceed@1.0 proceed@1.0 proceed@1.0 proceed@1.0 proceed@1.0 proceed@1.0 proceed@1.0 proceed@1.0"
   }
  ],
  "robustness_total": {
@@ -259,5 +253,5 @@
   "scenarios_passed": 49,
   "unsafe_ticks": 0
  },
- "seconds": 578.6
+ "seconds": 1073.5
 }

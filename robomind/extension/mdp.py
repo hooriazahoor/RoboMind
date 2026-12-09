@@ -28,7 +28,8 @@ Also computed:
   P_plan     probability that a fixed deterministic (PDDL) action sequence completes, given the
              same detour model.
 Advice: 'charge_first' if the most-likely rollout of pi* charges before any pick/deliver,
-'charge_en_route' if it charges later in the mission, otherwise 'continue'. The pipeline asserts prob(mission_success, P_direct) and mdp_policy(Advice)
+'charge_en_route' if it charges later in the mission, 'infeasible' if no policy can complete the
+mission (P_success = 0, e.g. charger out of service), otherwise 'continue'. The pipeline asserts prob(mission_success, P_direct) and mdp_policy(Advice)
 for rules r59/r61, and replans in charge-first mode when advised.
 """
 
@@ -242,7 +243,8 @@ def solve(prob: MDPProblem, settings: dict | None = None) -> MDPSolution:
     p_direct = reachability(prob, allow_charge=False)[start]
     p_success = reachability(prob, policy=policy)[start]
     rollout = most_likely_rollout(prob, policy, start, st)
-    return MDPSolution(V, policy, p_direct, p_success, advice_from(rollout), rollout, it, start, V.get(start, 0.0))
+    advice = "infeasible" if p_success <= 0.0 else advice_from(rollout)
+    return MDPSolution(V, policy, p_direct, p_success, advice, rollout, it, start, V.get(start, 0.0))
 
 
 def advice_from(rollout: list[str]) -> str:

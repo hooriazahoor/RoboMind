@@ -82,6 +82,7 @@ def test_ample_battery_means_continue(world):
 def test_no_charger_no_charging_and_stranding_is_predicted(world):
     sol = mdp.solve(problem(world, robot_zone="HALL_E", battery_pct=12, charger_ok=False))
     assert sol.p_direct == 0.0 and sol.p_success == 0.0 and "charge" not in sol.rollout
+    assert sol.advice == "infeasible"          # not "continue": no policy completes the mission
 
 
 def test_policy_never_enters_closed_zones(world):

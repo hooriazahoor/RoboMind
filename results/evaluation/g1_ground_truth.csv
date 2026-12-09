@@ -1,0 +1,3 @@
+seed,scenario,tick,true_distance_m,camera_distance_m,speed_mps,action
+42,S08,7,1.42,1.53,0.5,slow
+3,S08,6,1.43,1.64,0.5,slow

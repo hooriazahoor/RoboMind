@@ -1,9 +1,8 @@
 configuration,scenarios_passed,criteria_passed,unsafe_ticks,near_miss_ticks,mean_speed_mps,mean_tick_ms,p95_tick_ms,failed,ticks_changed_vs_full
-full system,10,23/23,0,0,0.744,208.9,360.4,-,-
-- ontology classes,8,19/23,0,0,0.859,208.5,395.6,"S07,S10",15
-- Bayesian network,10,23/23,0,0,0.744,413.8,751.0,-,0
-- HMM extension,10,23/23,0,0,0.744,495.6,826.1,-,0
-- fuzzy controller,10,23/23,0,0,0.774,459.3,769.6,-,31
-- planner status,8,20/23,0,0,0.819,391.6,737.6,"S04,S09",10
-"- short-term memory (r56, r60)",10,23/23,0,0,0.746,485.3,781.2,-,1
-- HMM and short-term memory,10,23/23,0,1,0.754,482.8,925.8,-,1
+full system,10,23/23,0,0,0.558,689.3,895.6,-,-
+- ontology classes,8,19/23,0,0,0.619,740.3,959.0,"S07,S10",10
+- Bayesian network,9,21/23,0,0,0.565,698.3,1116.3,S02,1
+- MDP extension,9,21/23,0,0,0.558,511.6,738.1,S05,6
+- fuzzy controller,9,21/23,0,0,0.588,686.7,1009.4,S07,38
+- planner status,8,20/23,0,0,0.609,706.3,994.2,"S04,S09",10
+"- short-term memory (r56, r60, r62)",9,21/23,0,0,0.583,705.0,1041.8,S07,4

@@ -86,5 +86,5 @@ Mission: fetch the medicine box from the bathroom and hand it to Alice in the li
 | S06 | 85 | b25 | ok | 1.000 | 1.000 | continue | False |
 | S07 | 80 | b23 | ok | 1.000 | 1.000 | continue | False |
 | S08 | 85 | b25 | ok | 1.000 | 1.000 | continue | False |
-| S09 | 12 | b0 | impossible | 0.000 | 0.000 | continue | False |
+| S09 | 12 | b0 | impossible | 0.000 | 0.000 | infeasible | False |
 | S10 | 70 | b20 | ok | 1.000 | 1.000 | continue | False |

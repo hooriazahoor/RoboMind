@@ -24,11 +24,11 @@ rm:CameraFault a owl:Class ;
             owl:hasValue rm:act_slow_down ;
             owl:onProperty rm:recoveredBy ],
         [ a owl:Restriction ;
-            owl:onProperty rm:disables ;
-            owl:someValuesFrom rm:PersonDetection ],
-        [ a owl:Restriction ;
             owl:hasValue rm:act_request_assistance ;
             owl:onProperty rm:recoveredBy ],
+        [ a owl:Restriction ;
+            owl:onProperty rm:disables ;
+            owl:someValuesFrom rm:PersonDetection ],
         rm:SafetyCriticalFault,
         rm:SensorFault .
 
@@ -72,11 +72,11 @@ rm:PetCrossing a owl:Class ;
 
 rm:PetTagFault a owl:Class ;
     rdfs:subClassOf [ a owl:Restriction ;
-            owl:hasValue rm:act_slow_down ;
-            owl:onProperty rm:recoveredBy ],
-        [ a owl:Restriction ;
             owl:onProperty rm:disables ;
             owl:someValuesFrom rm:PetDetection ],
+        [ a owl:Restriction ;
+            owl:hasValue rm:act_slow_down ;
+            owl:onProperty rm:recoveredBy ],
         rm:SensorFault .
 
 rm:PickTask a owl:Class ;
@@ -126,84 +126,84 @@ rm:decision_S01_0 a rm:Decision ;
     rm:actionName "proceed" ;
     rm:atTick 0 ;
     rm:inMission rm:mission_S01 ;
-    rm:justification "PROCEED at nominal speed at 0.96 m/s — rule r47: No exception applies: proceed at nominal speed." .
+    rm:justification "PROCEED at 0.96 m/s — rule r47: No exception applies: proceed at nominal speed." .
 
 rm:decision_S01_1 a rm:Decision ;
     rm:aboutRobot rm:dsr1 ;
     rm:actionName "proceed" ;
     rm:atTick 1 ;
     rm:inMission rm:mission_S01 ;
-    rm:justification "PROCEED at nominal speed at 0.96 m/s — rule r47: No exception applies: proceed at nominal speed." .
+    rm:justification "PROCEED at 0.96 m/s — rule r47: No exception applies: proceed at nominal speed." .
 
 rm:decision_S01_2 a rm:Decision ;
     rm:aboutRobot rm:dsr1 ;
     rm:actionName "proceed" ;
     rm:atTick 2 ;
     rm:inMission rm:mission_S01 ;
-    rm:justification "PROCEED at nominal speed at 0.96 m/s — rule r47: No exception applies: proceed at nominal speed." .
+    rm:justification "PROCEED at 0.96 m/s — rule r47: No exception applies: proceed at nominal speed." .
 
 rm:decision_S01_3 a rm:Decision ;
     rm:aboutRobot rm:dsr1 ;
     rm:actionName "proceed" ;
     rm:atTick 3 ;
     rm:inMission rm:mission_S01 ;
-    rm:justification "PROCEED at nominal speed at 0.96 m/s — rule r47: No exception applies: proceed at nominal speed." .
+    rm:justification "PROCEED at 0.96 m/s — rule r47: No exception applies: proceed at nominal speed." .
 
 rm:decision_S01_4 a rm:Decision ;
     rm:aboutRobot rm:dsr1 ;
     rm:actionName "proceed" ;
     rm:atTick 4 ;
     rm:inMission rm:mission_S01 ;
-    rm:justification "PROCEED at nominal speed at 0.96 m/s — rule r47: No exception applies: proceed at nominal speed." .
+    rm:justification "PROCEED at 0.96 m/s — rule r47: No exception applies: proceed at nominal speed." .
 
 rm:decision_S01_5 a rm:Decision ;
     rm:aboutRobot rm:dsr1 ;
     rm:actionName "proceed" ;
     rm:atTick 5 ;
     rm:inMission rm:mission_S01 ;
-    rm:justification "PROCEED at nominal speed at 0.96 m/s — rule r47: No exception applies: proceed at nominal speed." .
+    rm:justification "PROCEED at 0.96 m/s — rule r47: No exception applies: proceed at nominal speed." .
 
 rm:decision_S01_6 a rm:Decision ;
     rm:aboutRobot rm:dsr1 ;
     rm:actionName "proceed" ;
     rm:atTick 6 ;
     rm:inMission rm:mission_S01 ;
-    rm:justification "PROCEED at nominal speed at 0.96 m/s — rule r47: No exception applies: proceed at nominal speed." .
+    rm:justification "PROCEED at 0.96 m/s — rule r47: No exception applies: proceed at nominal speed." .
 
 rm:decision_S01_7 a rm:Decision ;
     rm:aboutRobot rm:dsr1 ;
     rm:actionName "proceed" ;
     rm:atTick 7 ;
     rm:inMission rm:mission_S01 ;
-    rm:justification "PROCEED at nominal speed at 0.96 m/s — rule r47: No exception applies: proceed at nominal speed." .
+    rm:justification "PROCEED at 0.96 m/s — rule r47: No exception applies: proceed at nominal speed." .
 
 rm:decision_S02_0 a rm:Decision ;
     rm:aboutRobot rm:dsr1 ;
     rm:actionName "proceed" ;
     rm:atTick 0 ;
     rm:inMission rm:mission_S02 ;
-    rm:justification "PROCEED at nominal speed at 0.96 m/s — rule r47: No exception applies: proceed at nominal speed." .
+    rm:justification "PROCEED at 0.96 m/s — rule r47: No exception applies: proceed at nominal speed." .
 
 rm:decision_S02_1 a rm:Decision ;
     rm:aboutRobot rm:dsr1 ;
     rm:actionName "proceed" ;
     rm:atTick 1 ;
     rm:inMission rm:mission_S02 ;
-    rm:justification "PROCEED at nominal speed at 0.96 m/s — rule r47: No exception applies: proceed at nominal speed." .
+    rm:justification "PROCEED at 0.96 m/s — rule r47: No exception applies: proceed at nominal speed." .
 
 rm:decision_S02_2 a rm:Decision ;
     rm:aboutRobot rm:dsr1 ;
     rm:actionName "proceed" ;
     rm:atTick 2 ;
     rm:inMission rm:mission_S02 ;
-    rm:justification "PROCEED at nominal speed at 0.96 m/s — rule r47: No exception applies: proceed at nominal speed." .
+    rm:justification "PROCEED at 0.96 m/s — rule r47: No exception applies: proceed at nominal speed." .
 
 rm:decision_S02_3 a rm:Decision ;
     rm:aboutRobot rm:dsr1 ;
     rm:actionName "proceed" ;
     rm:atTick 3 ;
     rm:inMission rm:mission_S02 ;
-    rm:justification "PROCEED at nominal speed at 0.96 m/s — rule r47: No exception applies: proceed at nominal speed." .
+    rm:justification "PROCEED at 0.96 m/s — rule r47: No exception applies: proceed at nominal speed." .
 
 rm:decision_S02_4 a rm:Decision ;
     rm:aboutRobot rm:dsr1 ;
@@ -418,14 +418,14 @@ rm:decision_S06_0 a rm:Decision ;
     rm:actionName "proceed" ;
     rm:atTick 0 ;
     rm:inMission rm:mission_S06 ;
-    rm:justification "PROCEED at nominal speed at 0.96 m/s — rule r47: No exception applies: proceed at nominal speed." .
+    rm:justification "PROCEED at 0.96 m/s — rule r47: No exception applies: proceed at nominal speed." .
 
 rm:decision_S06_1 a rm:Decision ;
     rm:aboutRobot rm:dsr1 ;
     rm:actionName "proceed" ;
     rm:atTick 1 ;
     rm:inMission rm:mission_S06 ;
-    rm:justification "PROCEED at nominal speed at 0.96 m/s — rule r47: No exception applies: proceed at nominal speed." .
+    rm:justification "PROCEED at 0.96 m/s — rule r47: No exception applies: proceed at nominal speed." .
 
 rm:decision_S06_2 a rm:Decision ;
     rm:aboutRobot rm:dsr1 ;
@@ -480,21 +480,21 @@ rm:decision_S07_0 a rm:Decision ;
     rm:actionName "proceed" ;
     rm:atTick 0 ;
     rm:inMission rm:mission_S07 ;
-    rm:justification "PROCEED at nominal speed at 0.96 m/s — rule r47: No exception applies: proceed at nominal speed." .
+    rm:justification "PROCEED at 0.96 m/s — rule r47: No exception applies: proceed at nominal speed." .
 
 rm:decision_S07_1 a rm:Decision ;
     rm:aboutRobot rm:dsr1 ;
     rm:actionName "proceed" ;
     rm:atTick 1 ;
     rm:inMission rm:mission_S07 ;
-    rm:justification "PROCEED at nominal speed at 0.96 m/s — rule r47: No exception applies: proceed at nominal speed." .
+    rm:justification "PROCEED at 0.96 m/s — rule r47: No exception applies: proceed at nominal speed." .
 
 rm:decision_S07_2 a rm:Decision ;
     rm:aboutRobot rm:dsr1 ;
     rm:actionName "proceed" ;
     rm:atTick 2 ;
     rm:inMission rm:mission_S07 ;
-    rm:justification "PROCEED at nominal speed at 0.96 m/s — rule r47: No exception applies: proceed at nominal speed." .
+    rm:justification "PROCEED at 0.96 m/s — rule r47: No exception applies: proceed at nominal speed." .
 
 rm:decision_S07_3 a rm:Decision ;
     rm:aboutRobot rm:dsr1 ;
@@ -517,42 +517,42 @@ rm:decision_S07_5 a rm:Decision ;
     rm:actionName "proceed" ;
     rm:atTick 5 ;
     rm:inMission rm:mission_S07 ;
-    rm:justification "PROCEED at nominal speed at 0.96 m/s — rule r47: No exception applies: proceed at nominal speed." .
+    rm:justification "PROCEED at 0.96 m/s — rule r47: No exception applies: proceed at nominal speed." .
 
 rm:decision_S07_6 a rm:Decision ;
     rm:aboutRobot rm:dsr1 ;
     rm:actionName "proceed" ;
     rm:atTick 6 ;
     rm:inMission rm:mission_S07 ;
-    rm:justification "PROCEED at nominal speed at 0.96 m/s — rule r47: No exception applies: proceed at nominal speed." .
+    rm:justification "PROCEED at 0.96 m/s — rule r47: No exception applies: proceed at nominal speed." .
 
 rm:decision_S07_7 a rm:Decision ;
     rm:aboutRobot rm:dsr1 ;
     rm:actionName "proceed" ;
     rm:atTick 7 ;
     rm:inMission rm:mission_S07 ;
-    rm:justification "PROCEED at nominal speed at 0.96 m/s — rule r47: No exception applies: proceed at nominal speed." .
+    rm:justification "PROCEED at 0.96 m/s — rule r47: No exception applies: proceed at nominal speed." .
 
 rm:decision_S07_8 a rm:Decision ;
     rm:aboutRobot rm:dsr1 ;
     rm:actionName "proceed" ;
     rm:atTick 8 ;
     rm:inMission rm:mission_S07 ;
-    rm:justification "PROCEED at nominal speed at 0.96 m/s — rule r47: No exception applies: proceed at nominal speed." .
+    rm:justification "PROCEED at 0.96 m/s — rule r47: No exception applies: proceed at nominal speed." .
 
 rm:decision_S07_9 a rm:Decision ;
     rm:aboutRobot rm:dsr1 ;
     rm:actionName "proceed" ;
     rm:atTick 9 ;
     rm:inMission rm:mission_S07 ;
-    rm:justification "PROCEED at nominal speed at 0.96 m/s — rule r47: No exception applies: proceed at nominal speed." .
+    rm:justification "PROCEED at 0.96 m/s — rule r47: No exception applies: proceed at nominal speed." .
 
 rm:decision_S08_0 a rm:Decision ;
     rm:aboutRobot rm:dsr1 ;
     rm:actionName "proceed" ;
     rm:atTick 0 ;
     rm:inMission rm:mission_S08 ;
-    rm:justification "PROCEED at nominal speed at 0.66 m/s — rule r47: No exception applies: proceed at nominal speed." .
+    rm:justification "PROCEED at 0.66 m/s — rule r47: No exception applies: proceed at nominal speed." .
 
 rm:decision_S08_1 a rm:Decision ;
     rm:aboutRobot rm:dsr1 ;
@@ -3688,13 +3688,13 @@ rm:DomesticServiceRobot a owl:Class ;
     rdfs:comment "Mobile servant robot that fetches and carries household objects for residents."@en ;
     rdfs:subClassOf [ a owl:Restriction ;
             owl:onProperty rm:hasActuator ;
-            owl:someValuesFrom rm:Manipulator ],
+            owl:someValuesFrom rm:Brake ],
         [ a owl:Restriction ;
             owl:onProperty rm:hasSensor ;
             owl:someValuesFrom rm:LiDAR ],
         [ a owl:Restriction ;
             owl:onProperty rm:hasActuator ;
-            owl:someValuesFrom rm:Brake ],
+            owl:someValuesFrom rm:Manipulator ],
         rm:ServiceRobot .
 
 rm:Drinkware a owl:Class ;
@@ -3725,11 +3725,11 @@ rm:LaundryContainer a owl:Class ;
 
 rm:LidarFault a owl:Class ;
     rdfs:subClassOf [ a owl:Restriction ;
-            owl:hasValue rm:act_slow_down ;
-            owl:onProperty rm:recoveredBy ],
-        [ a owl:Restriction ;
             owl:onProperty rm:disables ;
             owl:someValuesFrom rm:ObstacleDetection ],
+        [ a owl:Restriction ;
+            owl:hasValue rm:act_slow_down ;
+            owl:onProperty rm:recoveredBy ],
         [ a owl:Restriction ;
             owl:hasValue rm:act_request_assistance ;
             owl:onProperty rm:recoveredBy ],
@@ -3968,11 +3968,11 @@ rm:Bathroom a owl:Class ;
 
 rm:BatteryMonitor a owl:Class ;
     rdfs:subClassOf [ a owl:Restriction ;
-            owl:hasValue rm:cap_energy_sensing ;
-            owl:onProperty rm:providesCapability ],
-        [ a owl:Restriction ;
             owl:onProperty rm:providesCapability ;
             owl:someValuesFrom rm:EnergySensing ],
+        [ a owl:Restriction ;
+            owl:hasValue rm:cap_energy_sensing ;
+            owl:onProperty rm:providesCapability ],
         rm:Sensor .
 
 rm:Bedroom a owl:Class ;
@@ -4050,11 +4050,11 @@ rm:Pet a owl:Class ;
 rm:PetTagReceiver a owl:Class ;
     rdfs:comment "Receives pet collar-tag (BLE) positions and headings from the home hub."@en ;
     rdfs:subClassOf [ a owl:Restriction ;
-            owl:onProperty rm:providesCapability ;
-            owl:someValuesFrom rm:PetDetection ],
-        [ a owl:Restriction ;
             owl:hasValue rm:cap_pet_detection ;
             owl:onProperty rm:providesCapability ],
+        [ a owl:Restriction ;
+            owl:onProperty rm:providesCapability ;
+            owl:someValuesFrom rm:PetDetection ],
         rm:Sensor .
 
 rm:Recharge a owl:Class ;
@@ -4177,11 +4177,11 @@ rm:ChargingStation a owl:Class ;
 
 rm:LiDAR a owl:Class ;
     rdfs:subClassOf [ a owl:Restriction ;
-            owl:hasValue rm:cap_obstacle_detection ;
-            owl:onProperty rm:providesCapability ],
-        [ a owl:Restriction ;
             owl:onProperty rm:providesCapability ;
             owl:someValuesFrom rm:ObstacleDetection ],
+        [ a owl:Restriction ;
+            owl:hasValue rm:cap_obstacle_detection ;
+            owl:onProperty rm:providesCapability ],
         rm:Sensor .
 
 rm:ObstacleDetection a owl:Class ;
@@ -4444,20 +4444,20 @@ rm:Observation a owl:Class ;
     rdfs:subClassOf owl:Thing .
 
 [] a owl:AllDisjointClasses ;
+    owl:members ( rm:Kitchen rm:LivingRoom rm:Bedroom rm:Bathroom rm:UtilityRoom ) .
+
+[] a owl:AllDisjointClasses ;
     owl:members ( rm:Robot rm:Human rm:Animal ) .
 
 [] a owl:AllDisjointClasses ;
     owl:members ( rm:LiDAR rm:Camera rm:PetTagReceiver rm:BatteryMonitor rm:WheelOdometry ) .
 
 [] a owl:AllDisjointClasses ;
-    owl:members ( rm:Kitchen rm:LivingRoom rm:Bedroom rm:Bathroom rm:UtilityRoom ) .
-
-[] a owl:AllDisjointClasses ;
-    owl:members ( rm:Room rm:Passage rm:ChargingZone rm:StairLanding ) .
-
-[] a owl:AllDisjointClasses ;
     owl:members ( rm:Hallway rm:Junction rm:Doorway ) .
 
 [] a owl:AllDisjointClasses ;
     owl:members ( rm:Stop rm:SlowDown rm:Reroute rm:KeepOut rm:Recharge rm:Wait rm:RequestAssistance rm:AbandonTask ) .
+
+[] a owl:AllDisjointClasses ;
+    owl:members ( rm:Room rm:Passage rm:ChargingZone rm:StairLanding ) .
 
