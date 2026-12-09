@@ -1,20 +1,22 @@
-"""Mamdani fuzzy controller for the AMR's safe speed (scikit-fuzzy), plus a crisp baseline.
+"""Mamdani fuzzy controller for the domestic service robot's safe speed (scikit-fuzzy), plus a
+crisp baseline.
 
 Inputs
-  obstacle_distance  m, 0-10   nearest obstacle/person on the path (LiDAR/camera)
+  obstacle_distance  m, 0-8    nearest obstacle/person/pet on the path (LiDAR/camera)
   floor_slip         0-1       P(FloorWet) from the Bayesian network
-  payload            kg, 0-100
+  payload            kg, 0-10  (carried item: a mug, a medicine box, a laundry basket)
 Output
-  safe_speed         m/s, 0-1.5  (centroid defuzzification)
+  safe_speed         m/s, 0-1.0  (centroid defuzzification)
 
 Membership-function justification (see docs/fuzzy_design.md for the full argument):
-  * distance: stopping distance at nominal speed is 1.26 m (assumptions A3-A5) -> "near" is fully
-    true up to 1.0 m and gone by 2.5 m; "far" starts at the 5 m caution distance (G2) region.
+  * distance: stopping distance at maximum speed is 0.93 m (assumptions A3-A5) -> "near" is
+    fully true up to 0.6 m and gone by 1.5 m (the G1 person-stop distance); "far" starts at
+    the 3 m caution distance (G2) region and is complete at 4 m.
   * floor_slip: the BN posterior is a belief, so "dry"/"wet" cross 0.5 where the rule layer's
     threshold sits; "damp" covers the uncertain middle.
-  * payload: "heavy" reaches 0.5 membership at 70 kg (assumption A6); max payload is 100 kg.
-  * speed: "cruise" peaks at the 1.2 m/s nominal speed, "slow" at the 0.8 m/s reduced ceiling,
-    "creep" at the 0.3 m/s creep ceiling (A8).
+  * payload: "heavy" reaches 0.5 membership at 5 kg (assumption A6); max payload is 10 kg.
+  * speed: "cruise" peaks at the 0.8 m/s nominal speed, "slow" at the 0.5 m/s reduced ceiling,
+    "creep" at the 0.2 m/s creep ceiling (A8).
 """
 
 from __future__ import annotations
@@ -25,21 +27,21 @@ import numpy as np
 import skfuzzy as fuzz
 from skfuzzy import control as ctrl
 
-DIST = np.arange(0, 10.01, 0.05)
+DIST = np.arange(0, 8.001, 0.02)
 SLIP = np.arange(0, 1.001, 0.01)
-LOAD = np.arange(0, 100.1, 0.5)
-SPEED = np.arange(0, 1.501, 0.01)
+LOAD = np.arange(0, 10.001, 0.05)
+SPEED = np.arange(0, 1.0001, 0.005)
 
 MF = {
-    "obstacle_distance": {"near": ("trap", [0, 0, 1.0, 2.5]), "medium": ("tri", [1.5, 3.5, 6.0]),
-                          "far": ("trap", [4.5, 7.0, 10, 10])},
+    "obstacle_distance": {"near": ("trap", [0, 0, 0.6, 1.5]), "medium": ("tri", [1.0, 2.0, 3.5]),
+                          "far": ("trap", [2.5, 4.0, 8, 8])},
     "floor_slip": {"dry": ("trap", [0, 0, 0.15, 0.4]), "damp": ("tri", [0.2, 0.5, 0.8]),
                    "wet": ("trap", [0.6, 0.85, 1, 1])},
-    "payload": {"light": ("trap", [0, 0, 20, 40]), "medium": ("tri", [25, 50, 75]),
-                "heavy": ("trap", [60, 80, 100, 100])},
-    "safe_speed": {"stop": ("trap", [0, 0, 0.05, 0.2]), "creep": ("tri", [0.1, 0.3, 0.5]),
-                   "slow": ("tri", [0.5, 0.8, 1.1]), "cruise": ("tri", [1.0, 1.2, 1.4]),
-                   "fast": ("trap", [1.3, 1.45, 1.5, 1.5])},
+    "payload": {"light": ("trap", [0, 0, 1.5, 3]), "medium": ("tri", [2, 4, 6]),
+                "heavy": ("trap", [4, 6, 10, 10])},
+    "safe_speed": {"stop": ("trap", [0, 0, 0.03, 0.12]), "creep": ("tri", [0.08, 0.2, 0.32]),
+                   "slow": ("tri", [0.3, 0.5, 0.7]), "cruise": ("tri", [0.65, 0.8, 0.95]),
+                   "fast": ("trap", [0.88, 0.97, 1.0, 1.0])},
 }
 UNIVERSE = {"obstacle_distance": DIST, "floor_slip": SLIP, "payload": LOAD, "safe_speed": SPEED}
 
@@ -116,7 +118,7 @@ class FuzzyResult:
 
 class FuzzySpeedController:
     # Conservative values used when an input is unknown (assignment rule: safe fallback).
-    MISSING_DEFAULTS = {"obstacle_distance": 2.0, "floor_slip": 0.5, "payload": 100.0}
+    MISSING_DEFAULTS = {"obstacle_distance": 1.2, "floor_slip": 0.5, "payload": 10.0}
 
     def __init__(self):
         self.system = _build_system()
@@ -147,11 +149,11 @@ class FuzzySpeedController:
 
 def crisp_speed(obstacle_distance: float, floor_slip: float, payload: float) -> float:
     """Crisp threshold baseline (what a hand-tuned state machine would do)."""
-    if obstacle_distance < 2.0:
+    if obstacle_distance < 1.2:
         return 0.0
-    wet, heavy = floor_slip >= 0.5, payload >= 70
+    wet, heavy = floor_slip >= 0.5, payload >= 5.0
     if wet and heavy:
-        return 0.3
-    if obstacle_distance < 5.0 or wet or heavy:
-        return 0.8
-    return 1.5
+        return 0.2
+    if obstacle_distance < 3.0 or wet or heavy:
+        return 0.5
+    return 1.0
