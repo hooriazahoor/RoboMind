@@ -43,11 +43,11 @@ from SYNTHETIC simulator logs move away from them.
 | EA-4 | P(LidarFault) | 0.02 (dirty window, or a scan plane above a crawling child or a small pet) |
 | EA-5 | P(FloorWet) | 0.04 (spills, mopping, a wet bathroom floor) |
 | EA-6 | P(CameraPerson \| PersonInPath) | recall 0.90, false positives 0.05 |
-| EA-7 | P(LidarObstacle \| Person, Pet, Fault) | healthy: 0.95 hit, 0.03 ghost. Faulty: person 0.20, pet 0.30 |
+| EA-7 | P(LidarObstacle \| Person, Pet, Fault) | healthy: person 0.95, nearby pet 0.50 (on the path about half the time), 0.03 ghost. Faulty: person 0.20, pet 0.15 |
 | EA-8 | P(PetTag \| PetNear) | 0.95 / 0.02 (BLE collar tag) |
 | EA-9 | P(WetReport \| FloorWet) | 0.60 / 0.01 (residents report a spill through the home app) |
 | EA-10 | P(WheelSlip \| FloorWet) | 0.60 / 0.05 |
-| EA-11 | P(CollisionRisk \| Person, Pet, Wet) | expert table; a person dominates |
+| EA-11 | P(CollisionRisk \| Person, Pet, Wet) | expert table; a person dominates, a pet and a wet floor add |
 
 ## MDP extension parameters (EA-12, EA-13)
 

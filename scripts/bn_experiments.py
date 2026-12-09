@@ -41,28 +41,28 @@ SEED = config.global_seed()
 N_DATA = 5000
 
 QUERIES = {
-    "Q_A": ("PersonInPath", "yes", {"CameraPerson": "yes", "LidarObstacle": "yes", "ZoneTraffic": "vehicle_only"},
-            "P(PersonInPath=yes | camera=yes, lidar=yes, vehicle-only lane)  [S02-like]"),
-    "Q_B": ("LidarFault", "yes", {"CameraPerson": "yes", "LidarObstacle": "no", "ZoneTraffic": "shared"},
-            "P(LidarFault=yes | camera=yes, lidar=no, shared zone)  [S08-like, explaining away]"),
+    "Q_A": ("PersonInPath", "yes", {"CameraPerson": "yes", "LidarObstacle": "yes", "ZoneActivity": "transit"},
+            "P(PersonInPath=yes | camera=yes, lidar=yes, transit hallway)  [S02-like]"),
+    "Q_B": ("LidarFault", "yes", {"CameraPerson": "yes", "LidarObstacle": "no", "ZoneActivity": "transit"},
+            "P(LidarFault=yes | camera=yes, lidar=no, transit hallway)  [S08-like, explaining away]"),
 }
 
 D_SEP = [
     ("CameraPerson", "LidarFault", [], "collider LidarObstacle unobserved: path blocked"),
     ("CameraPerson", "LidarFault", ["LidarObstacle"], "observing the collider LidarObstacle opens the path (explaining away)"),
     ("WheelSlip", "WetReport", ["FloorWet"], "common cause FloorWet observed: path blocked"),
-    ("PersonInPath", "ForkliftNear", ["ZoneTraffic"], "common cause ZoneTraffic observed: path blocked"),
-    ("PersonInPath", "ForkliftNear", ["ZoneTraffic", "CollisionRisk"], "collider CollisionRisk observed: path opens again"),
+    ("PersonInPath", "PetNear", ["ZoneActivity"], "common cause ZoneActivity observed: path blocked"),
+    ("PersonInPath", "PetNear", ["ZoneActivity", "CollisionRisk"], "collider CollisionRisk observed: path opens again"),
 ]
 
 
 def draw_structure(model) -> None:
     g = nx.DiGraph(model.edges())
-    pos = {"ZoneTraffic": (0, 3), "PersonInPath": (-1.5, 2), "ForkliftNear": (1.5, 2), "LidarFault": (3.2, 2),
+    pos = {"ZoneActivity": (0, 3), "PersonInPath": (-1.5, 2), "PetNear": (1.5, 2), "LidarFault": (3.2, 2),
            "FloorWet": (-3.6, 2), "CameraPerson": (-2.4, 0.8), "LidarObstacle": (1.0, 0.8),
-           "BeaconForklift": (2.8, 0.8), "CollisionRisk": (-0.6, 0.8), "WetReport": (-4.4, 0.8),
+           "PetTag": (2.8, 0.8), "CollisionRisk": (-0.6, 0.8), "WetReport": (-4.4, 0.8),
            "WheelSlip": (-3.4, -0.2)}
-    hidden = {"PersonInPath", "ForkliftNear", "LidarFault", "FloorWet"}
+    hidden = {"PersonInPath", "PetNear", "LidarFault", "FloorWet"}
     colors = ["#f6c177" if n in hidden else "#9ccfd8" if n != "CollisionRisk" else "#eb6f92" for n in g.nodes]
     plt.figure(figsize=(11, 5.5))
     nx.draw_networkx(g, pos, node_color=colors, node_size=2600, font_size=8, arrowsize=16, edge_color="#555")
@@ -160,19 +160,22 @@ def learning_experiment(expert, data: pd.DataFrame) -> tuple[pd.DataFrame, dict]
         "P(CameraPerson=yes | PersonInPath=yes)": [p(expert, "CameraPerson", "yes", PersonInPath="yes"),
             p(small, "CameraPerson", "yes", PersonInPath="yes"), p(small_b, "CameraPerson", "yes", PersonInPath="yes"),
             p(reference, "CameraPerson", "yes", PersonInPath="yes")],
-        "P(PersonInPath=yes | ZoneTraffic=shared)": [p(expert, "PersonInPath", "yes", ZoneTraffic="shared"),
-            p(small, "PersonInPath", "yes", ZoneTraffic="shared"), p(small_b, "PersonInPath", "yes", ZoneTraffic="shared"),
-            p(reference, "PersonInPath", "yes", ZoneTraffic="shared")],
+        "P(PersonInPath=yes | ZoneActivity=activity)": [p(expert, "PersonInPath", "yes", ZoneActivity="activity"),
+            p(small, "PersonInPath", "yes", ZoneActivity="activity"), p(small_b, "PersonInPath", "yes", ZoneActivity="activity"),
+            p(reference, "PersonInPath", "yes", ZoneActivity="activity")],
+        "P(PetNear=yes | ZoneActivity=transit)": [p(expert, "PetNear", "yes", ZoneActivity="transit"),
+            p(small, "PetNear", "yes", ZoneActivity="transit"), p(small_b, "PetNear", "yes", ZoneActivity="transit"),
+            p(reference, "PetNear", "yes", ZoneActivity="transit")],
         "P(LidarFault=yes)": [p(expert, "LidarFault", "yes"), p(small, "LidarFault", "yes"),
             p(small_b, "LidarFault", "yes"), p(reference, "LidarFault", "yes")],
         "P(WetReport=yes | FloorWet=yes)": [p(expert, "WetReport", "yes", FloorWet="yes"),
             p(small, "WetReport", "yes", FloorWet="yes"), p(small_b, "WetReport", "yes", FloorWet="yes"),
             p(reference, "WetReport", "yes", FloorWet="yes")],
-        "P(LidarObstacle=yes | Person=yes, Forklift=no, LidarFault=yes)": [
-            p(expert, "LidarObstacle", "yes", PersonInPath="yes", ForkliftNear="no", LidarFault="yes"),
-            p(small, "LidarObstacle", "yes", PersonInPath="yes", ForkliftNear="no", LidarFault="yes"),
-            p(small_b, "LidarObstacle", "yes", PersonInPath="yes", ForkliftNear="no", LidarFault="yes"),
-            p(reference, "LidarObstacle", "yes", PersonInPath="yes", ForkliftNear="no", LidarFault="yes")],
+        "P(LidarObstacle=yes | Person=yes, Pet=no, LidarFault=yes)": [
+            p(expert, "LidarObstacle", "yes", PersonInPath="yes", PetNear="no", LidarFault="yes"),
+            p(small, "LidarObstacle", "yes", PersonInPath="yes", PetNear="no", LidarFault="yes"),
+            p(small_b, "LidarObstacle", "yes", PersonInPath="yes", PetNear="no", LidarFault="yes"),
+            p(reference, "LidarObstacle", "yes", PersonInPath="yes", PetNear="no", LidarFault="yes")],
     }
     return df, params
 
@@ -211,7 +214,7 @@ def main() -> None:
     md += [f"- **{k}** — {v}" for k, v in CPT_SOURCES.items()]
     md += ["", "## Independence assumptions", "",
            "Each node is conditionally independent of its non-descendants given its parents (local Markov property). In particular:",
-           "- the four hidden causes are independent a priori, except PersonInPath and ForkliftNear, which share the parent ZoneTraffic;",
+           "- the four hidden causes are independent a priori, except PersonInPath and PetNear, which share the parent ZoneActivity;",
            "- every sensor depends only on the cause(s) it measures (camera ⟂ everything else | PersonInPath);",
            "- WetReport and WheelSlip are independent given FloorWet (two independent measurement channels).", "",
            "## d-separation examples", "", "| A | B | given | d-separated? | reason |", "|---|---|---|---|---|"]

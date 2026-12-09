@@ -6,22 +6,22 @@ Network: 11 nodes, 12 edges. Seed 42. Training data: 5000 SYNTHETIC simulator ro
 
 ## CPT sources (stated expert assumptions)
 
-- **ZoneTraffic** — EA-1: uninformative prior 0.5/0.5; always observed from the ontology in practice.
-- **PersonInPath** — EA-2: a person is in the path 15 % of the time in pedestrian-shared zones, 2 % in vehicle-only lanes (pedestrians should not be there but sometimes are).
-- **ForkliftNear** — EA-3: forklifts are near 20 % of the time in vehicle lanes, 5 % in shared zones.
-- **LidarFault** — EA-4: a LiDAR fault (dirty window, low-reflectivity target, cable) affects 2 % of ticks.
-- **FloorWet** — EA-5: floor wet 5 % of the time (cleaning, spills, condensation near dock doors).
+- **ZoneActivity** — EA-1: uninformative prior 0.5/0.5; always observed from the ontology in practice.
+- **PersonInPath** — EA-2: a person is in the robot's path 20 % of the time in resident activity zones (kitchen, living room, bedroom, bathroom) and 5 % in transit zones (hallways, dock).
+- **PetNear** — EA-3: a pet is within 4 m 15 % of the time in activity zones (where people are, pets follow) and 10 % in transit zones.
+- **LidarFault** — EA-4: a LiDAR fault (dirty window, or a scan plane above a crawling child or a small pet) affects 2 % of ticks.
+- **FloorWet** — EA-5: floor wet 4 % of the time (spills, mopping, a wet bathroom floor).
 - **CameraPerson** — EA-6: person detector recall 0.90, false-positive rate 0.05 (typical of an embedded CNN person detector; deliberately not the simulator's own values).
-- **LidarObstacle** — EA-7: a healthy LiDAR returns a person/forklift on the path with p=0.95 and gives a spurious return 3 % of the time; a faulty LiDAR sees people only 20 % of the time (dark clothing) and forklifts 60 % (large metal targets).
-- **BeaconForklift** — EA-8: UWB beacon detection 0.95 when near, false alarm 0.02.
-- **WetReport** — EA-9: staff report 70 % of wet floors; 1 % stale/false reports.
-- **WheelSlip** — EA-10: wheel slip detected on 60 % of wet ticks, 5 % of dry ticks (turning, bumps).
-- **CollisionRisk** — EA-11: risk table by expert judgement: a person in the path dominates, a forklift adds, a wet floor adds (longer braking distance).
+- **LidarObstacle** — EA-7: a healthy LiDAR returns a person on the path with p=0.95, a nearby pet 0.50 (a pet within 4 m is on the path about half the time) and a spurious return 3 % of the time; a faulty LiDAR sees people only 20 % and pets 15 % of the time (low, dark targets below the scan plane).
+- **PetTag** — EA-8: BLE collar tag detection 0.95 when the pet is near, false alarm 0.02.
+- **WetReport** — EA-9: residents report 60 % of wet floors through the home app; 1 % stale/false reports.
+- **WheelSlip** — EA-10: wheel slip detected on 60 % of wet ticks, 5 % of dry ticks (rugs, thresholds).
+- **CollisionRisk** — EA-11: risk table by expert judgement: a person in the path dominates, a nearby pet adds, a wet floor adds (longer braking distance).
 
 ## Independence assumptions
 
 Each node is conditionally independent of its non-descendants given its parents (local Markov property). In particular:
-- the four hidden causes are independent a priori, except PersonInPath and ForkliftNear, which share the parent ZoneTraffic;
+- the four hidden causes are independent a priori, except PersonInPath and PetNear, which share the parent ZoneActivity;
 - every sensor depends only on the cause(s) it measures (camera ⟂ everything else | PersonInPath);
 - WetReport and WheelSlip are independent given FloorWet (two independent measurement channels).
 
@@ -32,42 +32,42 @@ Each node is conditionally independent of its non-descendants given its parents 
 | CameraPerson | LidarFault | ∅ | **True** | collider LidarObstacle unobserved: path blocked |
 | CameraPerson | LidarFault | LidarObstacle | **False** | observing the collider LidarObstacle opens the path (explaining away) |
 | WheelSlip | WetReport | FloorWet | **True** | common cause FloorWet observed: path blocked |
-| PersonInPath | ForkliftNear | ZoneTraffic | **True** | common cause ZoneTraffic observed: path blocked |
-| PersonInPath | ForkliftNear | ZoneTraffic, CollisionRisk | **False** | collider CollisionRisk observed: path opens again |
+| PersonInPath | PetNear | ZoneActivity | **True** | common cause ZoneActivity observed: path blocked |
+| PersonInPath | PetNear | ZoneActivity, CollisionRisk | **False** | collider CollisionRisk observed: path opens again |
 
 ## Exact (variable elimination) vs sampling
 
-- **Q_A**: P(PersonInPath=yes | camera=yes, lidar=yes, vehicle-only lane)  [S02-like]
-- **Q_B**: P(LidarFault=yes | camera=yes, lidar=no, shared zone)  [S08-like, explaining away]
+- **Q_A**: P(PersonInPath=yes | camera=yes, lidar=yes, transit hallway)  [S02-like]
+- **Q_B**: P(LidarFault=yes | camera=yes, lidar=no, transit hallway)  [S08-like, explaining away]
 
 ![exact vs sampling](exact_vs_sampling.png)
 
 | query | method | N | exact | mean abs error | sd | seconds |
 |---|---|---|---|---|---|---|
-| Q_A | likelihood_weighting | 100 | 0.6179 | 0.2791 | 0.2766 | 0.200 |
-| Q_A | likelihood_weighting | 300 | 0.6179 | 0.0429 | 0.0320 | 0.052 |
-| Q_A | likelihood_weighting | 1000 | 0.6179 | 0.0517 | 0.0281 | 0.039 |
-| Q_A | likelihood_weighting | 3000 | 0.6179 | 0.0170 | 0.0199 | 0.060 |
-| Q_A | likelihood_weighting | 10000 | 0.6179 | 0.0153 | 0.0110 | 0.152 |
-| Q_A | likelihood_weighting | 30000 | 0.6179 | 0.0122 | 0.0060 | 0.412 |
-| Q_A | rejection | 100 | 0.6179 | 0.0304 | 0.0223 | 0.228 |
-| Q_A | rejection | 300 | 0.6179 | 0.0248 | 0.0148 | 0.465 |
-| Q_A | rejection | 1000 | 0.6179 | 0.0132 | 0.0068 | 1.477 |
-| Q_A | rejection | 3000 | 0.6179 | 0.0056 | 0.0060 | 5.299 |
-| Q_A | rejection | 10000 | 0.6179 | 0.0039 | 0.0015 | 16.934 |
-| Q_A | rejection | 30000 | 0.6179 | 0.0012 | 0.0010 | 56.453 |
-| Q_B | likelihood_weighting | 100 | 0.0595 | 0.0425 | 0.0117 | 0.037 |
-| Q_B | likelihood_weighting | 300 | 0.0595 | 0.0421 | 0.0218 | 0.039 |
-| Q_B | likelihood_weighting | 1000 | 0.0595 | 0.0224 | 0.0157 | 0.050 |
-| Q_B | likelihood_weighting | 3000 | 0.0595 | 0.0077 | 0.0058 | 0.071 |
-| Q_B | likelihood_weighting | 10000 | 0.0595 | 0.0073 | 0.0057 | 0.145 |
-| Q_B | likelihood_weighting | 30000 | 0.0595 | 0.0051 | 0.0024 | 0.390 |
-| Q_B | rejection | 100 | 0.0595 | 0.0241 | 0.0164 | 0.116 |
-| Q_B | rejection | 300 | 0.0595 | 0.0112 | 0.0082 | 0.251 |
-| Q_B | rejection | 1000 | 0.0595 | 0.0045 | 0.0024 | 0.710 |
-| Q_B | rejection | 3000 | 0.0595 | 0.0036 | 0.0015 | 2.177 |
-| Q_B | rejection | 10000 | 0.0595 | 0.0009 | 0.0004 | 7.557 |
-| Q_B | rejection | 30000 | 0.0595 | 0.0013 | 0.0009 | 28.550 |
+| Q_A | likelihood_weighting | 100 | 0.9209 | 0.0364 | 0.0386 | 0.220 |
+| Q_A | likelihood_weighting | 300 | 0.9209 | 0.0179 | 0.0038 | 0.041 |
+| Q_A | likelihood_weighting | 1000 | 0.9209 | 0.0073 | 0.0039 | 0.056 |
+| Q_A | likelihood_weighting | 3000 | 0.9209 | 0.0042 | 0.0040 | 0.083 |
+| Q_A | likelihood_weighting | 10000 | 0.9209 | 0.0027 | 0.0019 | 0.193 |
+| Q_A | likelihood_weighting | 30000 | 0.9209 | 0.0030 | 0.0017 | 0.512 |
+| Q_A | rejection | 100 | 0.9209 | 0.0275 | 0.0114 | 0.158 |
+| Q_A | rejection | 300 | 0.9209 | 0.0092 | 0.0041 | 0.401 |
+| Q_A | rejection | 1000 | 0.9209 | 0.0086 | 0.0043 | 1.090 |
+| Q_A | rejection | 3000 | 0.9209 | 0.0072 | 0.0035 | 2.936 |
+| Q_A | rejection | 10000 | 0.9209 | 0.0013 | 0.0009 | 9.709 |
+| Q_A | rejection | 30000 | 0.9209 | 0.0004 | 0.0002 | 34.603 |
+| Q_B | likelihood_weighting | 100 | 0.0346 | 0.0184 | 0.0103 | 0.027 |
+| Q_B | likelihood_weighting | 300 | 0.0346 | 0.0248 | 0.0142 | 0.031 |
+| Q_B | likelihood_weighting | 1000 | 0.0346 | 0.0175 | 0.0018 | 0.049 |
+| Q_B | likelihood_weighting | 3000 | 0.0346 | 0.0066 | 0.0039 | 0.066 |
+| Q_B | likelihood_weighting | 10000 | 0.0346 | 0.0045 | 0.0030 | 0.183 |
+| Q_B | likelihood_weighting | 30000 | 0.0346 | 0.0035 | 0.0019 | 0.500 |
+| Q_B | rejection | 100 | 0.0346 | 0.0169 | 0.0101 | 0.180 |
+| Q_B | rejection | 300 | 0.0346 | 0.0117 | 0.0114 | 0.387 |
+| Q_B | rejection | 1000 | 0.0346 | 0.0075 | 0.0050 | 1.153 |
+| Q_B | rejection | 3000 | 0.0346 | 0.0011 | 0.0008 | 3.376 |
+| Q_B | rejection | 10000 | 0.0346 | 0.0015 | 0.0012 | 12.539 |
+| Q_B | rejection | 30000 | 0.0346 | 0.0006 | 0.0004 | 37.944 |
 
 ## Learning parameters from small data
 
@@ -77,18 +77,18 @@ Reference = MLE on all 5000 rows. Each cell averages 5 random subsets.
 
 | rows | estimator | mean CPT error vs reference | entries exactly 0 or 1 | Q_A | Q_B |
 |---|---|---|---|---|---|
-| 25 | mle | 0.0969 | 31.8 | 0.500 ± 0.500 (1/5 runs undefined) | 0.424 ± 0.320 |
-| 25 | bayes | 0.1489 | 0.0 | 0.891 ± 0.021 | 0.278 ± 0.031 |
-| 50 | mle | 0.0734 | 30.6 | 0.487 ± 0.487 (1/5 runs undefined) | 0.338 ± 0.339 |
-| 50 | bayes | 0.1111 | 0.0 | 0.927 ± 0.028 | 0.232 ± 0.062 |
-| 100 | mle | 0.0576 | 28.8 | 0.396 ± 0.485 | 0.420 ± 0.222 |
-| 100 | bayes | 0.0776 | 0.0 | 0.961 ± 0.006 | 0.268 ± 0.085 |
-| 250 | mle | 0.0367 | 26.6 | 0.988 ± 0.003 | 0.527 ± 0.207 |
-| 250 | bayes | 0.0446 | 0.0 | 0.979 ± 0.002 | 0.346 ± 0.070 |
-| 1000 | mle | 0.0214 | 22.8 | 0.992 ± 0.002 | 0.528 ± 0.106 |
-| 1000 | bayes | 0.0240 | 0.0 | 0.989 ± 0.002 | 0.460 ± 0.079 |
-| 5000 | mle | 0.0000 | 20.0 | 0.991 ± 0.000 | 0.483 ± 0.000 |
-| 5000 | bayes | 0.0050 | 0.0 | 0.990 ± 0.000 | 0.471 ± 0.000 |
+| 25 | mle | 0.0985 | 33.8 | undefined in 5/5 runs (P(evidence)=0) | undefined in 5/5 runs (P(evidence)=0) |
+| 25 | bayes | 0.1389 | 0.0 | 0.876 ± 0.046 | 0.211 ± 0.054 |
+| 50 | mle | 0.0820 | 30.0 | 0.333 ± 0.471 (2/5 runs undefined) | 0.343 ± 0.465 (2/5 runs undefined) |
+| 50 | bayes | 0.1024 | 0.0 | 0.922 ± 0.037 | 0.143 ± 0.031 |
+| 100 | mle | 0.0665 | 31.4 | 0.988 ± 0.014 (1/5 runs undefined) | 0.360 ± 0.385 (1/5 runs undefined) |
+| 100 | bayes | 0.0795 | 0.0 | 0.963 ± 0.013 | 0.124 ± 0.019 |
+| 250 | mle | 0.0365 | 29.8 | 0.992 ± 0.005 | 0.296 ± 0.354 |
+| 250 | bayes | 0.0465 | 0.0 | 0.981 ± 0.008 | 0.145 ± 0.058 |
+| 1000 | mle | 0.0179 | 28.6 | 0.989 ± 0.005 | 0.166 ± 0.051 |
+| 1000 | bayes | 0.0195 | 0.0 | 0.986 ± 0.004 | 0.155 ± 0.036 |
+| 5000 | mle | 0.0000 | 22.0 | 0.989 ± 0.000 | 0.165 ± 0.000 |
+| 5000 | bayes | 0.0025 | 0.0 | 0.989 ± 0.000 | 0.163 ± 0.000 |
 
 Note: the reference is the MLE fit on all rows, which favours MLE in the error column; the Bayesian estimator's advantage is that it never produces 0/1 entries or undefined posteriors.
 
@@ -96,10 +96,11 @@ Note: the reference is the MLE fit on all rows, which favours MLE in the error c
 
 | parameter | expert assumption | MLE, 50 rows | Bayesian, 50 rows | MLE, 5000 rows |
 |---|---|---|---|---|
-| P(CameraPerson=yes | PersonInPath=yes) | 0.9 | 1.0 | 0.773 | 0.919 |
-| P(PersonInPath=yes | ZoneTraffic=shared) | 0.15 | 0.167 | 0.207 | 0.241 |
-| P(LidarFault=yes) | 0.02 | 0.06 | 0.133 | 0.053 |
-| P(WetReport=yes | FloorWet=yes) | 0.7 | 0.5 | 0.5 | 0.755 |
-| P(LidarObstacle=yes | Person=yes, Forklift=no, LidarFault=yes) | 0.2 | 0.5 | 0.5 | 0.019 |
+| P(CameraPerson=yes | PersonInPath=yes) | 0.9 | 0.857 | 0.708 | 0.809 |
+| P(PersonInPath=yes | ZoneActivity=activity) | 0.2 | 0.212 | 0.25 | 0.302 |
+| P(PetNear=yes | ZoneActivity=transit) | 0.1 | 0.235 | 0.295 | 0.15 |
+| P(LidarFault=yes) | 0.02 | 0.02 | 0.1 | 0.04 |
+| P(WetReport=yes | FloorWet=yes) | 0.6 | 0.0 | 0.357 | 0.565 |
+| P(LidarObstacle=yes | Person=yes, Pet=no, LidarFault=yes) | 0.2 | 0.5 | 0.5 | 0.024 |
 
-Synthetic world statistics used by the data generator: `{"person_in_path": {"shared": 0.25, "vehicle_only": 0.04}, "person_elsewhere": 0.3, "forklift_near": {"shared": 0.03, "vehicle_only": 0.15}, "floor_wet": 0.08, "wet_reported": 0.75, "false_wet_report": 0.02, "lidar_fault": 0.05}`
+Synthetic world statistics used by the data generator: `{"person_in_path": {"activity": 0.3, "transit": 0.06}, "person_elsewhere": 0.3, "pet_near": {"activity": 0.12, "transit": 0.18}, "floor_wet": 0.06, "wet_reported": 0.55, "false_wet_report": 0.02, "lidar_fault": 0.04}`
