@@ -1,7 +1,7 @@
 """FastAPI backend for the RoboMind dashboard.
 
 Every value the dashboard shows comes from these endpoints, which call the real pipeline and the
-real reasoning layers (HermiT results, SPARQL, SWI-Prolog, pgmpy, scikit-fuzzy, pyperplan, HMM).
+real reasoning layers (HermiT results, SPARQL, SWI-Prolog, pgmpy, scikit-fuzzy, pyperplan, MDP).
 
 ADVISORY ONLY: this server runs the simulator. It has no interface to robot hardware.
 
@@ -36,7 +36,7 @@ from robomind.integration.pipeline import RoboMindPipeline  # noqa: E402
 from robomind.kg.graph import _py  # noqa: E402
 from robomind.rules.prolog_bridge import count_rules  # noqa: E402
 from robomind.sim.scenario import ACTIONS, SensorFault, load_all  # noqa: E402
-from robomind.sim.world import Warehouse  # noqa: E402
+from robomind.sim.world import Home  # noqa: E402
 
 ADVISORY = ("ADVISORY ONLY - RoboMind recommends, a human supervisor decides. "
             "Simulation only: no connection to any real robot.")
@@ -48,11 +48,11 @@ app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173", "http
 _LOCK = threading.Lock()          # the Prolog engine and pgmpy objects are shared: one tick at a time
 _SESSIONS: dict[str, dict] = {}
 _MAX_SESSIONS = 20
-_WORLD = Warehouse()
+_WORLD = Home()
 _DX: Diagnoser | None = None
 _FZ: FuzzySpeedController | None = None
 _KG: Graph | None = None
-FAULTABLE = {"lidar", "camera", "beacon", "battery", "odometry"}
+FAULTABLE = {"lidar", "camera", "pet_tag", "battery", "odometry"}
 
 
 def _scenarios() -> dict:
@@ -82,8 +82,9 @@ def world():
     return {
         "width": w.width, "height": w.height, "grid": w.grid,
         "zones": [{"id": z.id, "symbol": z.symbol, "kind": z.kind, "width_m": z.width_m,
-                   "allows_pedestrians": z.allows_pedestrians, "anchor": z.anchor} for z in w.zones.values()],
-        "charger": w.charger, "items": w.items, "workers": w.workers,
+                   "resident_activity": z.resident_activity, "anchor": z.anchor} for z in w.zones.values()],
+        "charger": w.charger, "items": w.items, "residents": w.residents,
+        "nogo_zones": sorted(w.nogo_zones), "robot_id": config.load_settings()["robot"]["id"],
     }
 
 
@@ -129,8 +130,7 @@ def overview():
         "bn": _read_json(config.RESULTS_DIR / "bn" / "summary.json"),
         "fuzzy": {"rules": FUZZY_RULE_TEXT, "comparison": _read_csv(config.RESULTS_DIR / "fuzzy" / "comparison.csv")},
         "planning": _read_json(config.RESULTS_DIR / "planning" / "summary.json"),
-        "hmm": {"comparison": _read_csv(config.RESULTS_DIR / "hmm" / "comparison.csv"),
-                "parameters": _read_json(config.RESULTS_DIR / "hmm" / "parameters.json")},
+        "mdp": _read_json(config.RESULTS_DIR / "mdp" / "summary.json"),
         "scenarios": _read_json(config.RESULTS_DIR / "scenarios" / "summary.json"),
         "evaluation": _read_json(config.RESULTS_DIR / "evaluation" / "summary.json"),
     }
@@ -138,7 +138,7 @@ def overview():
 
 @app.get("/api/figures/{layer}/{name}")
 def figure(layer: str, name: str):
-    if layer not in {"bn", "fuzzy", "hmm", "evaluation"} or not re.fullmatch(r"[\w\-]+\.png", name):
+    if layer not in {"bn", "fuzzy", "mdp", "evaluation"} or not re.fullmatch(r"[\w\-]+\.png", name):
         raise HTTPException(404)
     path = config.RESULTS_DIR / layer / name
     if not path.exists():

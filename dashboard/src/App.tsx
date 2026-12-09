@@ -2,12 +2,12 @@ import { useCallback, useEffect, useState } from "react";
 import type { Cell, Overview, ScenarioInfo, SessionState, Snapshot, TickRecord, World } from "./api";
 import { ACTION_COLOR, api } from "./api";
 import { DecisionPanel } from "./components/Decision";
-import { BNPanel, EvaluationPanel, FuzzyPanel, HMMPanel, KGPanel, OntologyPanel, PlanPanel, RulesPanel } from "./components/Layers";
-import { MapLegend, WarehouseMap } from "./components/WarehouseMap";
+import { BNPanel, EvaluationPanel, FuzzyPanel, KGPanel, MDPPanel, OntologyPanel, PlanPanel, RulesPanel } from "./components/Layers";
+import { HomeMap, MapLegend } from "./components/HomeMap";
 
 const OVERRIDES = ["", "proceed", "slow", "stop", "wait", "reroute", "recharge", "abandon"];
-const SENSORS = ["lidar", "camera", "beacon", "battery", "odometry"];
-const TABS = ["Rules & proof", "Ontology", "Bayesian net", "HMM", "Fuzzy", "Plan", "Knowledge graph", "Evaluation"] as const;
+const SENSORS = ["lidar", "camera", "pet_tag", "battery", "odometry"];
+const TABS = ["Rules & proof", "Ontology", "Bayesian net", "MDP", "Fuzzy", "Plan", "Knowledge graph", "Evaluation"] as const;
 type Tab = (typeof TABS)[number];
 
 export default function App() {
@@ -75,7 +75,7 @@ export default function App() {
         It is not a safety function and does not replace an emergency stop, certified safety-rated hardware, or a formal safety assessment.
       </div>
       <header className="topbar">
-        <div className="brand"><span className="logo">RM</span><div><h1>RoboMind</h1><p>Hybrid knowledge-based decision support · warehouse AMR</p></div></div>
+        <div className="brand"><span className="logo">RM</span><div><h1>RoboMind</h1><p>Hybrid knowledge-based decision support · domestic service robot</p></div></div>
         {overview && (
           <ul className="stats" aria-label="System size">
             <li><b>{overview.ontology.classes}</b> OWL classes</li>
@@ -151,7 +151,7 @@ export default function App() {
         </aside>
 
         <section className="panel map-panel">
-          {world && <WarehouseMap world={world} snapshot={mapSnap ?? null} wet={wet} blocked={blocked}
+          {world && <HomeMap world={world} snapshot={mapSnap ?? null} wet={wet} blocked={blocked}
             action={rec?.decision.action} speed={rec?.decision.speed_mps} />}
           <MapLegend />
           {rec && (
@@ -160,7 +160,8 @@ export default function App() {
               <div><dt>battery</dt><dd>{rec.observation.battery_pct ?? "missing"}{rec.observation.battery_pct != null && " %"}</dd></div>
               <div><dt>LiDAR</dt><dd>{String(rec.observation.lidar_status)}{rec.observation.lidar_path_obstacle_m != null && ` · ${rec.observation.lidar_path_obstacle_m} m`}</dd></div>
               <div><dt>camera</dt><dd>{String(rec.observation.camera_status)}{rec.observation.camera_person ? ` · person ${rec.observation.camera_person_m} m${rec.observation.camera_person_in_path ? " (on path)" : ""}` : ""}</dd></div>
-              <div><dt>beacon</dt><dd>{String(rec.observation.beacon_status)}{rec.observation.forklift_m != null && ` · forklift ${rec.observation.forklift_m} m`}</dd></div>
+              <div><dt>pet tag</dt><dd>{String(rec.observation.pet_tag_status)}{rec.observation.pet_m != null && ` · pet ${rec.observation.pet_m} m → ${rec.observation.pet_next_zone ?? "?"}`}</dd></div>
+              <div><dt>MDP</dt><dd>{rec.mdp ? `P(no charge)=${rec.mdp.p_direct.toFixed(2)} · ${rec.mdp.advice}` : "off"}</dd></div>
               <div><dt>tick time</dt><dd>{rec.ms} ms</dd></div>
             </dl>
           )}
@@ -184,11 +185,11 @@ export default function App() {
            tab === "Rules & proof" ? <RulesPanel rec={rec} /> :
            tab === "Ontology" ? <OntologyPanel rec={rec} /> :
            tab === "Bayesian net" ? <BNPanel rec={rec} /> :
-           tab === "HMM" ? <HMMPanel rec={rec} history={history} /> :
+           tab === "MDP" ? <MDPPanel rec={rec} history={history} /> :
            tab === "Fuzzy" ? <FuzzyPanel rec={rec} /> : <PlanPanel rec={rec} />}
         </div>
       </section>
-      <footer className="foot">RoboMind · advisory decision support · simulation only · every value on this page comes from the Python backend (OWL/HermiT, SPARQL, SWI-Prolog, pgmpy, scikit-fuzzy, pyperplan, HMM)</footer>
+      <footer className="foot">RoboMind · advisory decision support · simulation only · every value on this page comes from the Python backend (OWL/HermiT, SPARQL, SWI-Prolog, pgmpy, scikit-fuzzy, pyperplan, MDP value iteration)</footer>
     </div>
   );
 }

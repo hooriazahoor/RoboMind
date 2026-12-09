@@ -244,9 +244,12 @@ def main() -> None:
     md += [f"| {k} | {v[0]} | {v[1]} | {v[2]} | {v[3]} |" for k, v in params.items()]
     md += ["", f"Synthetic world statistics used by the data generator: `{json.dumps(SITE_STATISTICS)}`"]
     (OUT / "bn_report.md").write_text("\n".join(md) + "\n", encoding="utf-8")
+    # undefined posteriors (P(evidence)=0 under small-sample MLE) are written as JSON null, not NaN
+    learning_records = [{k: (None if isinstance(v, float) and np.isnan(v) else v) for k, v in r.items()}
+                        for r in lrn.to_dict("records")]
     (OUT / "summary.json").write_text(json.dumps({
         "d_separation": dsep, "exact_vs_sampling": evs.to_dict("records"),
-        "learning": lrn.to_dict("records"), "selected_parameters": params}, indent=1), encoding="utf-8")
+        "learning": learning_records, "selected_parameters": params}, indent=1, allow_nan=False), encoding="utf-8")
     print(f"written to {OUT.relative_to(config.ROOT)}")
 
 

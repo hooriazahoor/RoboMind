@@ -26,7 +26,7 @@ export function OntologyPanel({ rec }: { rec: TickRecord }) {
       {ctxs.map((z, i) => z && (
         <div key={i} className="card">
           <h4>{i === 0 ? "Current zone" : "Next zone"}: {z.zone}</h4>
-          <p className="muted">width {z.width_m} m · pedestrians {z.allows_pedestrians ? "allowed" : "not allowed"}</p>
+          <p className="muted">width {z.width_m} m · {z.resident_activity ? "residents usually spend time here" : "transit zone"}</p>
           <div className="chips">
             {z.classes.map((c) => (
               <span key={c} className={`chip${inferred.has(`${z.zone}:${c}`) ? " inferred" : ""}`}
@@ -38,7 +38,7 @@ export function OntologyPanel({ rec }: { rec: TickRecord }) {
         </div>
       ))}
       <div className="card">
-        <h4>Robot amr1</h4>
+        <h4>Robot (ontology classification)</h4>
         <div className="chips">{rec.ontology.robot_types.map((c) => <span key={c} className="chip">{c}</span>)}</div>
         <p>Faults asserted: {rec.ontology.faults_asserted.length ? rec.ontology.faults_asserted.join(", ") : "none"}</p>
         <p className="muted">{rec.ontology.reclassified ? "HermiT re-ran this tick (battery or fault change)." : "Reasoner result reused (cached situation)."}</p>
@@ -58,8 +58,8 @@ export function OntologyPanel({ rec }: { rec: TickRecord }) {
 
 // ------------------------------------------------------------------ Bayesian network (+ what-if)
 const BN_EVIDENCE: Record<string, string[]> = {
-  ZoneTraffic: ["shared", "vehicle_only"], CameraPerson: ["yes", "no"], LidarObstacle: ["yes", "no"],
-  BeaconForklift: ["yes", "no"], WetReport: ["yes", "no"], WheelSlip: ["yes", "no"],
+  ZoneActivity: ["activity", "transit"], CameraPerson: ["yes", "no"], LidarObstacle: ["yes", "no"],
+  PetTag: ["yes", "no"], WetReport: ["yes", "no"], WheelSlip: ["yes", "no"],
 };
 
 export function BNPanel({ rec }: { rec: TickRecord }) {
@@ -94,7 +94,7 @@ export function BNPanel({ rec }: { rec: TickRecord }) {
           ))}
         </div>
         {err && <p className="error">{err}</p>}
-        {post && ["PersonInPath", "LidarFault", "FloorWet", "ForkliftNear"].filter((n) => post[n]).map((n) =>
+        {post && ["PersonInPath", "LidarFault", "FloorWet", "PetNear"].filter((n) => post[n]).map((n) =>
           <Bar key={n} label={`P(${n}=yes)`} value={post[n].yes} />)}
         {post?.CollisionRisk && <Bar label="P(CollisionRisk=high)" value={post.CollisionRisk.high} />}
       </div>
@@ -102,32 +102,39 @@ export function BNPanel({ rec }: { rec: TickRecord }) {
   );
 }
 
-// ------------------------------------------------------------------ HMM extension
-export function HMMPanel({ rec, history }: { rec: TickRecord; history: TickRecord[] }) {
-  if (!rec.hmm) return <p className="muted">The HMM extension is switched off (config extension.selected).</p>;
-  const pts = history.filter((r) => r.hmm);
+// ------------------------------------------------------------------ MDP extension
+export function MDPPanel({ rec, history }: { rec: TickRecord; history: TickRecord[] }) {
+  if (!rec.mdp) return <p className="muted">The MDP extension is switched off (config extension.selected or the mdp ablation).</p>;
+  const m = rec.mdp;
+  const threshold = rec.explanation.probabilities.find((p) => p.name === "mission_success (MDP)")?.threshold ?? 0.9;
+  const pts = history.filter((r) => r.mdp);
   const W = 420, H = 120, n = Math.max(pts.length - 1, 1);
-  const line = (f: (r: TickRecord) => number) =>
-    pts.map((r, i) => `${(i / n) * W},${H - f(r) * H}`).join(" ");
+  const line = (f: (r: TickRecord) => number) => pts.map((r, i) => `${(i / n) * W},${H - f(r) * H}`).join(" ");
   return (
     <div className="layer-grid">
       <div className="card">
-        <h4>Person-presence filter (extension)</h4>
-        <p>Observation: camera <b>{rec.hmm.observation.camera}</b>, LiDAR <b>{rec.hmm.observation.lidar}</b></p>
-        <Bar label="predicted (from last tick)" value={rec.hmm.predicted_present} />
-        <Bar label="HMM filter P(present)" value={rec.hmm.p_present} threshold={0.2} />
-        <Bar label="single-tick (no memory)" value={rec.hmm.single_tick_p_present} threshold={0.2} />
-        <p className="muted">Rule r59 makes a person "possible" when the filter is ≥ 0.2, which caps speed at reduced.</p>
+        <h4>Go now or charge first? (value iteration)</h4>
+        <p className="muted">State: zone <b>{m.start[0]}</b>, battery level <b>b{m.start[1]}</b>, mission stage <b>{m.start[2]}</b> · {m.iterations} sweeps · V* = {m.v_start.toFixed(1)}</p>
+        <Bar label="P(complete without charging)" value={m.p_direct} threshold={threshold} />
+        <Bar label="P(optimal policy completes)" value={m.p_success} />
+        <p>Optimal policy advice: <b>{m.advice}</b> · first action <code>{m.first_action ?? "-"}</code></p>
+        <p className={m.charge_first_requested ? "info-needed" : "muted"}>{m.charge_first_requested
+          ? "Charge-first re-plan requested: rules r59 + r61 recommend recharging before the mission."
+          : "No charge-first re-plan: the risk is within the tolerance (or π* does not charge first)."}</p>
+        <h4>Most likely rollout of π*</h4>
+        <ol className="plan">{m.rollout.map((a, i) => <li key={i}><code>{a}</code></li>)}</ol>
       </div>
       <div className="card">
-        <h4>Belief over the ticks so far</h4>
-        <svg viewBox={`-4 -4 ${W + 8} ${H + 8}`} className="spark" role="img" aria-label="HMM belief over time">
-          <line x1={0} x2={W} y1={H - 0.2 * H} y2={H - 0.2 * H} stroke="#c8312b" strokeDasharray="3 3" />
-          <polyline points={line((r) => r.hmm!.single_tick_p_present)} fill="none" stroke="#9aa3b2" strokeWidth={2} />
-          <polyline points={line((r) => r.hmm!.p_present)} fill="none" stroke="#1f6fb2" strokeWidth={2.5} />
-          {pts.map((r, i) => r.ground_truth.person_in_path ? <circle key={i} cx={(i / n) * W} cy={H} r={3} fill="#e8772e" /> : null)}
+        <h4>P(complete without charging) over the ticks so far</h4>
+        <svg viewBox={`-4 -4 ${W + 8} ${H + 8}`} className="spark" role="img" aria-label="MDP mission-success probability over time">
+          <line x1={0} x2={W} y1={H - threshold * H} y2={H - threshold * H} stroke="#c8312b" strokeDasharray="3 3" />
+          <polyline points={line((r) => r.mdp!.p_direct)} fill="none" stroke="#1f6fb2" strokeWidth={2.5} />
         </svg>
-        <p className="muted"><span style={{ color: "#1f6fb2" }}>■</span> filter <span style={{ color: "#9aa3b2" }}>■</span> single-tick <span style={{ color: "#e8772e" }}>●</span> person truly on path (simulator ground truth, not used by the reasoning) <span style={{ color: "#c8312b" }}>- -</span> 0.2</p>
+        <p className="muted"><span style={{ color: "#1f6fb2" }}>■</span> P_direct <span style={{ color: "#c8312b" }}>- -</span> threshold {threshold}</p>
+        <h4>Detour probabilities (from the ontology classes in the KG)</h4>
+        <table className="tbl"><thead><tr><th>zone</th><th>P(detour)</th></tr></thead>
+          <tbody>{Object.entries(m.detour).map(([z, p]) => <tr key={z}><td>{z}</td><td>{p.toFixed(2)}</td></tr>)}</tbody></table>
+        <img className="figure" src="/api/figures/mdp/battery_sweep.png" alt="Probability of completing the S05 mission against starting battery: deterministic plan versus MDP policy" />
       </div>
     </div>
   );
@@ -136,7 +143,7 @@ export function HMMPanel({ rec, history }: { rec: TickRecord; history: TickRecor
 // ------------------------------------------------------------------ fuzzy (+ what-if)
 export function FuzzyPanel({ rec }: { rec: TickRecord }) {
   const f = rec.fuzzy;
-  const [q, setQ] = useState({ distance: 3, floor_slip: 0.1, payload: 20 });
+  const [q, setQ] = useState({ distance: 2, floor_slip: 0.1, payload: 1 });
   const [out, setOut] = useState<FuzzyOut | null>(null);
   useEffect(() => { api.fuzzy(q.distance, q.floor_slip, q.payload).then(setOut).catch(() => setOut(null)); }, [q]);
   return (
@@ -151,11 +158,11 @@ export function FuzzyPanel({ rec }: { rec: TickRecord }) {
       <div className="card">
         <h4>What-if: fuzzy controller</h4>
         <label className="slider">obstacle distance {q.distance.toFixed(1)} m
-          <input type="range" min={0} max={10} step={0.1} value={q.distance} onChange={(e) => setQ({ ...q, distance: +e.target.value })} /></label>
+          <input type="range" min={0} max={8} step={0.1} value={q.distance} onChange={(e) => setQ({ ...q, distance: +e.target.value })} /></label>
         <label className="slider">P(floor wet) {q.floor_slip.toFixed(2)}
           <input type="range" min={0} max={1} step={0.01} value={q.floor_slip} onChange={(e) => setQ({ ...q, floor_slip: +e.target.value })} /></label>
         <label className="slider">payload {q.payload} kg
-          <input type="range" min={0} max={100} step={1} value={q.payload} onChange={(e) => setQ({ ...q, payload: +e.target.value })} /></label>
+          <input type="range" min={0} max={10} step={0.1} value={q.payload} onChange={(e) => setQ({ ...q, payload: +e.target.value })} /></label>
         {out && <>
           <p className="big-number">{out.speed_mps.toFixed(2)} m/s</p>
           {out.fired.slice(0, 4).map((r) => <Bar key={r.rule} label={`${r.rule} → ${r.consequent}`} value={r.strength} />)}

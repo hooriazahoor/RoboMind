@@ -3,13 +3,14 @@
 export type Cell = [number, number];
 
 export interface Zone {
-  id: string; symbol: string; kind: string; width_m: number; allows_pedestrians: boolean; anchor: Cell;
+  id: string; symbol: string; kind: string; width_m: number; resident_activity: boolean; anchor: Cell;
 }
 export interface World {
   width: number; height: number; grid: string[]; zones: Zone[];
   charger: { zone: string; cell: Cell };
   items: Record<string, { zone: string; cell: Cell; mass_kg: number; fragile?: boolean }>;
-  workers: Record<string, { zone: string; cell: Cell }>;
+  residents: Record<string, { zone: string; cell: Cell }>;
+  nogo_zones: string[]; robot_id: string;
 }
 export interface Expected {
   tick: number; action_in: string[]; speed_max?: number; speed_min?: number; plan_status?: string;
@@ -34,9 +35,10 @@ export interface FuzzyOut {
   fired: { rule: string; strength: number; consequent: string; text: string }[];
   substituted: Record<string, number>;
 }
-export interface HmmOut {
-  observation: { camera: string; lidar: string }; predicted_present: number; p_present: number;
-  single_tick_p_present: number;
+export interface MdpOut {
+  p_direct: number; p_success: number; advice: string; rollout: string[]; iterations: number;
+  v_start: number; first_action: string | null; start: [string, number, number];
+  detour: Record<string, number>; charge_first_requested: boolean;
 }
 export interface Snapshot {
   tick: number;
@@ -45,7 +47,7 @@ export interface Snapshot {
   route: Cell[]; items: Record<string, Cell>; delivered: string[];
 }
 export interface ZoneCtx {
-  zone: string; classes: string[]; width_m: number; allows_pedestrians: boolean; hazards: string[]; mitigations: string[];
+  zone: string; classes: string[]; width_m: number; resident_activity: boolean; hazards: string[]; mitigations: string[];
 }
 export interface TickRecord {
   tick: number;
@@ -54,10 +56,11 @@ export interface TickRecord {
   snapshot: Snapshot;
   ontology: { zone: ZoneCtx; next_zone: ZoneCtx | null; reclassified: boolean; robot_types: string[]; faults_asserted: string[] };
   bn: { evidence: Record<string, string>; missing: string[]; posteriors: Record<string, number> };
-  hmm: HmmOut | null;
+  mdp: MdpOut | null;
   fuzzy: FuzzyOut;
   plan: { status: string; actions: string[]; reason: string; seconds: number; replanned: boolean; battery_level?: number };
   memory: [string, number, number] | null;
+  pet_memory: [string, number, string, string, number] | null;
   prolog: {
     action: string; speed_mode: string; action_rules: string[]; speed_rules: string[];
     candidates: { action: string; rules: string[] }[]; modes: { mode: string; rules: string[] }[];
@@ -104,7 +107,7 @@ export interface Overview {
   bn: Record<string, unknown> | null;
   fuzzy: { rules: Record<string, string>; comparison: Record<string, string>[] };
   planning: Record<string, unknown> | null;
-  hmm: { comparison: Record<string, string>[]; parameters: Record<string, unknown> | null };
+  mdp: Record<string, unknown> | null;
   scenarios: Record<string, ScenarioSummary> | null;
   evaluation: Record<string, unknown> | null;
 }
