@@ -37,7 +37,8 @@ def test_every_layer_contributes_to_each_record(runs):
     assert rec["ontology"]["zone"]["classes"]                       # ontology / KG zone context
     assert set(rec["bn"]["posteriors"]) >= {"person_in_path", "lidar_fault", "floor_wet"}
     assert rec["fuzzy"]["fired"]                                    # fuzzy rules fired
-    assert rec["plan"]["status"] in {"ok", "rerouted", "needs_charge", "impossible", "done"}
+    assert rec["plan"]["status"] in {"ok", "rerouted", "needs_charge", "charge_first", "impossible", "done"}
+    assert rec["mdp"] is not None and 0.0 <= rec["mdp"]["p_direct"] <= 1.0     # MDP extension
     assert rec["prolog"]["action_rules"] and rec["prolog"]["speed_rules"]
     # the wet floor reaches the decision through the BN posterior and a Prolog rule
     assert rec["bn"]["posteriors"]["floor_wet"] > 0.5
@@ -87,10 +88,31 @@ def test_sensor_disagreement_is_flagged(runs):
     assert "camera_vs_lidar" in ids
 
 
-def test_battery_crossing_reclassifies_the_robot_in_the_ontology(runs):
-    rec = runs["S05"]["ticks"][0]
+def test_low_battery_reclassifies_the_robot_in_the_ontology(runs):
+    rec = runs["S09"]["ticks"][0]
     assert "LowBatteryRobot" in rec["ontology"]["robot_types"]
-    assert any(c.startswith("charge") for c in rec["plan"]["actions"])
+    assert "LowBatteryRobot" not in runs["S05"]["ticks"][0]["ontology"]["robot_types"]   # 32 % is above 20 %
+
+
+def test_mdp_turns_a_marginal_battery_into_charge_first(runs):
+    """S05: 32 % is above the reserve, and the deterministic plan fits - only the MDP sees the risk."""
+    rec = runs["S05"]["ticks"][0]
+    assert rec["mdp"]["p_direct"] == pytest.approx(0.2624, abs=1e-3) and rec["mdp"]["advice"] == "charge_first"
+    assert rec["mdp"]["charge_first_requested"] and rec["plan"]["status"] == "charge_first"
+    assert rec["decision"]["action"] == "recharge" and "r61" in rec["prolog"]["action_rules"]
+    assert any("MDP" in t for t in rec["explanation"]["text"])
+
+
+def test_without_the_mdp_the_marginal_battery_risk_is_missed():
+    run = run_scenario(SCENARIOS["S05"], ablate=frozenset({"mdp"}))
+    rec = run["ticks"][0]
+    assert rec["mdp"] is None and rec["plan"]["status"] == "ok" and rec["decision"]["action"] != "recharge"
+
+
+def test_pet_persistence_bridges_a_missed_tag_reading(runs):
+    ticks = runs["S07"]["ticks"]
+    bridged = [r for r in ticks if r["pet_memory"] and r["decision"]["action"] == "wait"]
+    assert bridged and all("r62" in r["prolog"]["action_rules"] for r in bridged)
 
 
 def test_supervisor_override_is_vetoed_by_safety_rule():
@@ -103,10 +125,19 @@ def test_supervisor_override_is_vetoed_by_safety_rule():
 def test_arbiter_takes_the_more_cautious_speed():
     prolog = {"action": "slow", "speed_mode": "reduced", "speed_rules": ["r29"], "conflicts": [],
               "info_needed": [], "rejected_overrides": []}
-    d = arbitrate(prolog, {"speed_mps": 1.3}, {"person_in_path": 0.0}, {"status": "ok"}, {},
-                  {"zone": "C_MAIN", "classes": []}, {"person_in_path": 0.5})
-    assert d.speed_mps == 0.8 and d.conflicts[0].id == "fuzzy_vs_rules"
+    d = arbitrate(prolog, {"speed_mps": 0.9}, {"person_in_path": 0.0}, {"status": "ok"}, {},
+                  {"zone": "HALL_W", "classes": []}, {"person_in_path": 0.5})
+    assert d.speed_mps == 0.5 and d.conflicts[0].id == "fuzzy_vs_rules"
+
+
+def test_arbiter_flags_plan_vs_mdp_disagreement():
+    prolog = {"action": "proceed", "speed_mode": "nominal", "speed_rules": ["r21"], "conflicts": [],
+              "info_needed": [], "rejected_overrides": []}
+    mdp = {"advice": "charge_first", "p_direct": 0.26}
+    d = arbitrate(prolog, {"speed_mps": 0.8}, {"person_in_path": 0.0}, {"status": "ok", "actions": ["move dsr1 hall_w j1 b7 b6"]},
+                  {}, {"zone": "HALL_W", "classes": []}, {"person_in_path": 0.5, "mission_success": 0.9}, mdp)
+    assert [c.id for c in d.conflicts] == ["plan_vs_mdp"] and "charge-first" in d.conflicts[0].resolution
 
 
 def test_stopping_distance_matches_documented_assumption():
-    assert stopping_distance(1.2) == pytest.approx(1.26, abs=0.01)
+    assert stopping_distance(1.0) == pytest.approx(0.93, abs=0.01)

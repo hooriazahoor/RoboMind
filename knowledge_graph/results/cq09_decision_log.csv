@@ -1,1 +1,8 @@
 action,count,scenarios
+proceed,23,S01 S02 S06 S07 S08
+slow,22,S02 S03 S06 S08
+wait,10,S07 S10
+reroute,6,S04
+recharge,6,S05
+stop,5,S02 S08
+abandon,4,S09

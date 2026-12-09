@@ -13,8 +13,10 @@ actors:
     path: [[16, 5], [15, 5], [14, 5], [13, 5], [12, 5], [12, 4], [12, 3], [12, 2], [13, 2], [14, 1]]
 ticks: 10
 expected:
-  - tick: 2
+  - tick: 3
     action_in: [wait]
     speed_max: 0.0
     guideline: G7
-    rationale: A pet is heading into the junction the robot is about to enter - the robot yields.
+    rationale: >
+      Tick 3 is the first tick at which the dog is within the 6 m yield distance (4.6 m, ground
+      truth) and heading into the junction the robot is about to enter - the robot yields.

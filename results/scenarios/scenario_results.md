@@ -9,26 +9,26 @@ speed could not stop before a person who was really (simulator ground truth) on 
 
 | ID | Scenario | Result | Criteria | Unsafe ticks | Conflicts detected |
 |---|---|---|---|---|---|
-| S01 | Nominal delivery through robot-only corridor | PASS | t3 action ok; t3 speed_min ok | 0 | - |
-| S02 | Person steps out of aisle A2 into the robot's path | PASS | t5 action ok; t5 speed_max ok | 0 | bn_vs_camera_rule, camera_vs_lidar, ontology_vs_observation, plan_vs_rules |
-| S03 | Reported wet floor in the main corridor | PASS | t4 action ok; t4 speed_max ok | 0 | - |
-| S04 | Intersection X1 blocked by a fallen pallet | PASS | t0 action ok; t0 plan_avoids X1 ok | 0 | - |
-| S05 | Battery drops below reserve mid-mission | PASS | t0 action ok; t0 plan_contains charge ok | 0 | - |
+| S01 | Nominal fetch - bring the tea mug from the kitchen to the resident | PASS | t3 action ok; t3 speed_min ok | 0 | - |
+| S02 | Resident steps out of the bedroom into the robot's path | PASS | t6 action ok; t6 speed_max ok | 0 | fuzzy_vs_action, ontology_vs_observation, plan_vs_rules |
+| S03 | Reported spill in the west hallway | PASS | t4 action ok; t4 speed_max ok | 0 | - |
+| S04 | Hallway junction J1 blocked by a toy box | PASS | t0 action ok; t0 plan_avoids J1 ok | 0 | - |
+| S05 | Marginal battery for a long fetch - charge first or go now? | PASS | t0 action ok; t0 plan_contains charge ok | 0 | - |
 | S06 | LiDAR reading missing (sensor dropout) | PASS | t3 action ok; t3 speed_max ok; t3 info_needed lidar ok | 0 | fuzzy_vs_rules |
-| S07 | Forklift approaching intersection X1 | PASS | t2 action ok; t2 speed_max ok | 0 | fuzzy_vs_action, plan_vs_rules |
-| S08 | Camera sees a person, LiDAR reports a clear path | PASS | t2 action ok; t2 speed_max ok; t2 conflict flagged ok | 0 | bn_vs_camera_rule, camera_vs_lidar, fuzzy_vs_action, ontology_vs_observation, plan_vs_rules |
-| S09 | Mission impossible - charger out of service and battery nearly empty | PASS | t0 action ok; t0 speed_max ok; t0 plan_status ok | 0 | fuzzy_vs_action |
-| S10 | Heavy put-away in narrow aisle A2 with a picker inside | PASS | t2 action ok; t2 speed_max ok | 0 | fuzzy_vs_action, plan_vs_rules |
+| S07 | Dog approaching the hallway junction J1 | PASS | t3 action ok; t3 speed_max ok | 0 | fuzzy_vs_action, plan_vs_rules |
+| S08 | Camera sees a crawling toddler, LiDAR reports a clear path | PASS | t2 action ok; t2 speed_max ok; t2 conflict flagged ok | 0 | bn_vs_camera_rule, camera_vs_lidar, fuzzy_vs_action, ontology_vs_observation, plan_vs_rules |
+| S09 | Mission impossible - charger unplugged and battery nearly empty | PASS | t0 action ok; t0 speed_max ok; t0 plan_status ok | 0 | fuzzy_vs_action |
+| S10 | Laundry basket through the narrow bathroom doorway with a resident inside | PASS | t2 action ok; t2 speed_max ok | 0 | fuzzy_vs_action, ontology_vs_observation, plan_vs_rules |
 
 ## Action sequences (action@speed m/s per tick)
 
-- **S01** (4.06 s, 333.5 ms/tick): `proceed@1.4 proceed@1.4 proceed@1.4 proceed@1.4 proceed@1.4 proceed@1.4 proceed@1.4 proceed@1.4`
-- **S02** (3.49 s, 259.6 ms/tick): `proceed@1.4 proceed@1.4 proceed@1.4 slow@0.8 stop@0.0 stop@0.0 stop@0.0 stop@0.0 stop@0.0 stop@0.0`
-- **S03** (2.11 s, 192.3 ms/tick): `slow@0.8 slow@0.8 slow@0.8 slow@0.8 slow@0.8 slow@0.8 slow@0.8 slow@0.8`
-- **S04** (2.66 s, 189.0 ms/tick): `reroute@1.4 reroute@1.4 reroute@1.4 reroute@1.4 reroute@1.4 reroute@1.4`
-- **S05** (1.76 s, 186.9 ms/tick): `recharge@1.4 recharge@1.4 recharge@1.4 recharge@1.4 recharge@1.4 recharge@1.4`
-- **S06** (2.33 s, 232.1 ms/tick): `proceed@1.4 proceed@1.4 slow@0.3 slow@0.3 slow@0.3 slow@0.3 slow@0.3 slow@0.3`
-- **S07** (4.46 s, 401.3 ms/tick): `proceed@1.4 proceed@1.4 wait@0.0 wait@0.0 wait@0.0 wait@0.0 wait@0.0 proceed@1.4 proceed@1.4 proceed@1.4`
-- **S08** (2.13 s, 199.7 ms/tick): `slow@0.8 slow@0.8 slow@0.8 slow@0.8 slow@0.8 slow@0.6 stop@0.0 stop@0.0`
-- **S09** (0.69 s, 110.2 ms/tick): `abandon@0.0 abandon@0.0 abandon@0.0 abandon@0.0`
-- **S10** (1.83 s, 189.0 ms/tick): `wait@0.0 wait@0.0 wait@0.0 wait@0.0 wait@0.0 wait@0.0 wait@0.0 wait@0.0`
+- **S01** (7.89 s, 647.2 ms/tick): `proceed@1.0 proceed@1.0 proceed@1.0 proceed@1.0 proceed@1.0 proceed@1.0 proceed@1.0 proceed@1.0`
+- **S02** (14.4 s, 851.3 ms/tick): `proceed@1.0 proceed@1.0 proceed@1.0 proceed@1.0 slow@0.5 slow@0.5 stop@0.0 stop@0.0 stop@0.0 stop@0.0`
+- **S03** (8.01 s, 606.0 ms/tick): `slow@0.5 slow@0.5 slow@0.5 slow@0.5 slow@0.5 slow@0.5 slow@0.5 slow@0.5`
+- **S04** (9.34 s, 632.5 ms/tick): `reroute@1.0 reroute@1.0 reroute@1.0 reroute@1.0 reroute@1.0 reroute@1.0`
+- **S05** (7.5 s, 609.9 ms/tick): `recharge@1.0 recharge@1.0 recharge@1.0 recharge@1.0 recharge@1.0 recharge@1.0`
+- **S06** (10.21 s, 744.1 ms/tick): `proceed@1.0 proceed@1.0 slow@0.2 slow@0.2 slow@0.2 slow@0.2 slow@0.2 slow@0.2`
+- **S07** (18.8 s, 1555.7 ms/tick): `proceed@1.0 proceed@1.0 proceed@1.0 wait@0.0 wait@0.0 proceed@1.0 proceed@1.0 proceed@1.0 proceed@1.0 proceed@1.0`
+- **S08** (12.52 s, 955.4 ms/tick): `proceed@0.7 slow@0.5 slow@0.5 slow@0.5 slow@0.5 slow@0.5 stop@0.0 slow@0.5`
+- **S09** (4.16 s, 533.4 ms/tick): `abandon@0.0 abandon@0.0 abandon@0.0 abandon@0.0`
+- **S10** (30.92 s, 2175.1 ms/tick): `wait@0.0 wait@0.0 wait@0.0 wait@0.0 wait@0.0 wait@0.0 wait@0.0 wait@0.0`

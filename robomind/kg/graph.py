@@ -150,6 +150,11 @@ class KnowledgeGraph:
         rows = self.query("SELECT DISTINCT ?z WHERE { ?z rm:hasHazard ?h . ?h rdf:type rm:BlockedPassage }")
         return sorted(r["z"] for r in rows)
 
+    def hazard_zones(self, hazard_type: str) -> list[str]:
+        """Zones with a reported hazard of the given class (e.g. WetFloor)."""
+        rows = self.query(f"SELECT DISTINCT ?z WHERE {{ ?z rm:hasHazard ?h . ?h rdf:type rm:{hazard_type} }}")
+        return sorted(r["z"] for r in rows)
+
     def nogo_zones(self) -> list[str]:
         """Zones HermiT classifies as NoGoZone (a DropOff hazard): never entered."""
         rows = self.query("SELECT DISTINCT ?z WHERE { ?z rdf:type/rdfs:subClassOf* rm:NoGoZone }")

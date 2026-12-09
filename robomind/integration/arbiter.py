@@ -8,6 +8,8 @@ Resolution policy (safety dominance), applied in this order:
   3. When the Bayesian network and a direct sensor rule disagree about a person, the dangerous
      hypothesis is kept (the robot slows/stops) and the disagreement is shown to the supervisor.
   4. The plan never overrides a safety decision: a valid plan is paused while the rules say stop/wait.
+  5. When the risk-aware MDP (extension) and the deterministic plan disagree about charging, the
+     more cautious option (charge) is preferred and the disagreement is shown.
 Every detected disagreement is recorded with the resolution that was applied.
 """
 
@@ -45,7 +47,7 @@ class Decision:
 
 
 def arbitrate(prolog: dict, fuzzy: dict, posteriors: dict, plan: dict, obs: dict, zone_ctx: dict,
-              thresholds: dict) -> Decision:
+              thresholds: dict, mdp: dict | None = None) -> Decision:
     ceilings = config.load_settings()["speed_ceiling"]
     action, mode = prolog["action"], prolog["speed_mode"]
     ceiling = float(ceilings[mode])
@@ -84,17 +86,29 @@ def arbitrate(prolog: dict, fuzzy: dict, posteriors: dict, plan: dict, obs: dict
                 f"no wet-floor report in the knowledge graph, but P(FloorWet)={posteriors.get('floor_wet', 0):.2f}",
                 "floor treated as wet (r17), supervisor asked to confirm (r54)"))
 
-    # (5) ontology site rule vs observation (open-world: rules of the site are not facts about now)
-    if cam_in_path and "VehicleOnlyZone" in zone_ctx.get("classes", []):
+    # (5) household profile vs observation (open-world: the profile says where people usually are,
+    #     not where they are now)
+    if cam_in_path and "TransitZone" in zone_ctx.get("classes", []):
         conflicts.append(Conflict("ontology_vs_observation", ["ontology", "camera"],
-            f"a person is detected in {zone_ctx['zone']}, which the ontology classifies as VehicleOnlyZone",
-            "observation wins: the ontology states where pedestrians are allowed, not where they are"))
+            f"a person is detected on the path in {zone_ctx['zone']}, which the ontology classifies as "
+            f"TransitZone (people are not expected to stay there)",
+            "observation wins: the household profile is a prior, not a fact about now"))
 
     # (6) plan vs rule decision
-    if plan.get("status") in {"ok", "rerouted", "needs_charge"} and action in {"stop", "wait"}:
+    if plan.get("status") in {"ok", "rerouted", "needs_charge", "charge_first"} and action in {"stop", "wait"}:
         conflicts.append(Conflict("plan_vs_rules", ["planner", "rules"],
             f"the mission plan is valid ({plan['status']}) but the rules decided '{action}'",
             "plan paused until the rule layer allows motion"))
+
+    # (7) risk-aware MDP vs deterministic plan (extension)
+    if mdp and plan.get("status") in {"ok", "rerouted"} and mdp["advice"] != "continue" \
+            and not any(a.startswith("charge") for a in plan.get("actions", [])):
+        risky = mdp["p_direct"] < thresholds.get("mission_success", 0.9)
+        conflicts.append(Conflict("plan_vs_mdp", ["planner", "mdp"],
+            f"the deterministic plan has no charging stop, but the MDP's optimal policy charges "
+            f"({mdp['advice']}); P(complete without charging)={mdp['p_direct']:.2f}",
+            "charge-first re-plan requested (r59/r61)" if risky and mdp["advice"] == "charge_first"
+            else "plan kept (risk within tolerance); MDP advice shown to the supervisor"))
 
     for o in prolog.get("rejected_overrides", []):
         conflicts.append(Conflict("override_vetoed", ["supervisor", "rules"],

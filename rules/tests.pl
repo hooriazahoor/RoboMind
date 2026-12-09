@@ -102,6 +102,11 @@ test(repeated_wheel_slip_overrides_nominal, [setup(base)]) :-
     add(recent_slips(2)), mode_of(reduced).
 test(single_wheel_slip_keeps_nominal, [setup(base)]) :-
     add(recent_slips(1)), mode_of(nominal).
+test(remembered_pet_keeps_right_of_way, [setup(base)]) :-
+    add(recent_pet(5.5, 'HALL_E', 'J1', 1)), action_of(wait),
+    once(prove(action(dsr1, wait), P)), P = by(_, r42, by(_, r62, _)).
+test(old_pet_memory_expires, [setup(base)]) :-
+    add(recent_pet(5.5, 'HALL_E', 'J1', 4)), action_of(proceed).
 test(remembered_person_keeps_robot_slow, [setup(base)]) :-
     add(recent_person(2.0, 1)), mode_of(reduced),
     once(prove(person_in_path(_), P)), P = by(_, r56, _).

@@ -3,9 +3,9 @@
   simulator observation
     → ontology (HermiT) + knowledge graph context (SPARQL)
     → Bayesian-network diagnosis (variable elimination)
-    → [extension] HMM forward filter: P(person on path) carried across ticks
     → fuzzy safe speed (scikit-fuzzy)
-    → mission plan (PDDL / pyperplan), re-planned when the situation changes
+    → [extension] MDP value iteration: P(complete without charging), charge-first advice
+    → mission plan (PDDL / pyperplan), re-planned when the situation or the MDP advice changes
     → Prolog policy decision with proof trees
     → arbiter (conflict resolution, final speed)
     → explanation
@@ -21,7 +21,7 @@ import time
 from robomind import config
 from robomind.control.fuzzy_speed import FuzzySpeedController
 from robomind.diagnosis.bn_model import Diagnoser, evidence_from
-from robomind.extension.hmm import PersonTracker
+from robomind.extension.mdp import MDPAdvisor, problem_from_state
 from robomind.integration import arbiter, explanation
 from robomind.kg.graph import KnowledgeGraph
 from robomind.ontology.reasoner import Situation, reason
@@ -30,7 +30,7 @@ from robomind.planning.planner import (PlanningState, lower_map, plan_mission, p
 from robomind.rules.prolog_bridge import shared_engine
 from robomind.sim.scenario import Scenario
 from robomind.sim.simulator import Simulator
-from robomind.sim.world import Warehouse
+from robomind.sim.world import Home
 
 _FUZZY = None
 _DX = None
@@ -49,7 +49,7 @@ def _dx() -> Diagnoser:
 
 
 class RoboMindPipeline:
-    ABLATIONS = {"ontology", "bn", "hmm", "fuzzy", "planner", "memory"}
+    ABLATIONS = {"ontology", "bn", "mdp", "fuzzy", "planner", "memory"}
 
     def __init__(self, scenario: Scenario, seed: int | None = None, ablate: frozenset[str] = frozenset()):
         """`ablate` switches layers off for the ablation study (Phase 10); empty = full system."""
@@ -60,7 +60,7 @@ class RoboMindPipeline:
         self.settings = config.load_settings()
         self.thresholds = self.settings["bn_thresholds"]
         self.sc = scenario
-        self.world = Warehouse()
+        self.world = Home()
         self.sim = Simulator(scenario, self.world, seed=seed)
         self.prolog = shared_engine()
         self.robot_id = self.settings["robot"]["id"]
@@ -78,14 +78,18 @@ class RoboMindPipeline:
         self.plan_sig: str | None = None
         self.overrides = {s["tick"]: s["override"] for s in scenario.supervisor}
         self.person_memory: dict | None = None    # last on-path person sighting (for persistence rule r56)
+        self.pet_memory: dict | None = None       # last pet-tag reading (for persistence rule r62)
+        self._pet_fact: list | None = None
         self.prev_xy = tuple(scenario.robot["cell"])
         self.travelled = 0.0
         self.slips: list[bool] = []                # wheel slip in the last 3 ticks (traction rule r60)
-        # Extension (config: extension.selected). Only 'hmm' adds a layer; see docs/extension.md.
+        # Extension (config: extension.selected). 'mdp' adds the risk-aware layer; see docs/extension.md.
         self.extension = self.settings.get("extension", {}).get("selected", "none")
-        self.tracker = PersonTracker() if self.extension == "hmm" and "hmm" not in self.ablate else None
+        self.advisor = MDPAdvisor() if self.extension == "mdp" and "mdp" not in self.ablate else None
+        self.zone_classes = self.kg.zone_classes()
+        self.mdp: dict | None = None
         # Plan once from the scenario's initial state, so the first observation already has a route.
-        self._replan_if_needed(self._initial_planning_state())
+        self._replan_if_needed(self._with_mdp_advice(self._initial_planning_state()))
 
     # ------------------------------------------------------------------ ontology refresh
     def _situation(self, battery: float) -> Situation:
@@ -103,14 +107,15 @@ class RoboMindPipeline:
         self.situation = self._situation(battery)
         self.onto = reason(self.situation)
         self.kg.reload_ontology(self.onto.inferred_owl)
+        self.zone_classes = self.kg.zone_classes()
         return True
 
     # ------------------------------------------------------------------ planning
     def _planning_state(self, obs: dict, zone: str) -> PlanningState:
-        busy = []
-        if obs["forklift_m"] is not None and obs["forklift_m"] <= 10.0:
-            for z in (obs["forklift_zone"], obs["forklift_next_zone"]):
-                if z and "Intersection" in self.kg.zone_context(z)["classes"] and z not in busy:
+        busy = []   # a pet near a hallway junction has right-of-way there (A2, rules r34/r35)
+        if obs["pet_m"] is not None and obs["pet_m"] <= 6.0:
+            for z in (obs["pet_zone"], obs["pet_next_zone"]):
+                if z and "Junction" in self.zone_classes.get(z, []) and z not in busy:
                     busy.append(z)
         ok, charger_zone = self.kg.charger_operational()
         items = {i: self.world.zone_of(c) for i, c in self.sim.item_cells.items()}
@@ -118,14 +123,33 @@ class RoboMindPipeline:
             robot_zone=zone, battery_pct=obs["battery_pct"] if obs["battery_pct"] is not None else self.last_battery,
             adjacency=self.kg.adjacency(), mission=self.sc.mission, items=items, holding=obs["holding"],
             blocked=self.kg.blocked_zones(), busy_junctions=busy, charger_zone=charger_zone or "DOCK",
-            charger_ok=ok, workers={k: v["zone"] for k, v in self.world.workers.items()},
-            delivered=list(self.sim.delivered))
+            charger_ok=ok, residents={k: v["zone"] for k, v in self.world.residents.items()},
+            delivered=list(self.sim.delivered), nogo=self.kg.nogo_zones())
 
     def _initial_planning_state(self) -> PlanningState:
         zone = self.world.zone_of(tuple(self.sc.robot["cell"]))
-        obs = {"forklift_m": None, "forklift_zone": None, "forklift_next_zone": None,
+        obs = {"pet_m": None, "pet_zone": None, "pet_next_zone": None,
                "battery_pct": self.last_battery, "holding": self.sim.holding}
         return self._planning_state(obs, zone)
+
+    # ------------------------------------------------------------------ MDP extension
+    def _with_mdp_advice(self, ps: PlanningState) -> PlanningState:
+        """Solve the MDP for the current situation (cached) and request a charge-first plan when the
+        optimal policy charges first AND P(complete without charging) is below the G5 threshold -
+        the same condition as rules r59/r61, so the plan and the rule decision agree."""
+        if self.advisor is None:
+            self.mdp = None
+            return ps
+        classes = self.zone_classes if "ontology" not in self.ablate else {z: [] for z in ps.adjacency}
+        prob = problem_from_state(ps, classes, self.kg.hazard_zones("WetFloor"))
+        sol = self.advisor.advise(prob)
+        request = sol.advice == "charge_first" and sol.p_direct < self.thresholds["mission_success"] \
+            and ps.charger_ok
+        self.mdp = {**sol.to_dict(), "start": list(sol.start), "detour": prob.detour,
+                    "charge_first_requested": request}
+        if request:
+            ps.charge_first = True
+        return ps
 
     def _update_person_memory(self, obs: dict) -> list | None:
         """Track the last on-path person sighting; return a recent_person fact if no sensor sees one now."""
@@ -145,6 +169,22 @@ class RoboMindPipeline:
         est = max(0.0, self.person_memory["distance"] - (self.travelled - self.person_memory["odo"]))
         return ["recent_person", round(est, 2), age]
 
+    def _update_pet_memory(self, obs: dict) -> list | None:
+        """Track the last pet-tag reading; return a recent_pet fact when the tag reports nothing now.
+        The distance estimate only subtracts the robot's own travel (the pet's motion is unknown)."""
+        if obs["pet_tag_status"] == "ok" and obs["pet_m"] is not None:
+            self.pet_memory = {"tick": obs["tick"], "distance": obs["pet_m"], "zone": obs["pet_zone"] or "unknown",
+                               "next": obs["pet_next_zone"] or "unknown", "odo": self.travelled}
+            return None
+        if self.pet_memory is None:
+            return None
+        age = obs["tick"] - self.pet_memory["tick"]
+        if age > 3:
+            self.pet_memory = None
+            return None
+        est = max(0.0, self.pet_memory["distance"] - (self.travelled - self.pet_memory["odo"]))
+        return ["recent_pet", round(est, 2), self.pet_memory["zone"], self.pet_memory["next"], age]
+
     def _replan_if_needed(self, ps: PlanningState) -> bool:
         sig = plan_signature(ps) + str(ps.holding)
         if sig == self.plan_sig and self.plan["status"] != "none":
@@ -152,7 +192,7 @@ class RoboMindPipeline:
         self.plan_sig = sig
         res = plan_mission(ps, name=f"{self.sc.id}_t{self.sim.t}")
         self.plan = res.to_dict()
-        if res.status in {"ok", "rerouted", "needs_charge"}:
+        if res.status in {"ok", "rerouted", "needs_charge", "charge_first"}:
             self.sim.set_plan(plan_to_steps(res.actions, self.world, lower_map(self.world.zones), ps.robot_zone))
         elif res.status == "impossible":
             self.sim.set_plan([])
@@ -172,16 +212,16 @@ class RoboMindPipeline:
                 f += [["zone_hazard", ctx["zone"], h] for h in ctx["hazards"]]
         if "ontology" not in self.ablate:
             f += [["robot_class", R, c] for c in self.onto.types.get(R, []) if c in {"LowBatteryRobot", "DegradedRobot"}]
-        for sensor, key in [("lidar", "lidar_status"), ("camera", "camera_status"), ("beacon", "beacon_status"),
+        for sensor, key in [("lidar", "lidar_status"), ("camera", "camera_status"), ("pet_tag", "pet_tag_status"),
                             ("battery", "battery_status"), ("odometry", "odometry_status")]:
             f.append(["sensor_status", sensor, obs[key]])
         if obs["lidar_status"] == "ok" and obs["lidar_path_obstacle_m"] is not None:
             f.append(["obstacle_ahead", obs["lidar_path_obstacle_m"]])
         if obs["camera_status"] == "ok" and obs["camera_person"]:
             f.append(["camera_person", obs["camera_person_m"], bool(obs["camera_person_in_path"])])
-        if obs["beacon_status"] == "ok" and obs["forklift_m"] is not None:
-            f.append(["forklift_detected", obs["forklift_m"], obs["forklift_zone"] or "unknown",
-                      obs["forklift_next_zone"] or "unknown"])
+        if obs["pet_tag_status"] == "ok" and obs["pet_m"] is not None:
+            f.append(["pet_detected", obs["pet_m"], obs["pet_zone"] or "unknown",
+                      obs["pet_next_zone"] or "unknown"])
         if obs["battery_pct"] is not None:
             f.append(["battery", obs["battery_pct"]])
         f.append(["payload", obs["payload_kg"]])
@@ -194,8 +234,13 @@ class RoboMindPipeline:
             f.append(["supervisor_override", override])
         if self._memory_fact:
             f.append(self._memory_fact)
+        if self._pet_fact:
+            f.append(self._pet_fact)
         if obs["odometry_status"] == "ok" and "memory" not in self.ablate:
             f.append(["recent_slips", sum(self.slips)])
+        if self.mdp:
+            f.append(["prob", "mission_success", self.mdp["p_direct"]])
+            f.append(["mdp_policy", self.mdp["advice"]])
         return f
 
     # ------------------------------------------------------------------ one tick
@@ -223,7 +268,6 @@ class RoboMindPipeline:
             faults.append("LidarFault")
         if obs["camera_status"] == "missing":
             faults.append("CameraFault")
-        hmm = self.tracker.update(obs) if self.tracker else None
         reclassified = self._refresh_ontology(self.last_battery, faults)
         if reclassified:
             zone_ctx = self.kg.zone_context(zone)
@@ -231,6 +275,7 @@ class RoboMindPipeline:
 
         # short-term memory: last on-path person sighting (r56) and wheel slips (r60)
         self._memory_fact = self._update_person_memory(obs) if "memory" not in self.ablate else None
+        self._pet_fact = self._update_pet_memory(obs) if "memory" not in self.ablate else None
         if obs["odometry_status"] == "ok":
             self.slips = (self.slips + [bool(obs["wheel_slip"])])[-3:]
 
@@ -249,19 +294,17 @@ class RoboMindPipeline:
         if "fuzzy" in self.ablate:   # ablation: rule ceiling only, no graded speed
             fuzzy = {**fuzzy, "speed_mps": self.settings["robot"]["max_speed_mps"], "fired": []}
 
-        # 4. planning
-        replanned = self._replan_if_needed(self._planning_state(obs, zone))
+        # 4. MDP extension + planning
+        replanned = self._replan_if_needed(self._with_mdp_advice(self._planning_state(obs, zone)))
 
         # 5. Prolog policy
         facts = self._facts(obs, zone_ctx, next_ctx, post, fuzzy, override)
-        if hmm:
-            facts.append(["prob", "person_track", hmm["p_present"]])
         pro = self.prolog.decide(facts, trace=trace)
 
         # 6. arbiter + 7. explanation
-        dec = arbiter.arbitrate(pro, fuzzy, post, self.plan, obs, zone_ctx, self.thresholds).to_dict()
+        dec = arbiter.arbitrate(pro, fuzzy, post, self.plan, obs, zone_ctx, self.thresholds, self.mdp).to_dict()
         expl = explanation.build(dec, pro, post, missing, fuzzy, self.plan, zone_ctx, next_ctx,
-                                 self.onto.inferred_types, self.thresholds, hmm)
+                                 self.onto.inferred_types, self.thresholds, self.mdp)
         self.kg.add_decision(self.sc.id, obs["tick"], dec["action"], expl["summary"])
 
         record = {
@@ -269,10 +312,11 @@ class RoboMindPipeline:
             "ontology": {"zone": zone_ctx, "next_zone": next_ctx, "reclassified": reclassified,
                          "robot_types": self.onto.types.get(self.robot_id, []), "faults_asserted": self.faults},
             "bn": {"evidence": ev, "missing": missing, "posteriors": post},
-            "hmm": hmm,
+            "mdp": self.mdp,
             "fuzzy": fuzzy,
             "plan": {**self.plan, "replanned": replanned},
             "memory": self._memory_fact,
+            "pet_memory": self._pet_fact,
             "prolog": {k: pro[k] for k in ["action", "speed_mode", "action_rules", "speed_rules", "candidates",
                                            "modes", "info_needed", "conflicts", "nominal_blocked_by",
                                            "override_accepted", "rejected_overrides", "action_proof", "speed_proof"]},

@@ -1,0 +1,7 @@
+detour_scale,P_direct,P_pi_star,advice,first_action
+0.0,1.0,1.0,continue,move J1
+0.25,0.7352,1.0,charge_first,move DOCK
+0.5,0.5317,1.0,charge_first,move DOCK
+1.0,0.2624,1.0,charge_first,move DOCK
+1.5,0.1175,1.0,charge_first,move DOCK
+2.0,0.0461,1.0,charge_first,move DOCK

@@ -22,7 +22,8 @@
 :- dynamic robot/1, in_zone/2, next_zone/2, zone_class/2, zone_hazard/2, robot_class/2,
            sensor_status/2, obstacle_ahead/1, camera_person/2, pet_detected/3,
            battery/1, payload/1, prob/2, fuzzy_speed/1, plan_status/1, plan_reason/1,
-           supervisor_override/1, threshold/2, recent_person/2, recent_slips/1, mdp_policy/1.
+           supervisor_override/1, threshold/2, recent_person/2, recent_slips/1, mdp_policy/1,
+           recent_pet/4.
 
 situation_predicate(robot/1).          situation_predicate(in_zone/2).
 situation_predicate(next_zone/2).      situation_predicate(zone_class/2).
@@ -34,7 +35,7 @@ situation_predicate(prob/2).           situation_predicate(fuzzy_speed/1).
 situation_predicate(plan_status/1).    situation_predicate(plan_reason/1).
 situation_predicate(supervisor_override/1). situation_predicate(threshold/2).
 situation_predicate(recent_person/2). situation_predicate(recent_slips/1).
-situation_predicate(mdp_policy/1).
+situation_predicate(mdp_policy/1).    situation_predicate(recent_pet/4).
 
 rid(_).
 
@@ -163,6 +164,11 @@ speed_mode(R, stop) :- rid(r33), robot(R), stop_distance_obstacle_m(S), obstacle
 rule_text(r34, 'A pet heading into the hallway junction the robot is about to enter has right-of-way (assumption A2).').
 pet_has_right_of_way(R) :- rid(r34), next_zone(R, Z), zone_class(Z, 'Junction'),
     pet_detected(D, PZone, PNext), pet_yield_distance_m(Y), D =< Y,
+    ( PNext == Z ; PZone == Z ).
+
+rule_text(r62, 'PERSISTENCE: a pet seen heading into the junction the robot is about to enter in the last 1.5 s (3 ticks) keeps its right-of-way at the estimated distance D, even if the collar tag misses it now.').
+pet_has_right_of_way(R) :- rid(r62), next_zone(R, Z), zone_class(Z, 'Junction'),
+    recent_pet(D, PZone, PNext, Age), Age =< 3, pet_yield_distance_m(Y), D =< Y,
     ( PNext == Z ; PZone == Z ).
 
 rule_text(r35, 'A pet inside the junction the robot occupies has right-of-way.').

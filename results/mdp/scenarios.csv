@@ -1,0 +1,11 @@
+scenario,battery_pct,level,pddl_status,P_direct,P_pi_star,mdp_advice,charge_first_requested
+S01,85,25,ok,1.0,1.0,continue,False
+S02,85,25,ok,1.0,1.0,continue,False
+S03,80,23,ok,1.0,1.0,continue,False
+S04,95,28,rerouted,1.0,1.0,continue,False
+S05,32,7,ok,0.2624,1.0,charge_first,True
+S06,85,25,ok,1.0,1.0,continue,False
+S07,80,23,ok,1.0,1.0,continue,False
+S08,85,25,ok,1.0,1.0,continue,False
+S09,12,0,impossible,0.0,0.0,continue,False
+S10,70,20,ok,1.0,1.0,continue,False

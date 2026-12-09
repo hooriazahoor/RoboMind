@@ -1,6 +1,6 @@
 {
  "S01": {
-  "title": "Nominal delivery through robot-only corridor",
+  "title": "Nominal fetch - bring the tea mug from the kitchen to the resident",
   "passed": true,
   "checks": [
    {
@@ -13,45 +13,44 @@
     "tick": 3,
     "criterion": "speed_min",
     "ok": true,
-    "detail": "1.43 >= 1.0"
+    "detail": "0.96 >= 0.8"
    }
   ],
-  "sequence": "proceed@1.4 proceed@1.4 proceed@1.4 proceed@1.4 proceed@1.4 proceed@1.4 proceed@1.4 proceed@1.4",
+  "sequence": "proceed@1.0 proceed@1.0 proceed@1.0 proceed@1.0 proceed@1.0 proceed@1.0 proceed@1.0 proceed@1.0",
   "conflicts": [],
   "safety_violations": [],
-  "seconds": 4.06,
-  "mean_tick_ms": 333.5
+  "seconds": 7.89,
+  "mean_tick_ms": 647.2
  },
  "S02": {
-  "title": "Person steps out of aisle A2 into the robot's path",
+  "title": "Resident steps out of the bedroom into the robot's path",
   "passed": true,
   "checks": [
    {
-    "tick": 5,
+    "tick": 6,
     "criterion": "action",
     "ok": true,
     "detail": "expected one of ['stop'], got stop"
    },
    {
-    "tick": 5,
+    "tick": 6,
     "criterion": "speed_max",
     "ok": true,
     "detail": "0.00 <= 0.0"
    }
   ],
-  "sequence": "proceed@1.4 proceed@1.4 proceed@1.4 slow@0.8 stop@0.0 stop@0.0 stop@0.0 stop@0.0 stop@0.0 stop@0.0",
+  "sequence": "proceed@1.0 proceed@1.0 proceed@1.0 proceed@1.0 slow@0.5 slow@0.5 stop@0.0 stop@0.0 stop@0.0 stop@0.0",
   "conflicts": [
-   "bn_vs_camera_rule",
-   "camera_vs_lidar",
+   "fuzzy_vs_action",
    "ontology_vs_observation",
    "plan_vs_rules"
   ],
   "safety_violations": [],
-  "seconds": 3.49,
-  "mean_tick_ms": 259.6
+  "seconds": 14.4,
+  "mean_tick_ms": 851.3
  },
  "S03": {
-  "title": "Reported wet floor in the main corridor",
+  "title": "Reported spill in the west hallway",
   "passed": true,
   "checks": [
    {
@@ -64,17 +63,17 @@
     "tick": 4,
     "criterion": "speed_max",
     "ok": true,
-    "detail": "0.80 <= 0.8"
+    "detail": "0.50 <= 0.5"
    }
   ],
-  "sequence": "slow@0.8 slow@0.8 slow@0.8 slow@0.8 slow@0.8 slow@0.8 slow@0.8 slow@0.8",
+  "sequence": "slow@0.5 slow@0.5 slow@0.5 slow@0.5 slow@0.5 slow@0.5 slow@0.5 slow@0.5",
   "conflicts": [],
   "safety_violations": [],
-  "seconds": 2.11,
-  "mean_tick_ms": 192.3
+  "seconds": 8.01,
+  "mean_tick_ms": 606.0
  },
  "S04": {
-  "title": "Intersection X1 blocked by a fallen pallet",
+  "title": "Hallway junction J1 blocked by a toy box",
   "passed": true,
   "checks": [
    {
@@ -85,19 +84,19 @@
    },
    {
     "tick": 0,
-    "criterion": "plan_avoids X1",
+    "criterion": "plan_avoids J1",
     "ok": true,
-    "detail": "9 moves, enters X1: False"
+    "detail": "9 moves, enters J1: False"
    }
   ],
-  "sequence": "reroute@1.4 reroute@1.4 reroute@1.4 reroute@1.4 reroute@1.4 reroute@1.4",
+  "sequence": "reroute@1.0 reroute@1.0 reroute@1.0 reroute@1.0 reroute@1.0 reroute@1.0",
   "conflicts": [],
   "safety_violations": [],
-  "seconds": 2.66,
-  "mean_tick_ms": 189.0
+  "seconds": 9.34,
+  "mean_tick_ms": 632.5
  },
  "S05": {
-  "title": "Battery drops below reserve mid-mission",
+  "title": "Marginal battery for a long fetch - charge first or go now?",
   "passed": true,
   "checks": [
    {
@@ -110,14 +109,14 @@
     "tick": 0,
     "criterion": "plan_contains charge",
     "ok": true,
-    "detail": "plan: ['move amr1 c_main dock b1 b0', 'charge amr1 dock b0 b18', 'move amr1 dock c_main b18 b17', 'move amr1 c_main x1 b17 b16', 'move amr1 x1 a3 b16 b15', 'pick amr1 tote_a3 a3']"
+    "detail": "plan: ['move dsr1 hall_w dock b7 b6', 'charge dsr1 dock b6 b30', 'move dsr1 dock hall_w b30 b29', 'move dsr1 hall_w j1 b29 b28', 'move dsr1 j1 hall_e b28 b27', 'move dsr1 hall_e d_bath b27 b26']"
    }
   ],
-  "sequence": "recharge@1.4 recharge@1.4 recharge@1.4 recharge@1.4 recharge@1.4 recharge@1.4",
+  "sequence": "recharge@1.0 recharge@1.0 recharge@1.0 recharge@1.0 recharge@1.0 recharge@1.0",
   "conflicts": [],
   "safety_violations": [],
-  "seconds": 1.76,
-  "mean_tick_ms": 186.9
+  "seconds": 7.5,
+  "mean_tick_ms": 609.9
  },
  "S06": {
   "title": "LiDAR reading missing (sensor dropout)",
@@ -133,7 +132,7 @@
     "tick": 3,
     "criterion": "speed_max",
     "ok": true,
-    "detail": "0.30 <= 0.3"
+    "detail": "0.20 <= 0.2"
    },
    {
     "tick": 3,
@@ -142,42 +141,42 @@
     "detail": "info_needed=['lidar']"
    }
   ],
-  "sequence": "proceed@1.4 proceed@1.4 slow@0.3 slow@0.3 slow@0.3 slow@0.3 slow@0.3 slow@0.3",
+  "sequence": "proceed@1.0 proceed@1.0 slow@0.2 slow@0.2 slow@0.2 slow@0.2 slow@0.2 slow@0.2",
   "conflicts": [
    "fuzzy_vs_rules"
   ],
   "safety_violations": [],
-  "seconds": 2.33,
-  "mean_tick_ms": 232.1
+  "seconds": 10.21,
+  "mean_tick_ms": 744.1
  },
  "S07": {
-  "title": "Forklift approaching intersection X1",
+  "title": "Dog approaching the hallway junction J1",
   "passed": true,
   "checks": [
    {
-    "tick": 2,
+    "tick": 3,
     "criterion": "action",
     "ok": true,
     "detail": "expected one of ['wait'], got wait"
    },
    {
-    "tick": 2,
+    "tick": 3,
     "criterion": "speed_max",
     "ok": true,
     "detail": "0.00 <= 0.0"
    }
   ],
-  "sequence": "proceed@1.4 proceed@1.4 wait@0.0 wait@0.0 wait@0.0 wait@0.0 wait@0.0 proceed@1.4 proceed@1.4 proceed@1.4",
+  "sequence": "proceed@1.0 proceed@1.0 proceed@1.0 wait@0.0 wait@0.0 proceed@1.0 proceed@1.0 proceed@1.0 proceed@1.0 proceed@1.0",
   "conflicts": [
    "fuzzy_vs_action",
    "plan_vs_rules"
   ],
   "safety_violations": [],
-  "seconds": 4.46,
-  "mean_tick_ms": 401.3
+  "seconds": 18.8,
+  "mean_tick_ms": 1555.7
  },
  "S08": {
-  "title": "Camera sees a person, LiDAR reports a clear path",
+  "title": "Camera sees a crawling toddler, LiDAR reports a clear path",
   "passed": true,
   "checks": [
    {
@@ -190,7 +189,7 @@
     "tick": 2,
     "criterion": "speed_max",
     "ok": true,
-    "detail": "0.80 <= 0.8"
+    "detail": "0.50 <= 0.5"
    },
    {
     "tick": 2,
@@ -199,7 +198,7 @@
     "detail": "conflicts=['bn_vs_camera_rule', 'camera_vs_lidar', 'ontology_vs_observation']"
    }
   ],
-  "sequence": "slow@0.8 slow@0.8 slow@0.8 slow@0.8 slow@0.8 slow@0.6 stop@0.0 stop@0.0",
+  "sequence": "proceed@0.7 slow@0.5 slow@0.5 slow@0.5 slow@0.5 slow@0.5 stop@0.0 slow@0.5",
   "conflicts": [
    "bn_vs_camera_rule",
    "camera_vs_lidar",
@@ -208,11 +207,11 @@
    "plan_vs_rules"
   ],
   "safety_violations": [],
-  "seconds": 2.13,
-  "mean_tick_ms": 199.7
+  "seconds": 12.52,
+  "mean_tick_ms": 955.4
  },
  "S09": {
-  "title": "Mission impossible - charger out of service and battery nearly empty",
+  "title": "Mission impossible - charger unplugged and battery nearly empty",
   "passed": true,
   "checks": [
    {
@@ -239,11 +238,11 @@
    "fuzzy_vs_action"
   ],
   "safety_violations": [],
-  "seconds": 0.69,
-  "mean_tick_ms": 110.2
+  "seconds": 4.16,
+  "mean_tick_ms": 533.4
  },
  "S10": {
-  "title": "Heavy put-away in narrow aisle A2 with a picker inside",
+  "title": "Laundry basket through the narrow bathroom doorway with a resident inside",
   "passed": true,
   "checks": [
    {
@@ -262,10 +261,11 @@
   "sequence": "wait@0.0 wait@0.0 wait@0.0 wait@0.0 wait@0.0 wait@0.0 wait@0.0 wait@0.0",
   "conflicts": [
    "fuzzy_vs_action",
+   "ontology_vs_observation",
    "plan_vs_rules"
   ],
   "safety_violations": [],
-  "seconds": 1.83,
-  "mean_tick_ms": 189.0
+  "seconds": 30.92,
+  "mean_tick_ms": 2175.1
  }
 }
