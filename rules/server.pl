@@ -1,7 +1,7 @@
 /*  JSON-lines server used by the Python pipeline (robomind/rules/prolog_bridge.py).
 
     Each request is ONE line of JSON:
-      {"facts": [["in_zone", "amr1", "C_MAIN"], ["obstacle_ahead", 3.2], ...],
+      {"facts": [["in_zone", "dsr1", "HALL_W"], ["obstacle_ahead", 3.2], ...],
        "trace": false}
     Strings become atoms, numbers stay numbers, true/false become atoms.
     The server clears all situation facts, asserts the new ones, runs decide/2 and replies

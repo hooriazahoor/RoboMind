@@ -7,8 +7,9 @@ import pytest
 from robomind import config
 from robomind.rules.prolog_bridge import PrologEngine, PrologError, count_rules
 
-BASE = [["robot", "amr1"], ["in_zone", "amr1", "C_MAIN"], ["next_zone", "amr1", "X1"],
-        ["zone_class", "X1", "Intersection"], ["sensor_status", "lidar", "ok"],
+BASE = [["robot", "dsr1"], ["in_zone", "dsr1", "HALL_W"], ["next_zone", "dsr1", "J1"],
+        ["zone_class", "HALL_W", "TransitZone"], ["zone_class", "J1", "Junction"],
+        ["sensor_status", "lidar", "ok"],
         ["sensor_status", "camera", "ok"], ["battery", 80.0], ["payload", 0],
         ["prob", "person_in_path", 0.02], ["prob", "lidar_fault", 0.01], ["prob", "floor_wet", 0.03],
         ["threshold", "person_in_path", 0.5], ["threshold", "person_possible", 0.2],
@@ -54,9 +55,19 @@ def test_missing_lidar_gives_safe_fallback_and_info_request(engine):
 
 
 def test_trace_records_backtracking(engine):
-    r = engine.decide(BASE + [["camera_person", 4.0, True]], trace=True)
+    r = engine.decide(BASE + [["camera_person", 2.5, True]], trace=True)
     ports = {e["port"] for e in r["trace"]}
     assert {"call", "exit", "redo", "fail"} <= ports
+
+
+def test_mdp_facts_drive_recharge(engine):
+    facts = BASE + [["threshold", "mission_success", 0.9], ["prob", "mission_success", 0.24],
+                    ["mdp_policy", "charge_first"]]
+    r = engine.decide(facts)
+    assert r["action"] == "recharge" and "r61" in r["action_rules"]
+    r = engine.decide(BASE + [["threshold", "mission_success", 0.9], ["prob", "mission_success", 0.97],
+                              ["mdp_policy", "continue"]])
+    assert r["action"] == "proceed"
 
 
 def test_unknown_fact_is_rejected_not_executed(engine):
