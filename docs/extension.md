@@ -71,7 +71,8 @@ cannot: **go now, or charge first?**
    residents, blocked and no-go zones, charger status, and the mission stage from the simulator's
    delivered and holding state. It solves the MDP, with results cached by situation signature.
 2. The pipeline asserts the Prolog facts `prob(mission_success, P_direct)` and
-   `mdp_policy(Advice)`, where Advice is `charge_first`, `charge_en_route` or `continue`.
+   `mdp_policy(Advice)`, where Advice is `charge_first`, `charge_en_route`, `continue`, or
+   `infeasible` when no policy can complete the mission (P(π* completes) = 0).
 3. **r59:** `battery_risk` holds when P_direct < 0.90 (guideline G5).
 4. **r61:** `recharge` when `battery_risk` holds and the MDP policy is `charge_first`, unless the
    plan is impossible. A safety stop (r41), a pet's right-of-way (r42) or abandon (r40) still take
@@ -93,7 +94,7 @@ cannot: **go now, or charge first?**
 | **32 % (b7) = S05** | **ok** | **0.262** | **1.000** | **charge_first → re-plan, r61 recharge** |
 | 34 % (b8) | ok | 0.656 | 1.000 | charge_first → re-plan |
 | 38 % (b9) | ok | 0.901 | 1.000 | charge_first, but P ≥ 0.90: plan kept, `plan_vs_mdp` shown |
-| 40 % (b10) | ok | 0.982 | 0.992 | continue |
+| 40 % (b10) | ok | 0.983 | 0.992 | continue |
 | ≥ 46 % | ok | 1.000 | 1.000 | continue |
 
 - **The core finding:** in the band of 32–36 % battery the deterministic planner says `ok`, but
@@ -105,8 +106,12 @@ cannot: **go now, or charge first?**
   0.05 as the EA-12 detour probabilities are scaled by ×0.25, ×0.5, ×1, ×1.5 and ×2. The advice
   is charge-first for every non-zero scaling. The recommendation therefore does not depend on the
   exact detour values; it depends only on detours being possible at all.
-- **Other scenarios:** in all other scenarios at tick 0 the MDP agrees with the core system:
-  `continue`, or no charger in S09, where π* cannot complete either.
+- **Other scenarios:** in all other scenarios at tick 0 the MDP agrees with the core system. It
+  advises `continue`, except in S09 (charger out of service, 12 %), where no policy can complete the
+  mission and the advice is `infeasible`, matching the planner's `impossible`.
+- **A defect found while writing the report:** the first version reported `continue` in S09 with
+  P = 0, because the advice was read only from the most likely rollout, which contains no `charge`.
+  The advice is now `infeasible` whenever P(π* completes) = 0, and `tests/test_mdp.py` checks it.
 
 ## Limitations
 

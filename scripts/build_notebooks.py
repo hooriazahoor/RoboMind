@@ -27,7 +27,7 @@ NOTEBOOKS = {
                "All outputs below are produced by executing this notebook."),
         ("code", SETUP),
         ("code", """from robomind.ontology.reasoner import Situation, reason
-res = reason(Situation(battery_pct=19, robot_zone="C_MAIN", hazards=[{"type": "WetFloor", "zone": "C_MAIN"}],
+res = reason(Situation(battery_pct=19, robot_zone="HALL_W", hazards=[{"type": "WetFloor", "zone": "HALL_W"}],
                        faults=["LidarFault"], charger_available=True))
 print("reasoner:", res.reasoner, "| consistent:", res.consistent, "| seconds:", round(res.seconds, 2))
 print("inferred classifications:")
@@ -72,7 +72,8 @@ print(t["source"]); pd.DataFrame(t["values"], index=t["states"])"""),
 cases = {"no evidence": {}, "camera sees person": {"CameraPerson": "yes"},
          "camera yes, LiDAR no": {"CameraPerson": "yes", "LidarObstacle": "no"},
          "camera yes, LiDAR yes": {"CameraPerson": "yes", "LidarObstacle": "yes"},
-         "camera yes, LiDAR no, shared zone": {"CameraPerson": "yes", "LidarObstacle": "no", "ZoneTraffic": "shared"}}
+         "camera yes, LiDAR no, activity zone": {"CameraPerson": "yes", "LidarObstacle": "no", "ZoneActivity": "activity"},
+         "pet tag detected": {"PetTag": "yes"}}
 pd.DataFrame({k: dx.diagnose(v) for k, v in cases.items()}).T"""),
         ("md", "Explaining away: once the camera sees a person and the LiDAR does not, `LidarFault` rises; observing the LiDAR return as well lowers it again."),
         ("code", """print("PersonInPath ⟂ LidarFault | {} :", d_separated(m, "PersonInPath", "LidarFault", []))
@@ -87,12 +88,12 @@ print("PersonInPath ⟂ LidarFault | LidarObstacle :", d_separated(m, "PersonInP
 fz = FuzzySpeedController()
 rows = []
 for d in [0.5, 1.0, 1.5, 2.0, 3.0, 5.0, 8.0]:
-    for slip, payload in [(0.05, 10), (0.8, 10), (0.05, 90)]:
+    for slip, payload in [(0.05, 1), (0.8, 1), (0.05, 8)]:
         r = fz.compute(d, slip, payload)
-        rows.append({"distance": d, "P(wet)": slip, "payload": payload, "fuzzy": r.speed_mps,
+        rows.append({"distance": d, "P(wet)": slip, "payload kg": payload, "fuzzy": r.speed_mps,
                      "crisp": crisp_speed(d, slip, payload), "top rule": r.fired[0][0] if r.fired else "-"})
 pd.DataFrame(rows)"""),
-        ("code", """r = fz.compute(None, 0.1, 20)
+        ("code", """r = fz.compute(None, 0.1, 2)
 print("missing distance -> substituted:", r.substituted, "speed", r.speed_mps)"""),
         ("code", """from IPython.display import Image
 Image(str(ROOT / "results" / "fuzzy" / "fuzzy_vs_crisp.png"))"""),
@@ -100,35 +101,63 @@ Image(str(ROOT / "results" / "fuzzy" / "fuzzy_vs_crisp.png"))"""),
     "04_planning.ipynb": [
         ("md", "# 4. PDDL planning\nProblems are generated from the knowledge-graph state and solved with pyperplan (A* + LM-cut); every plan is re-validated."),
         ("code", SETUP),
-        ("code", """from robomind.planning.planner import PlanningState, plan_mission, validate
-from robomind.sim.world import Warehouse
-w = Warehouse()
+        ("code", """from robomind.planning.planner import PlanningState, plan_mission, validate_result
+from robomind.sim.world import Home
+w = Home()
 base = dict(adjacency={k: sorted(v) for k, v in w.adjacency().items()},
-            mission=[{"type": "deliver", "item": "tote_a3", "to": "PACK", "handover_to": "w_pack"}],
-            items={k: v["zone"] for k, v in w.items.items()}, workers={"w_pack": "PACK"})
-cases = {"nominal": dict(robot_zone="C_MAIN", battery_pct=90),
-         "X1 blocked": dict(robot_zone="DOCK", battery_pct=95, blocked=["X1"]),
-         "battery 19 %": dict(robot_zone="C_MAIN", battery_pct=19),
-         "battery 19 %, charger down": dict(robot_zone="C_MAIN", battery_pct=19, charger_ok=False)}
+            mission=[{"type": "deliver", "item": "medicine_box", "to": "LIVING", "handover_to": "res_alice"}],
+            items={k: v["zone"] for k, v in w.items.items()},
+            residents={k: v["zone"] for k, v in w.residents.items()}, nogo=sorted(w.nogo_zones),
+            charger_zone=w.charger["zone"])
+cases = {"nominal": dict(robot_zone="HALL_E", battery_pct=85),
+         "J1 blocked": dict(robot_zone="DOCK", battery_pct=95, blocked=["J1"]),
+         "battery 19 %": dict(robot_zone="HALL_W", battery_pct=19),
+         "battery 19 %, dock down": dict(robot_zone="HALL_W", battery_pct=19, charger_ok=False),
+         "32 %, MDP charge-first": dict(robot_zone="HALL_W", battery_pct=32, charge_first=True)}
 for name, kw in cases.items():
     r = plan_mission(PlanningState(**{**base, **kw}))
-    ok = validate(r.problem_file, r.actions)[0] if r.actions else None
-    print(f"{name:28s} {r.status:13s} {len(r.actions):2d} actions  valid={ok}  {r.reason}")
+    ok = validate_result(r)[0] if r.actions else None
+    print(f"{name:26s} {r.status:13s} {len(r.actions):2d} actions  valid={ok}  {r.reason}")
     for a in r.actions: print("     ", a)"""),
     ],
-    "05_hmm_extension.ipynb": [
-        ("md", "# 5. Extension: person-presence hidden Markov model\nSYNTHETIC simulator episodes; expert parameters EA-12/13."),
+    "05_mdp_extension.ipynb": [
+        ("md", "# 5. Extension: Markov decision process for battery-aware mission advice\n"
+               "The MDP is built from the same planning state as the PDDL problem. Detour probabilities come from the "
+               "KG zone classes (expert assumptions, see `docs/extension.md`); nothing here is measured on a real robot."),
         ("code", SETUP),
-        ("code", """from robomind.extension.hmm import PersonHMM, fit_supervised, baum_welch, single_tick_posteriors
-from robomind.extension.hmm_data import generate_episodes
-eps = generate_episodes(200, seed=7)
-m = PersonHMM.expert(); sup = fit_supervised(eps); bw, hist = baum_welch([{"obs": e["obs"]} for e in eps])
-pd.DataFrame({"expert": m.to_dict(), "supervised": sup.to_dict(), "baum_welch": bw.to_dict()}).T"""),
-        ("code", """ep = next(e for e in eps if "present" in e["states"])
-pd.DataFrame({"truth": ep["states"], "camera": [o[0] for o in ep["obs"]], "lidar": [o[1] for o in ep["obs"]],
-              "single": single_tick_posteriors(m, ep["obs"]).round(3), "filter": m.forward(ep["obs"])[0][:, 1].round(3),
-              "smooth": m.smooth(ep["obs"])[:, 1].round(3), "viterbi": m.viterbi(ep["obs"])})"""),
-        ("code", """pd.read_csv(ROOT / "results" / "hmm" / "comparison.csv")"""),
+        ("code", """from robomind.extension import mdp
+from robomind.kg.graph import KnowledgeGraph
+from robomind.ontology.reasoner import Situation, reason
+from robomind.planning.planner import PlanningState, plan_mission
+from robomind.sim.world import Home
+w = Home()
+classes = KnowledgeGraph(reason(Situation(battery_pct=80.0)).inferred_owl).zone_classes()
+detour = mdp.detour_probabilities(classes)
+pd.Series(detour).sort_values(ascending=False).rename("P(detour) entering zone").to_frame()"""),
+        ("code", """base = dict(adjacency={k: sorted(v) for k, v in w.adjacency().items()},
+            mission=[{"type": "deliver", "item": "medicine_box", "to": "LIVING", "handover_to": "res_alice"}],
+            items={k: v["zone"] for k, v in w.items.items()},
+            residents={k: v["zone"] for k, v in w.residents.items()}, nogo=sorted(w.nogo_zones),
+            charger_zone=w.charger["zone"])
+rows = []
+for pct in (20, 32, 36, 38, 44, 60):
+    ps = PlanningState(**{**base, "robot_zone": "HALL_W", "battery_pct": pct})
+    prob = mdp.problem_from_state(ps, classes); sol = mdp.solve(prob)
+    plan = plan_mission(ps)
+    rows.append({"battery %": pct, "PDDL status": plan.status,
+                 "P(PDDL plan completes)": round(mdp.plan_success_probability(plan.actions, prob.detour, prob.start_level), 4) if plan.actions else 0.0,
+                 "P_direct": round(sol.p_direct, 4), "P(pi*)": round(sol.p_success, 4), "advice": sol.advice,
+                 "VI iterations": sol.iterations})
+pd.DataFrame(rows)"""),
+        ("md", "At 32-36 % the deterministic planner returns a valid plan, but under the stochastic move model it completes "
+               "only part of the time; the optimal policy charges first and completes with probability 1."),
+        ("code", """ps = PlanningState(**{**base, "robot_zone": "HALL_W", "battery_pct": 32})
+sol = mdp.solve(mdp.problem_from_state(ps, classes))
+print("most likely rollout of pi*:", sol.rollout)"""),
+        ("code", """pd.read_csv(ROOT / "results" / "mdp" / "monte_carlo.csv")"""),
+        ("code", """pd.read_csv(ROOT / "results" / "mdp" / "sensitivity.csv")"""),
+        ("code", """from IPython.display import Image
+Image(str(ROOT / "results" / "mdp" / "battery_sweep.png"))"""),
     ],
     "06_evaluation.ipynb": [
         ("md", "# 6. Evaluation\nReads `results/evaluation/` (produced by `scripts/evaluate.py`) and re-runs one scenario live."),

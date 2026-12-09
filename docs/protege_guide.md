@@ -12,9 +12,9 @@ Protégé 5.6.9 is in `tools/Protege-5.6.9/` with its own Java runtime, and Herm
 1. Run `tools\Protege-5.6.9\Protege.exe`.
 2. **File → Open…** → `ontology/robomind.owl` (the base TBox + static ABox), or
    `ontology/reasoner_output/robomind_inferred.owl` to include the showcase situation: battery 19 %,
-   wet floor in C_MAIN, X1 blocked, LiDAR fault.
-3. **Window → Tabs → Entities**. The class tree should show the 86 classes under `owl:Thing`
-   (Robot, Sensor, Actuator, Capability, Zone, WarehouseObject, Task, Hazard, Fault, RecoveryAction,
+   wet floor in HALL_W, junction J1 blocked, LiDAR fault.
+3. **Window → Tabs → Entities**. The class tree should show the 100 classes under `owl:Thing`
+   (Robot, Sensor, Actuator, Capability, Zone, HouseholdObject, Task, Hazard, Fault, RecoveryAction,
    Observation, …).
 
 **Screenshot 1 — class hierarchy (asserted).** Expand Zone, Robot and Fault.
@@ -28,23 +28,27 @@ Protégé 5.6.9 is in `tools/Protege-5.6.9/` with its own Java runtime, and Herm
 **Screenshot 2 — inferred hierarchy.** In the Classes tab, switch the view from *Asserted* to
 *Inferred*. `LidarFault` and `CameraFault` now appear under **SafetyCriticalFault**. That is an
 inferred subsumption: it follows from `SafetyCriticalFault ≡ Fault ⊓ ∃disables.(ObstacleDetection ⊔ PersonDetection)`
-and the `disables` restrictions on the two fault classes.
+and the `disables` restrictions on the two fault classes. `NoGoZone` likewise appears under
+**HazardousZone**, because `NoGoZone ≡ Zone ⊓ ∃hasHazard.DropOff` and `DropOff ⊑ Hazard`.
 
 **Screenshot 3 — inferred individual types.** Open the **Individuals by class** tab and select:
 
 | Individual | Asserted type | Inferred by HermiT (shown with a yellow background) |
 |---|---|---|
-| `A2` | Aisle | **NarrowAisle**, PedestrianSharedZone |
-| `C_MAIN` | Corridor | **HazardousZone**, VehicleOnlyZone (inferred file) |
-| `amr1` | WarehouseAMR | **LowBatteryRobot**, **DegradedRobot**, PerceptionCapableRobot (inferred file) |
-| `pallet_box` | Box | **HeavyLoadItem** |
+| `D_BATH` | Doorway | **NarrowPassage**, TransitZone |
+| `KITCHEN` | Kitchen | **ResidentActivityZone** |
+| `STAIRS` | StairLanding | **NoGoZone**, **HazardousZone**, TransitZone |
+| `HALL_W` | Hallway | **HazardousZone**, TransitZone (inferred file: wet floor) |
+| `dsr1` | DomesticServiceRobot | **LowBatteryRobot**, **DegradedRobot**, PerceptionCapableRobot (inferred file) |
+| `laundry_basket` | LaundryContainer | **HeavyLoadItem** (6 kg) |
+| `mug_tea` | Drinkware | **FragileItem** |
 | `charger_1` | ChargingStation | **OperationalChargingStation** |
 
-Use the **“?” (Explain)** button next to an inferred type to show the justification. For `A2` it
-is `A2 : Aisle`, `A2 hasWidth 1.2`, `NarrowAisle ≡ Aisle ⊓ ∃hasWidth.float[< 1.5]`.
+Use the **“?” (Explain)** button next to an inferred type to show the justification. For `D_BATH`
+it is `D_BATH : Doorway`, `D_BATH hasWidth 0.8`, `NarrowPassage ≡ Zone ⊓ ∃hasWidth.float[< 1.2]`.
 
 **Screenshot 4 — explanation of one inference (report Q2).** The explanation dialog for
-`A2 : NarrowAisle`.
+`D_BATH : NarrowPassage`.
 
 ## 3. Show that the reasoner really checks consistency
 

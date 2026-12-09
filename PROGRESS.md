@@ -1,249 +1,180 @@
 # RoboMind — Progress Log
 
-## Phase 0 — Environment setup ✅
+**Current state:** hybrid decision support for a **domestic service robot** (`dsr1`) in a simulated
+single-storey home, with a **Markov decision process** as the assigned extension. All six required
+layers, the extension, the integrated pipeline, the dashboard, the evaluation and the report are
+complete and tested.
 
-- Python 3.11 virtual environment (`.venv`) — Python 3.14 was avoided for library compatibility.
-- Installed: owlready2 0.51, rdflib 7.6, pgmpy 1.1.2, scikit-fuzzy 0.5, pyperplan, FastAPI, pytest.
-- SWI-Prolog 11.0.2 installed silently into `tools/swipl` (git-ignored).
-- Protégé 5.6.9 extracted into `tools/Protege-5.6.9`; its bundled Temurin JRE 11 runs HermiT from Python.
-- `janus-swi` (Python↔Prolog bridge) could not be built on Windows without a C compiler,
-  so Prolog is driven as a persistent `swipl` subprocess speaking JSON (no extra dependency).
-- Tested: `python scripts/check_env.py` → all 12 checks pass; HermiT smoke test inferred a
-  defined class membership; pyperplan and swipl execute.
+## History in one paragraph
 
-**Open item:** the machine's global Git identity is not the user's — commits are on hold until
-the author identity is confirmed (see final notes).
+The first complete version of RoboMind (commit `c786b01`) was built for a warehouse autonomous
+mobile robot with a hidden Markov model extension, because neither the robot type nor the
+extension had been confirmed at that point (former blockers B2 and D1). The team then confirmed the
+robot type (domestic service robot) and the extension (MDP). The project was migrated phase by
+phase, each phase tested and committed separately (commits `4ae8156` … Phase 11). No warehouse map,
+warehouse scenario, HMM code, HMM result or HMM notebook remains. The phases below describe the
+system as it is now; each lists what changed in the migration, what was tested, and what was found.
 
-## Phase 1 — Domain knowledge, sources, scenarios ✅
+## Phase 0 — Environment setup ✅ (unchanged)
 
-- `docs/sources.md` — 3 standards (ISO 3691-4, ANSI/RIA R15.08-1, IEEE 1872), 7 textbooks,
-  4 papers, software citations. No numeric value is attributed to a standard (honesty note).
-- `docs/knowledge_allocation.md` — which knowledge goes in which formalism and why (report Q1).
-- `docs/assumptions.md` — stated expert assumptions A1–A9 + stopping-distance derivation.
-- `docs/scenario_guidelines.md` — labelling guidelines G1–G10 used for expert labels.
-- `config/warehouse.yaml` — 26×13 m warehouse, 11 zones, items, charger, hand-over worker.
-- `scenarios/s01..s10.yaml` — 10 scenarios with expected decisions written from the guidelines.
-- Open: labels are drafted, **to be reviewed by a team member acting as domain expert**.
+- Python 3.11 virtual environment (`.venv`); owlready2, rdflib, pgmpy, scikit-fuzzy, pyperplan,
+  FastAPI, pytest.
+- SWI-Prolog 11.0.2 in `tools/swipl` and Protégé 5.6.9 (with its Java runtime for HermiT) in
+  `tools/` (git-ignored). Prolog runs as a persistent `swipl` subprocess speaking JSON lines.
+- `python scripts/check_env.py`: all 12 checks pass.
 
-## Phase 2 — Warehouse simulator ✅
+## Phase 1 — Domain knowledge, sources, assumptions ✅ (`4ae8156`)
 
-- `robomind/sim/world.py` — grid, zones, zone adjacency graph, BFS paths (zone-restricted,
-  blocked-cell aware).
-- `robomind/sim/scenario.py` — scenario loader + validator (rejects bad cells, zones, actions).
-- `robomind/sim/simulator.py` — robot motion along a plan, pick/place/hand-over/charge,
-  battery drain, scripted people and forklifts, SYNTHETIC sensor models: LiDAR (noise, misses,
-  ghosts, dropout, misses-persons fault), camera person detector (TPR/FPR), forklift UWB
-  beacon with intended route, battery monitor, wheel-slip odometry. Missing readings are `None`
-  with status `missing`, never silently "clear".
-- Tested: `pytest tests/test_sim.py` → 10 passed (determinism with fixed seed, dropout ≠ clear,
-  blocked-cell detour, pick/hand-over payload, charger outage).
+- `docs/assumptions.md`: home and robot assumptions A1–A11 (activity vs transit zones, pet
+  right-of-way, 0.8 / 1.0 m/s, 0.8 m/s², 0.3 s, 5 / 10 kg, 20 % / 10 % battery, speed ceilings,
+  1.2 m narrow passage, stair landing never entered, 3 % per move), BN CPTs EA-1..EA-11, MDP
+  parameters EA-12/EA-13.
+- `docs/scenario_guidelines.md`: labelling guidelines G1–G10 for the home.
+- `docs/sources.md`: ISO 13482, ISO 12100, IEEE 1872; 8 textbooks incl. Puterman (MDP); 5 papers
+  incl. Bellman 1957. No numeric value is attributed to a standard.
+- `docs/knowledge_allocation.md`, `docs/cwa_vs_owa.md` rewritten for the home.
 
-## Phase 3 — Ontology and knowledge graph ✅
+## Phase 2 — Home simulator and scenarios ✅ (`3d3a0b1`)
 
-- `ontology/build_ontology.py` → `ontology/robomind.owl` (RDF/XML, opens in Protégé):
-  86 classes, 22 object properties, 15 data properties, 38 individuals; disjointness axioms,
-  existential/value/data-range restrictions, property chains (hasSensor∘providesCapability ⊑
-  hasCapability), symmetric/transitive/inverse properties, 11 defined classes.
-- `robomind/ontology/reasoner.py` — HermiT via owlready2 (Protégé's JRE), situation ABox per
-  scenario, asserted-vs-inferred diff, disk cache, inconsistency check.
-- `scripts/run_reasoner.py` → `ontology/reasoner_output/` (real HermiT output): consistent,
-  20 inferred individual classifications, 2 inferred subsumptions (LidarFault, CameraFault ⊑
-  SafetyCriticalFault), 13 inferred property assertions, inconsistency demo rejected.
-- `robomind/kg/graph.py` — rdflib KG over the *inferred* ontology + observations, missions,
-  mission-log events, decisions; runtime SPARQL used by the pipeline (zone context, adjacency,
-  blocked zones, operational charger, recovery actions).
-- `knowledge_graph/queries/cq01..cq09.rq`, `scripts/build_kg.py`, `scripts/run_competency_queries.py`
-  → `knowledge_graph/results/results.md` + CSVs. 8 of 9 CQs answered now; CQ9 (decision log)
-  is filled once the pipeline exists (Phase 8).
-- Tested: `pytest` → 24 passed (14 new: ≥25 classes, consistency, 6 inferred-not-asserted
-  classifications, TBox subsumption, a non-entailment, inconsistency detection, KG queries).
-- Manual step for the team: open `ontology/robomind.owl` in Protégé (tools/Protege-5.6.9/Protege.exe),
-  run Reasoner → HermiT, and screenshot the inferred hierarchy for the report.
+- `config/home.yaml`: kitchen, living room, bedroom, bathroom behind a 0.8 m doorway, utility room,
+  two hallways with junction J1, charging dock, stair landing (DropOff); items (tea mug 0.4 kg,
+  medicine box 0.3 kg, laundry basket 6 kg); resident Alice in the living room.
+- Simulator: residents, a toddler and a dog with a BLE collar tag; SYNTHETIC LiDAR, camera, pet tag,
+  battery and odometry models with noise, misses and dropout. Missing readings are `None` with
+  status `missing`, never "clear".
+- Ten scenarios S01–S10 (nominal fetch, resident steps out, spill, blocked junction, marginal
+  battery, LiDAR dropout, dog at the junction, toddler vs LiDAR, plan impossible, laundry basket
+  through the narrow doorway).
+- Tested: `tests/test_sim.py` 12 passed.
 
-## Phase 4 — Prolog rule base ✅
+## Phase 3 — Ontology and knowledge graph ✅ (`461517c`)
 
-- `rules/robomind.pl` — 54 rule clauses (r1–r54), each with `rule_text/2` wording; facts,
-  unification, backtracking, negation as failure guarded by sensor health (CWA-safe),
-  default nominal speed with 7 exceptions (r21–r28), speed modes, forklift right-of-way,
-  narrow-aisle occupancy, battery, plan status, supervisor override with safety veto,
-  information-needed and conflict rules.
-- `rules/explain.pl` — meta-interpreter `prove/2` (proof trees), `how/1`, `why/1`, `why_not/1`,
-  Byrd-box tracing (call/exit/redo/fail), `decide/2` (all candidate actions by backtracking,
-  highest priority wins; most restrictive speed mode wins).
-- `rules/server.pl` + `robomind/rules/prolog_bridge.py` — persistent swipl process, JSON lines;
-  facts sent as data (unknown predicates rejected).
-- `rules/demo_trace.pl` → `docs/evidence/prolog_trace.txt` (search/backtracking trace, Q4);
-  `docs/evidence/prolog_why_how_wet_floor.txt` (rule with exception, Q5).
-- `docs/cwa_vs_owa.md` — closed vs open world, "no obstacle detected ≠ no obstacle present".
-- Tested: plunit 21/21 pass (`swipl -g run_tests -t halt rules/tests.pl`); pytest
-  `tests/test_rules.py` 6/6 pass.
+- `ontology/robomind.owl`: 100 classes, 23 object + 15 data properties, 12 defined classes
+  (NarrowPassage, ResidentActivityZone, TransitZone, NoGoZone, HazardousZone, LowBatteryRobot,
+  DegradedRobot, PerceptionCapableRobot, HeavyLoadItem, FragileItem, SafetyCriticalFault,
+  OperationalChargingStation).
+- HermiT: consistent; 23 inferred individual classifications; 3 inferred subsumptions (LidarFault,
+  CameraFault ⊑ SafetyCriticalFault; NoGoZone ⊑ HazardousZone); inconsistency demo rejected.
+- KG and 9 competency questions rewritten for the home (CQ2 activity / narrow zones, CQ3 safe
+  neighbours with no-go flag, CQ6 mission items with recipients).
+- Tested: `tests/test_ontology_kg.py` 16 passed.
 
-## Phase 5 — Bayesian network ✅
+## Phase 4 — Prolog rule base ✅ (`952476f`, r62 added in Phase 8)
 
-- `robomind/diagnosis/bn_model.py` — 11 nodes / 12 edges, structure justified causally, every CPT
-  a documented expert assumption (EA-1..EA-11); evidence mapping that sums out missing sensors;
-  exact inference (variable elimination); likelihood weighting + rejection sampling; d-separation.
-- `robomind/diagnosis/data.py` — SYNTHETIC training logs produced by the real simulator in
-  randomised situations (site statistics differ from expert CPTs).
-- `robomind/diagnosis/learning.py` — MLE and Bayesian (BDeu) parameter estimation, CPT distance.
-- `scripts/bn_experiments.py` → `results/bn/` (structure figure, d-separation table, exact vs
-  sampling error vs N, learning error vs data size, selected parameters, summary.json).
-  Findings: sampling error ∝ 1/√N; rejection sampling ~70× slower than likelihood weighting at
-  N=30 000; with ≤100 rows MLE gives ~30 zero/one entries and unstable posteriors (0.50 ± 0.50),
-  BDeu stays stable; learned "faulty LiDAR sees person" = 0.019 vs expert 0.20.
-- Tested: `tests/test_bn.py` 9 passed (explaining away, missing evidence ≠ "no", sampling ≈ exact,
-  learning recovers the generator's LiDAR-fault rate 0.05).
+- 62 rules (r1–r62): pet right-of-way at junctions (r34, r35, r42), NarrowPassage and
+  ResidentActivityZone exceptions, MDP rules r59 (`battery_risk` from P(complete without charging))
+  and r61 (recharge when the optimal policy charges first), persistence r56 (person) and r62 (pet).
+  The HMM rule was removed.
+- Evidence regenerated: `docs/evidence/prolog_trace.txt` and `prolog_why_how_wet_floor.txt` (dsr1 in
+  HALL_W; the latter by the new `rules/demo_why_how.pl`).
+- Tested: plunit 32/32 (`swipl -g run_tests -t halt rules/tests.pl`), `tests/test_rules.py` 7 passed.
 
-## Phase 6 — Fuzzy control ✅
+## Phase 5 — Bayesian network ✅ (`120a26d`)
 
-- `robomind/control/fuzzy_speed.py` — 3 inputs (distance, P(FloorWet) from the BN, payload),
-  1 output (safe speed), 14 Mamdani rules, centroid; fired-rule strengths for explanations;
-  conservative substitution for missing inputs; crisp threshold baseline.
-- `scripts/fuzzy_experiments.py` → `results/fuzzy/` (membership plots, fuzzy-vs-crisp sweep,
-  control surface, 12-input comparison table with stopping distances).
-- `docs/fuzzy_design.md` — membership-function justification and limitations.
-- Tested: `tests/test_fuzzy.py` 7 passed. The monotonicity test exposed an asymmetric output
-  set causing speed to dip with distance; fixed by symmetric interior sets.
+- Nodes ZoneActivity, PetNear and PetTag replace the earlier traffic, vehicle and beacon nodes;
+  11 nodes, 12 edges; CPTs EA-1..EA-11 restated for the home.
+- SYNTHETIC training logs regenerated from the home simulator (5 000 rows, seed 42).
+- Findings: rejection sampling is the more accurate sampler here but about 70× slower at
+  N = 30 000; MLE gives undefined posteriors with ≤ 100 rows, BDeu does not; learned "faulty LiDAR
+  sees a person" = 0.024 against the expert 0.20.
+- Tested: `tests/test_bn.py` 10 passed. One test was rewritten to check relationships (tagged pet ≫
+  untagged) instead of an absolute 0.8, because LiDAR "no return" is legitimate evidence against a
+  pet under EA-7.
 
-## Phase 7 — PDDL planning ✅
+## Phase 6 — Fuzzy control ✅ (`b631f83`)
 
-- `planning/domain.pddl` — STRIPS + typing: move, wait, pick, place, hand-over, charge. Resources:
-  discrete battery levels (5 % per zone move above the 10 % reserve), one cargo slot, one charger
-  (`charger-ok`), forklift right-of-way (`junction-busy` → wait), blocked zones (no `clear`).
-- `robomind/planning/planner.py` — problem generation from KG state, pyperplan A* + LM-cut,
-  status classification (ok / rerouted / needs_charge / impossible / done) with reasons,
-  independent plan validator (replays the plan on the grounded STRIPS task), plan → simulator steps.
-- `scripts/planning_experiments.py` → `planning/problems/p01..p08.pddl`, `planning/plans/*.plan`,
-  `results/planning/planning_report.md`. Removing the charger (p03 → p04) turns a valid 11-step
-  plan into a proven-unsolvable problem; one gripper forces two round trips (p07).
-- Tested: `tests/test_planning.py` 10 passed (≈95 s; optimal search on the two-item mission).
+- Rescaled for the home: distance 0–8 m, payload 0–10 kg (heavy at 5 kg), speed 0–1.0 m/s; output
+  peaks on the rule ceilings (creep 0.2, reduced 0.5, nominal 0.8 m/s).
+- Crisp baseline and comparison re-run: at the crisp stop line (1.1 vs 1.3 m) crisp jumps 0 → 0.5
+  m/s, fuzzy moves 0.26 → 0.41 m/s.
+- Tested: `tests/test_fuzzy.py` 7 passed.
 
-## Phase 8 — Integration and decision arbiter ✅
+## Phase 7 — PDDL planning ✅ (`3c8b2ce`)
 
-- `robomind/integration/pipeline.py` — one tick = simulator observation → KG update + ontology
-  zone context (HermiT re-run when the battery crosses 20 % or the fault set changes) → BN
-  posteriors (missing sensors summed out) → fuzzy speed → PDDL (re-plan when the planning state
-  signature changes) → Prolog policy with proof trees → arbiter → explanation → KG decision log.
-  Short-term person memory feeds persistence rule r56.
-- `robomind/integration/arbiter.py` — safety-dominance resolution; 8 conflict types detected and
-  recorded with the applied resolution (fuzzy vs rules, BN vs camera rule, camera vs LiDAR,
-  KG vs BN floor, ontology vs observation, plan vs rules, vetoed override, fuzzy vs zero-speed action).
-- `robomind/integration/explanation.py` — every decision names its Prolog rules (with wording),
-  ontology axioms (marked HermiT-inferred or asserted), BN posteriors and thresholds, fired fuzzy
-  rules, plan status, missing information and resolved conflicts.
-- `robomind/integration/checks.py` — expert-label checks and a ground-truth safety check
-  (moving while a real person on the path is closer than the stopping distance v·t_r + v²/2a).
-- `scripts/run_scenarios.py` → `runs/<ID>.json`, `results/scenarios/scenario_results.md`, `summary.json`.
-- Results: **10/10 scenarios meet every labelled criterion; 0 unsafe ticks** (ground truth).
-- Findings fixed during integration:
-  - S08 (camera miss + LiDAR blind to people): the memoryless pipeline returned to 1.43 m/s with a
-    person 1.76 m ahead → added r56 (a person seen ≤ 3 ticks ago is still assumed present).
-  - A supervisor "proceed" override was accepted in S10 while a person blocked the 1.2 m aisle →
-    r49 only covered person-in-stopping-distance; added r57 (no motion override while any rule
-    requires stop) and r58 (no motion override while the robot must yield).
-- KG rebuilt from pipeline runs: all 9 competency queries answer (CQ9 decision log: 7 rows).
-- Tested: `tests/test_pipeline.py` 31 tests (labels, safety, determinism, every layer present,
-  explanation content, speed ≤ ceiling and ≤ fuzzy, missing LiDAR, persistence, override veto);
-  plunit 23/23 (no choicepoint warnings).
+- Domain `domestic-service-robot`: 3 % battery levels (b0–b30), one dock, one manipulator slot, pet
+  right-of-way, blocked passage and stair landing never entered.
+- Charge-first mode: two validated segments, used when the MDP advises it (p09).
+- Problems p01–p09 regenerated and validated; removing the dock turns p03 (12 steps) into a
+  proven-unsolvable p04.
+- Tested: `tests/test_planning.py` 15 passed.
 
-## Phase 8b — Extension: hidden Markov model ✅ (mapping unconfirmed — blocker B2)
+## Phase 8 — MDP extension and integration ✅ (`2c9d49b`)
 
-- The roll-number → extension mapping is not in the PDF. HMM chosen and made configurable
-  (`extension.selected` in settings.yaml), because S08 showed the need for temporal filtering.
-  docs/extension.md records the blocker and what the core system already provides for the other four options.
-- `robomind/extension/hmm.py` — 2-state person-presence HMM over (camera, LiDAR) symbols, missing =
-  uninformative; forward filter, forward–backward smoother, Viterbi; supervised MLE and Baum–Welch.
-- `robomind/extension/hmm_data.py` — SYNTHETIC labelled episodes from the simulator.
-- Integrated: `prob(person_track, P)` → rule **r59** → person_possible → reduced speed; shown in explanations.
-- `scripts/hmm_experiments.py` → `results/hmm/` (comparison.csv, parameters.json, example_episode.png,
-  s08_trace.csv, hmm_report.md). The filter raises the flag rate on present-but-camera-silent ticks
-  from 0.80 to 0.89, at the cost of onset lag (covered by the camera rule) and more false flags
-  (0.018 → 0.031). In S08 tick 5 the HMM keeps P = 0.22 while the BN gives 0.0001.
-- Tested: `tests/test_hmm.py` 8 passed (filter / smoother / Viterbi equal brute-force enumeration,
-  missing ≠ absence, learning recovers simulator rates, EM monotone); plunit 25/25; scenarios still
-  10/10 with 0 unsafe ticks.
-- Rule base: 59 rules (r1–r59).
+- `robomind/extension/mdp.py`: value iteration over (zone, battery level, mission stage), 682 states
+  for one task; detour probabilities read from the KG ontology classes; P_direct, P(π* completes),
+  P(PDDL plan completes); advice charge_first / charge_en_route / continue / infeasible.
+- Pipeline: `prob(mission_success, P)` and `mdp_policy(Advice)` facts; charge-first re-plan;
+  arbiter conflict `plan_vs_mdp`; MDP line in every explanation; ablation key `mdp`.
+- `results/mdp/`: battery sweep, sensitivity, convergence (12 sweeps), Monte Carlo check (0.2636 vs
+  exact 0.2624, inside 3σ), scenario table.
+- Found and fixed during integration:
+  - **S07**: the label sat on tick 2, where the dog is 6.04 m away (outside the 6 m yield distance);
+    moved to tick 3. At tick 3 the collar tag then missed the dog and the robot drove on, so rule
+    **r62** (pet persistence) was added.
+  - **S10**: at start cell [18, 5] the resident sat on the 4 m look-ahead boundary and the decision
+    flickered; the start moved to [16, 5]. The missing hysteresis is recorded as a limitation.
+- Tested: `tests/test_mdp.py` 11 passed, `tests/test_pipeline.py` 35 passed; 10/10 scenarios, 0
+  unsafe ticks.
 
-## Phase 9 — FastAPI backend + React dashboard ✅
+## Phase 9 — Dashboard and API ✅ (`5518298`)
 
-- `robomind/api/app.py` — FastAPI: world, scenarios, rules, overview (headline numbers read from the
-  generated artefacts), live sessions (`POST /api/sessions`, `/step` with supervisor override and
-  sensor-dropout injection), stored runs, BN what-if (`/api/bn/query`), fuzzy what-if, stored SPARQL
-  competency questions (no arbitrary SPARQL from the browser), result figures. One global lock
-  serialises ticks (shared Prolog engine). It serves the built dashboard at `/`.
-- `dashboard/` — React 19 + Vite 8 + TypeScript, no UI library. Advisory banner; annotated warehouse
-  map (robot coloured by advised action, route, people, forklifts, wet and blocked cells, charger,
-  items); decision card (action, advised speed vs rule ceiling vs fuzzy, explanation, override
-  verdict, info needed, conflicts + resolutions); tick timeline; expert label + live check + ground
-  truth safety check; tabs for rules (collapsible proof trees, all candidates / modes, why-not-nominal),
-  ontology (HermiT-inferred classes marked), Bayesian network (+ what-if evidence), HMM (belief plot),
-  fuzzy (+ what-if sliders), plan, knowledge graph (SPARQL runner), evaluation.
-- Tested: `tests/test_api.py` 6 passed (real pipeline behind the API, override veto, fault injection,
-  what-if tools, input validation incl. path traversal); `npm run build` (tsc strict) clean; browser
-  check with Playwright on S08 and S10 → screenshots in `docs/screenshots/`.
-- Found in the browser: a vetoed override was listed once per alternative proof → `decide/2` now
-  keeps one proof per rejected override (test added).
+- `HomeMap.tsx` (rooms by kind, hatched stair no-go zone, residents, pet, dock) replaces the old map;
+  an MDP tab replaces the HMM tab; pet-tag fault injection; MDP summary in the overview.
+- Tested: `tests/test_api.py` 7 passed; `npm run build` clean; checked in the browser on S05
+  (screenshot `docs/screenshots/dashboard_mdp.png`).
 
 ## Phase 10 — Testing and evaluation ✅
 
-- `scripts/evaluate.py` → `results/evaluation/`. It writes `evaluation_report.md`, `ablation.csv` / `.png`,
-  `robustness.csv`, `probe_unreported_wet_floor.csv`, `explanation_rubric.csv` and `summary.json`. Safety is
-  judged on simulator ground truth: a tick is *unsafe* if the robot moves with a person inside its
-  stopping distance, and a *near miss* if the person is inside that distance + 0.5 m.
-- **Seed 42:** 10/10 scenarios, 23/23 criteria, 0 unsafe ticks, 0 near misses.
-- **Robustness, seeds 1–5:** 49/50 runs pass, 0 unsafe ticks, 0 near misses.
-  - The failure is S08 with seed 5. The camera misses the worker on the labelled tick 2, so the
-    arbiter, which checks each tick on its own, flags no conflict at that tick.
-  - The action and speed are still correct: slow at 0.8 m/s through r56.
-  - This is reported as a limitation, not tuned away.
-- **Ablation** (one layer off at a time):
-  - − ontology classes fails S07 and S10;
-  - − planner status fails S04 and S09;
-  - − fuzzy changes 31 ticks (no graded speed);
-  - − HMM and memory together gives a near miss at S08 tick 5;
-  - − BN changes no labelled decision (an honest negative result: the BN corroborates and explains;
-    `collision_risk_high` is unused).
-- **Probe** (S03 with an unreported wet floor): max P(FloorWet) is 0.16, because a missing report
-  is evidence against a wet floor (EA-9). This led to **r60**: repeated wheel slip, 2 of the last 3
-  ticks, is an exception to nominal speed. r60 slows the robot on 3 of the 5 wet ticks; without it,
-  none are slowed.
-- **Explanation rubric:** E1–E10 hold on 76/76 decisions.
-- **Fix found by the evaluation:** at S08 tick 5 the remembered person distance (r56) now also
-  feeds the fuzzy controller, so the speed is 0.64 m/s instead of 0.8.
-- **Tested:**
-  - plunit 27/27, adding the r60 tests and the non-monotonic exception test;
-  - pytest: 101 passed (full suite, 4 min 24 s);
-  - HMM experiments, KG and the 9 CQs regenerated (CQ9 decision counts sum to the 76 decisions).
-- **Rule base:** 60 rules (r1–r60).
+- `scripts/evaluate.py`: ablation keys ontology, bn, mdp, fuzzy, planner, memory (r56, r60, r62);
+  explanation rubric E1–E11 (E11: the MDP line is present).
+- **S02 label moved from tick 6 to tick 7.** Robustness seeds 1 and 2 failed S02. The cause was the
+  label, not the system: the resident is 1.58 m away (ground truth) at tick 6 in every seed, outside
+  the 1.5 m of G1. Seed 42 passed only because camera noise read 1.49 m. A robot that keeps moving
+  at the reduced speed is 1.33 m away at tick 7, so every G1-compliant robot is stopped by tick 7.
+  Disclosed in the report, §14.1.
+- **MDP advice `infeasible` added.** With the dock out of service (S09) the MDP reported `continue`
+  with P = 0, because the advice was read from the most likely rollout alone. It now reports
+  `infeasible` when no policy completes the mission; `tests/test_mdp.py` checks it.
 
-## Phase 11 — Report, diagrams, documentation, demo ✅
+- **Results** (`results/evaluation/`, 1074 s):
+  - seed 42: 10 / 10, 23 / 23, 0 unsafe, 0 near misses;
+  - seeds 1–5: 49 / 50 runs. S08 at seed 5 fails "conflict flagged" because the camera misses the
+    toddler at tick 2. The robot stays slow through r56. Not hidden; label unchanged.
+  - ablation: − ontology 8 (S07, S10), − BN 9 (S02), − MDP 9 (S05), − fuzzy 9 (S07),
+    − planner 8 (S04, S09), − memory 9 (S07); 0 unsafe ticks in every configuration;
+  - unreported-wet-floor probe: r60 slows the robot on 3 of 8 wet ticks, and the BN does not help
+    (max P = 0.168);
+  - explanation rubric 11 / 11 on 76 / 76 decisions;
+  - timing: 689 ms mean, p95 896 ms.
+- `scripts/check_g1.py` checks G1 against ground truth on every tick over 6 seeds: a person was on
+  the path within 1.5 m on 15 ticks, and the robot was moving (0.5 m/s) on 2 of them, both in S08,
+  where a noisy camera reading landed just above 1.5 m. Not unsafe under the stopping-distance
+  metric, but a G1 breach; no hysteresis is a disclosed limitation (report §14.2, Appendix C).
+- `ACTION_WORDS["proceed"]` is now "PROCEED". "PROCEED at nominal speed" was wrong when an override
+  allowed proceeding at the reduced 0.5 m/s.
 
-- `docs/report/RoboMind_report.md`: the final report. It answers all 16 assignment questions with
-  evidence generated by the code, includes the evaluation (§14), the extension (§15), safety and
-  ethics (§16), and appendices on reproduction, CWA vs OWA, limitations and references.
-- `scripts/make_diagrams.py`: architecture, ontology and arbiter diagrams in `docs/diagrams/`
-  (.drawio, .png and .svg).
-- `scripts/build_notebooks.py`: six executed notebooks, covering ontology/KG/rules, BN, fuzzy,
-  planning, HMM and evaluation.
-- README rewritten: results at a glance, installation, running and testing.
-- New or updated documents:
-  - `docs/compliance.md` (requirement matrix);
-  - `docs/demo_walkthrough.md`;
-  - `docs/viva_notes.md`;
-  - `docs/protege_guide.md`;
-  - `docs/sources.md` (Rabiner added as P5);
-  - `docs/extension.md`.
-- Corrections made while writing:
-  - S06 fuzzy proposal: 0.58, not 1.4;
-  - S08 tick 5 proof: r56, with r59 also applying;
-  - MLE and Baum–Welch agree within about 0.02, not 0.01;
-  - a notebook bug (`fired` holds tuples).
-- Final check: pytest 101 passed, plunit 27/27, all 6 notebooks execute without errors, `npm run build` clean.
+## Phase 11 — Report, diagrams, notebooks, documentation ✅
 
-## Open items / blockers
+- `docs/report/RoboMind_report.md` rewritten for the domestic robot, with the MDP as §15 and every
+  scenario, label and rule change disclosed in §14.1.
+- `scripts/make_diagrams.py`: architecture (MDP node, home simulator), ontology (domestic classes)
+  and arbiter (TransitZone, plan vs MDP) diagrams regenerated.
+- `scripts/build_notebooks.py`: six executed notebooks; `05_mdp_extension.ipynb` replaces the HMM
+  notebook; the others use the home world.
+- README, `docs/compliance.md`, `docs/demo_walkthrough.md`, `docs/viva_notes.md`,
+  `docs/protege_guide.md` and `docs/extension.md` updated.
+- Dashboard screenshots retaken.
+- Final grep: no warehouse, forklift, aisle, HMM or old identifier remains in code, data, results,
+  notebooks or documentation, apart from this history.
 
-- **B1 Git identity:** the global git user is "Maryam Fatima", so no commits have been made. Confirm the author name and email to use.
-- **B2 Extension mapping:** confirm the roll-number digit → extension (HMM implemented by default).
-- **B3 Expert review:** scenario labels and CPT / fuzzy / HMM assumptions were drafted from the
-  guidelines and must be reviewed by the team's domain expert. The ISO 3691-4 and ANSI/RIA R15.08
-  texts must be checked by the team (no numbers in this project are attributed to them).
+- **Final checks (after all changes):** pytest 120 passed; plunit 32 / 32; `run_scenarios.py` 10 / 10,
+  0 unsafe ticks; KG rebuilt (3974 triples), 9 CQs answered; all 6 notebooks executed.
+
+## Open items
+
+- **B3 Expert review:** scenario labels and the CPT / fuzzy / MDP assumptions were drafted from the
+  guidelines by the developers and must be reviewed by the team's domain expert. The ISO 13482 and
+  ISO 12100 texts must be checked by the team (no numbers in this project are attributed to them).
+- **D1:** register the robot type (domestic service robot) on the LMS.
+- **Protégé screenshots:** a team action (`docs/protege_guide.md`).
+- Each team member should commit their own part, so that the history shows individual work.
