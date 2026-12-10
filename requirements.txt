@@ -24,3 +24,5 @@ pytest>=8
 httpx                    # FastAPI TestClient
 jupyter
 nbconvert
+
+flask>=3.0
